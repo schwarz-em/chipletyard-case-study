@@ -39,12 +39,12 @@ declare -A PROMPTS=(
   [long]="Once upon a time, in a small village at the edge of a big forest, there lived a little girl named Lily. Lily loved to explore. Every morning she put on her red boots, packed a snack in her bag, and walked to the old oak tree by the river. One day, she found a tiny door at the bottom of the tree. She knocked on the door, and"
 )
 
-run_one() {  # <binary> <model file> <tag> <prompt key>
-  local bin=$1 model=$2 tag=$3 pk=$4
+run_one() {  # <binary> <model file> <tag> <prompt key> [tokenizer]
+  local bin=$1 model=$2 tag=$3 pk=$4 tok=${5:-$TOK}
   local out=$ROOT/golden/$tag-$pk
   mkdir -p "$out"
   : > "$out/golden_logits.bin"
-  local cmd=(spike pk "$bin" "$model" -z "$TOK" -t 0 -n "$STEPS" -i "${PROMPTS[$pk]}")
+  local cmd=(spike pk "$bin" "$model" -z "$tok" -t 0 -n "$STEPS" -i "${PROMPTS[$pk]}")
   printf '%q ' "${cmd[@]}" > "$out/cmd.txt"; echo >> "$out/cmd.txt"
   ( cd "$out" && "${cmd[@]}" > stdout.txt 2> stderr.txt )
   grep '^REC ' "$out/stdout.txt" > "$out/rec.txt"
@@ -60,6 +60,10 @@ for pk in ${GOLDEN_PROMPTS:-bos short short2 long}; do
       q15) run_one "$B/runq_rec.riscv" "$ROOT/models/q8/stories15M_q80.bin"      stories15M_q80  "$pk" & pids+=($!) ;;
       q42) run_one "$B/runq_rec.riscv" "$ROOT/models/q8/stories42M_q80_gs32.bin" stories42M_q80  "$pk" & pids+=($!) ;;
       f15) run_one "$B/run_rec.riscv"  "$ROOT/models/stories15M.bin"             stories15M_fp32 "$pk" & pids+=($!) ;;
+      # tools/make_tiny_model.py (random weights, vocab 512, its own tokenizer,
+      # seq_len 64: runq.c caps steps at 64; skip "long", which is longer than the context):
+      #   GOLDEN_MODELS=qtiny GOLDEN_PROMPTS="bos short short2" tools/golden/run_golden.sh
+      qtiny) run_one "$B/runq_rec.riscv" "$ROOT/models/q8/tiny_q80.bin"          tiny_q80        "$pk" "$ROOT/models/tiny_tokenizer.bin" & pids+=($!) ;;
     esac
   done
 done

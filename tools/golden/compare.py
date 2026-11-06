@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Bit-exact comparison of llm-bm output against golden runs.
 
-Usage: compare.py <llm-bm stdout> <golden dir for seq 0> [<golden dir for seq 1> ...]
+Usage: compare.py [--steps N] <llm-bm stdout> <golden dir for seq 0> [<golden dir for seq 1> ...]
+
+--steps N compares only the first N steps of each sequence: for short runs
+(FireSim, RTL) against the 256-step goldens. Greedy decoding makes the first N
+steps of a longer run identical to an N-step run, and llm-bm must produce at
+least N steps.
 
 Golden dirs hold rec.txt from tools/golden/run_golden.sh:
     REC <pos> <next> <top1> <top1 %a> <margin %a> <fnv1a64 hex>
@@ -43,11 +48,21 @@ FIELDS = ("pos", "next", "top1", "top1_bits", "margin_bits", "hash")
 
 
 def main():
-    out, gdirs = sys.argv[1], sys.argv[2:]
+    args = sys.argv[1:]
+    steps = None
+    if args[:1] == ["--steps"]:
+        steps, args = int(args[1]), args[2:]
+    out, gdirs = args[0], args[1:]
     seqs = load_llm(out)
     ok = True
     for b, gd in enumerate(gdirs):
         g, m = load_golden(gd), seqs.get(b, [])
+        if steps is not None:
+            if len(m) < steps and len(m) < len(g):
+                print(f"seq {b} vs {gd}: TOO SHORT llm={len(m)} < --steps {steps}")
+                ok = False
+                continue
+            g, m = g[:steps], m[:steps]
         bad = next((i for i, (x, y) in enumerate(zip(g, m)) if x != y), None)
         if bad is None and len(g) == len(m):
             print(f"seq {b} vs {gd}: MATCH ({len(g)} steps, bit-exact)")

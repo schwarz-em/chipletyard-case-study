@@ -2,7 +2,13 @@
 #   make pk      build/pk/llm.riscv       RISC-V, newlib, run under Spike + pk (gate builds)
 #   make host    build/host/llm           native x86 (debug convenience, not a gate)
 #   make bare MODEL=stories15M [ARGS='"-n","16","-p","1"']
-#                build/bare/llm-$(MODEL).riscv   libgloss-htif, blob linked in
+#                build/bare/llm-$(MODEL).riscv   libgloss-htif (full newlib: newlib-nano faults at exit), blob linked in
+#
+# The prompt table (tools/prompts.tsv, encoded with upstream's tokenizer) depends
+# on the model's vocab size. PROMPT_VOCAB defaults to 32000 (TinyStories), and to
+# 512 for MODEL=tiny (tools/make_tiny_model.py, with TOKENIZER=models/tiny_tokenizer.bin).
+# Builds for another vocab get their own gen/pk/host dirs (suffix -v<vocab>):
+#   make pk PROMPT_VOCAB=512 TOKENIZER=../models/tiny_tokenizer.bin
 #
 # Float flags must match the golden build (tools/golden/run_golden.sh):
 # -O2, rv64gc, -ffp-contract=off, no -ffast-math.
@@ -13,39 +19,50 @@ BUILD    := build
 RVCC     ?= riscv64-unknown-elf-gcc
 HOSTCC   ?= /usr/bin/gcc
 
-COMMON   := -O2 -ffp-contract=off -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Iinclude -I$(BUILD)/gen
+MODEL    ?= stories15M
+ifeq ($(MODEL),tiny)
+PROMPT_VOCAB ?= 512
+TOKENIZER    ?= $(ROOT)/models/tiny_tokenizer.bin
+else
+PROMPT_VOCAB ?= 32000
+TOKENIZER    ?= $(UP)/tokenizer.bin
+endif
+VSUF     := $(if $(filter 32000,$(PROMPT_VOCAB)),,-v$(PROMPT_VOCAB))
+GEN      := $(BUILD)/gen$(VSUF)
+
+COMMON   := -O2 -ffp-contract=off -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Iinclude -I$(GEN)
 RVFLAGS  := $(COMMON) -march=rv64gc -mabi=lp64d
 SRCS     := src/kernels_ref.c src/model.c src/forward.c src/main.c
-HDRS     := $(wildcard include/*.h) $(BUILD)/gen/prompts.h
+HDRS     := $(wildcard include/*.h) $(GEN)/prompts.h
 
-MODEL    ?= stories15M
 BLOB     := $(ROOT)/models/blob/$(MODEL).lbm
 ARGS     ?= "-n","16","-p","1"
 
 .PHONY: all pk host bare bench clean
 all: pk host
 
-$(BUILD)/gen/encode_prompts: $(ROOT)/tools/encode_prompts.c $(UP)/runq.c
+$(BUILD)/encode_prompts: $(ROOT)/tools/encode_prompts.c $(UP)/runq.c
 	@mkdir -p $(dir $@)
 	$(HOSTCC) -O2 -w -I$(UP) $< -lm -o $@
 
-$(BUILD)/gen/prompts.h: $(BUILD)/gen/encode_prompts $(ROOT)/tools/prompts.tsv $(UP)/tokenizer.bin
-	$< $(UP)/tokenizer.bin $(ROOT)/tools/prompts.tsv > $@.tmp && mv $@.tmp $@
+$(GEN)/prompts.h: $(BUILD)/encode_prompts $(ROOT)/tools/prompts.tsv $(TOKENIZER)
+	@mkdir -p $(dir $@)
+	$< $(TOKENIZER) $(ROOT)/tools/prompts.tsv $(PROMPT_VOCAB) > $@.tmp && mv $@.tmp $@
 
-pk: $(BUILD)/pk/llm.riscv
-$(BUILD)/pk/llm.riscv: $(SRCS) src/platform_hosted.c $(HDRS)
+pk: $(BUILD)/pk$(VSUF)/llm.riscv
+$(BUILD)/pk$(VSUF)/llm.riscv: $(SRCS) src/platform_hosted.c $(HDRS)
 	@mkdir -p $(dir $@)
 	$(RVCC) $(RVFLAGS) $(SRCS) src/platform_hosted.c -lm -o $@
 
-host: $(BUILD)/host/llm
-$(BUILD)/host/llm: $(SRCS) src/platform_hosted.c $(HDRS)
+host: $(BUILD)/host$(VSUF)/llm
+$(BUILD)/host$(VSUF)/llm: $(SRCS) src/platform_hosted.c $(HDRS)
 	@mkdir -p $(dir $@)
 	$(HOSTCC) $(COMMON) -g $(SRCS) src/platform_hosted.c -lm -o $@
 
 bare: $(BUILD)/bare/llm-$(MODEL).riscv
 $(BUILD)/bare/llm-$(MODEL).riscv: $(SRCS) src/platform_bare.c src/blob_incbin.S $(HDRS) $(BLOB) FORCE
 	@mkdir -p $(dir $@)
-	$(RVCC) $(RVFLAGS) -mcmodel=medany -specs=htif_nano.specs -DLLM_BARE '-DLLM_ARGS=$(ARGS)' \
+	$(RVCC) $(RVFLAGS) -mcmodel=medany -specs=htif.specs -DLLM_BARE '-DLLM_ARGS=$(ARGS)' \
 	  '-DBLOB_PATH="$(BLOB)"' $(SRCS) src/platform_bare.c src/blob_incbin.S -lm -o $@
 
 # Bare-metal hardware checks for the Iris study SoC (plans/M2.md), rv64gcv.
