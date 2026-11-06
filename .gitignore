@@ -1,0 +1,21 @@
+# Python env and caches
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Build outputs
+build/
+llm-bm/build/
+
+# Model checkpoints and packed blobs: download/regenerate (plans/M0.md; models/SHA256SUMS)
+models/*
+!models/SHA256SUMS
+
+# Full-logit golden dumps (~32 MB each): regenerate with tools/golden/run_golden.sh.
+# rec.txt (what tools/golden/compare.py checks) is kept.
+golden/*/golden_logits.bin
+
+# Reference checkouts used while planning (public, or pushed to schwarz-em forks)
+third_party/chipyard-iris/
+third_party/hbm-firesim/
+third_party/tcip/

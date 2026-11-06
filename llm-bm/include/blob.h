@@ -1,0 +1,35 @@
+// Weight blob format written by tools/pack_blob.py. Keep the two in sync.
+#ifndef LLM_BLOB_H
+#define LLM_BLOB_H
+
+#include <stdint.h>
+
+#define BLOB_MAGIC     0x314d424cu  // 'LBM1'
+#define BLOB_VERSION   1u
+#define BLOB_HDR_BYTES 16384u
+#define BLOB_ALIGN     64u
+
+typedef enum {
+    T_RMS_ATT = 0, T_WQ = 1, T_WK = 2, T_WV = 3, T_WO = 4, T_RMS_FFN = 5,
+    T_W1 = 6, T_W3 = 7, T_W2 = 8, T_RMS_FINAL = 9, T_TOK_EMB = 10, T_WCLS = 11,
+    T_NKINDS
+} TensorKind;
+
+typedef struct {
+    int32_t dim, hidden_dim, n_layers, n_heads, n_kv_heads, vocab_size, seq_len;
+} Config;
+
+typedef struct {
+    uint32_t magic, version;
+    Config config;
+    int32_t group_size, n_tensors, shared_classifier;
+} BlobHeader;
+
+// One tensor. For fp32 vectors (rmsnorm weights) q_* holds the fp32 data and
+// s_* is zero. For Q8_0 matrices q_* is int8 (rows x cols, row-major) and s_*
+// the fp32 group scales (rows*cols/group_size, row-major).
+typedef struct {
+    uint64_t kind, layer, rows, cols, q_off, q_bytes, s_off, s_bytes;
+} BlobTensor;
+
+#endif

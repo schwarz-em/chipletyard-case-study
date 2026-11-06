@@ -1,0 +1,1 @@
+spike pk /scratch/schwarzem/sram-vs-bw-study/build/golden/runq_rec.riscv /scratch/schwarzem/sram-vs-bw-study/models/q8/stories42M_q80_gs32.bin -z /scratch/schwarzem/sram-vs-bw-study/third_party/llama2.c/tokenizer.bin -t 0 -n 256 -i '' 
