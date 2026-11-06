@@ -23,17 +23,18 @@ tcm_bytes:          {value: 131072, unit: "bytes/tile", source: "rtl-nominal: Wi
 chunk_bytes:        {value: 65536, unit: "bytes/chunk (both tiles together)", source: "assumed: 32 KiB weight staging buffer per tile"}
 staging_depth:      {value: 2, unit: buffers, source: "plan: double buffering"}
 sbus_bytes:         {value: 32, unit: B/cycle, source: "rtl-nominal: SBUS beatBytes = 256/8"}
-interconnect:       {value: links, unit: "links | shared", source: "sensitivity: NoC/xbar links vs one shared bus"}
-tile_port_bytes:    {value: 16, unit: "B/cycle/tile", source: "rtl-nominal: WithShuttleTileBeatBytes(16)"}
+interconnect:       {value: links, unit: "links | shared", source: "study config: crossbar SBUS (Iris Constellation NoC capped copies at 3.5-5.5 B/cycle, results/m2)"}
+tile_port_bytes:    {value: 32, unit: "B/cycle/tile", source: "study config: IrisStudyConfig tilePortBytes = 32 (iris 0d5ab69: 16; 16 capped TCM fills at ~15 B/cycle, results/m2)"}
 tile_outstanding:   {value: 16, unit: "loads in flight per tile (path A only)", source: "assumed"}
 sp_port_bytes:      {value: 32, unit: B/cycle, source: "rtl-nominal: scratchpad on 32-B SBUS port"}
 sp_rtt:             {value: 20, unit: cycles, source: "assumed; M2 measures"}
 sp_bytes:           {value: 16.0e+6, unit: bytes, source: "assumed ceiling until synthesis sweep (8 and 16 MB evaluated)"}
 
-# ---- DMA engine (Rocket + Saturn dmaParams) ----
-n_dma:              {value: 1, unit: engines, source: "rtl-nominal: one DMA tile per chiplet"}
-dma_bytes:          {value: 32, unit: B/cycle, source: "rtl-nominal: dmaParams DLEN=256"}
-dma_outstanding:    {value: 32, unit: requests, source: "measured: UCIE_LINK_MODEL_RESULTS.md s3 (Saturn DMA ~32 in flight)"}
+# ---- DMA engine: mempress memcopy RoCC on Rocket hart 2 (study config) ----
+# Saturn's DMA unit (dmaParams) tops out at ~16 B/cycle into a TCM (results/m2); the study streams with mempress.
+n_dma:              {value: 1, unit: engines, source: "study config: one mempress memcopy engine per chiplet (WithIrisStudyMempress)"}
+dma_bytes:          {value: 32, unit: B/cycle, source: "study config: mempress beatBytes = 32; RTL spad->TCM 31.7 B/cycle (results/m2)"}
+dma_outstanding:    {value: 32, unit: requests, source: "rtl-nominal: mempress MemPressMaxOutstandingReqs = 32 per leg"}
 dma_req_bytes:      {value: 32, unit: "bytes/request (local)", source: "rtl-nominal: one SBUS beat"}
 dma_setup:          {value: 100, unit: "cycles per DMA job", source: "assumed: descriptor/loop setup; M3 measures"}
 

@@ -138,6 +138,9 @@ def sensitivity(hw, wls):
         ("KV forced to HBM", {"kv_policy": "hbm"}, {}),
         ("HBM 4 channels (32 B/cycle)", {}, {"hbm_bytes": 32}),
         ("HBM latency 2x (100 cycles)", {}, {"hbm_rtt": 100}),
+        ("Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)", {},
+         {"dma_bytes": 5.3, "tile_port_bytes": 16}),
+        ("Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)", {}, {"dma_bytes": 16}),
         ("chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off)", {},
          {"sbus_bytes": 8, "sp_port_bytes": 8, "dma_bytes": 8}),
     ]

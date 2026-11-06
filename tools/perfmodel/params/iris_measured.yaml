@@ -1,0 +1,8 @@
+# Measured overrides for iris_nominal.yaml. Load after it:
+#   PYTHONPATH=tools .venv/bin/python -m perfmodel.sweep --params iris_nominal.yaml iris_measured.yaml
+# Only values actually measured go here; each source names the run.
+# HBM round trip and stream rate (gate 2) come from FireSim metasim, not yet run.
+
+# chipyard RTL (VCS), IrisStudyRTLConfig, chipyard 0fe919b5, results/m2/noc_compare-summary.txt:
+# mempress spad->TCM0: 4 KiB in 163 cycles, 32 KiB in 1059, 128 KiB in 4131 -> 32.0 B/cycle + ~35 cycles per copy.
+dma_setup:          {value: 35, unit: "cycles per DMA job", source: "measured: RTL mempress spad->TCM intercept (results/m2/noc_compare-summary.txt)"}

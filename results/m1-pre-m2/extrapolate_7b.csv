@@ -1,0 +1,17 @@
+n,cap_per_chiplet,ratio,hbm_bytes,tok_s,perfect_tok_s,notes
+8,16000000.0,58.08,32,23.943,28.029,
+8,16000000.0,58.08,256,23.943,28.029,
+8,64000000.0,14.52,32,23.932,28.029,
+8,64000000.0,14.52,256,23.932,28.029,
+16,16000000.0,29.04,32,44.269,52.489,
+16,16000000.0,29.04,256,44.269,52.489,
+16,64000000.0,7.26,32,44.226,52.489,
+16,64000000.0,7.26,256,44.226,52.489,
+64,16000000.0,7.26,32,78.653,92.683,heads 32 not divisible by N=64: largest chiplet gets 1 heads
+64,16000000.0,7.26,256,78.653,92.683,heads 32 not divisible by N=64: largest chiplet gets 1 heads
+64,64000000.0,1.81,32,78.735,92.683,heads 32 not divisible by N=64: largest chiplet gets 1 heads
+64,64000000.0,1.81,256,78.735,92.683,heads 32 not divisible by N=64: largest chiplet gets 1 heads
+256,16000000.0,1.81,32,49.973,54.141,heads 32 not divisible by N=256: largest chiplet gets 1 heads
+256,16000000.0,1.81,256,49.973,54.141,heads 32 not divisible by N=256: largest chiplet gets 1 heads
+256,64000000.0,0.45,32,49.986,54.141,heads 32 not divisible by N=256: largest chiplet gets 1 heads
+256,64000000.0,0.45,256,49.986,54.141,heads 32 not divisible by N=256: largest chiplet gets 1 heads
