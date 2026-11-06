@@ -191,6 +191,26 @@ It serves three purposes:
 - **A run of about 64 generated tokens** takes seconds to tens of seconds of decode, plus setup (preload and initial SRAM fill).
 - **Conclusion:** the dominant costs are bitstream builds and FireSim infrasetup/runworkload cycles (with the 1–2 minute FPGA settle time between them), not decode itself. Batch many sweep points into one workload invocation where possible, for example looping over capacity and DRAM configs inside one binary when the knob is software-side.
 
+## 7b. Stretch: stories110M for realism (decided 2026-11-06: revisit if time allows)
+
+Experts flagged realism: stories15M and 42M are tiny. The worst distortion is the classifier, which is about 53% of 15M's weights, versus about 2% of a 7B model. stories110M (dim 768, hidden 2048, 12 layers, 12 heads, int8) is closer.
+
+- **Size:** weights 123 MB; the classifier is 27.6 MB (22%).
+- **Clean splits:** N = 2, 3, 4, 6. The 12 heads divide evenly, and every `wo` slice is GS-aligned. N = 8 gives 1.5 heads per chiplet, uneven but aligned.
+
+| N | Shard per chiplet | SRAM per chiplet for ratio 1.1 | for ratio 0.5 |
+|---|---|---|---|
+| 4 | 31 MB | 28 MB | 62 MB |
+| 6 | 21 MB | 19 MB | 41 MB |
+| 8 | 15 MB | 14 MB | 31 MB |
+
+- **Ratios above 1** are always reachable: the capacity knob restricts SRAM in software. Ratios below 1 need F2-sized scratchpads (VU47P, about 34 MB URAM) and N ≥ 6.
+- **Cost:**
+  - golden runs on Spike (M0 dropped 110M for speed: 256 steps × 3 prompts)
+  - a 123 MB blob in FireSim DRAM (fits in 1 GiB ExtMem)
+  - decode speed: needs M3 kernels; the scalar path is far too slow at this size
+- The M1 model can run it today via `Workload.from_config`.
+
 ## 8. Milestones
 
 1. **M0:** Get the host reference running. Run `runq.c` (or a stripped copy) on x86 with greedy sampling, record golden token streams, and port it to the bare-metal structure (still on the host).
