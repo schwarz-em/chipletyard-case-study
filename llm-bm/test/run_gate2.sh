@@ -6,6 +6,7 @@
 #   stories42M: prompt short, STEPS, B=1 and B=4 (all four prompts)
 # Runs in parallel (JOBS, default 24), each with its own build directory.
 #   ONLY="15M-vme-B4 42M-vme-short"  runs just those names.
+#   KLIST=ref  runs the reference build instead (gate 0: worst rel err must be exactly 0).
 # Results: build/gate2/<name>.{txt,chk}; one summary line per run on stdout.
 set -o pipefail
 H="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; R="$(dirname "$H")"
@@ -23,7 +24,7 @@ run() {  # <name> <model> <tag> <steps> <prompt ids> <kernels>
   make -s -C "$H" BUILD="$b" bare MODEL="$model" KERNELS="$k" PAR=2 \
     ARGS="\"-n\",\"$steps\",\"-p\",\"$ids\",\"-q\"" CHECK="$O/$name.lbmc" > "$O/$name.build.log" 2>&1 \
     || { echo "$name: build failed ($O/$name.build.log)"; return; }
-  timeout 7200 "$SV" -p3 --isa=$ISA "$b/bare/llm-$model-$k-par2.riscv" > "$O/$name.txt" 2>&1
+  timeout 7200 "$SV" -p3 --isa=$ISA "$b/bare/llm-$model$([ $k = ref ] || echo -$k)-par2.riscv" > "$O/$name.txt" 2>&1
   $PY "$R/tools/golden/check.py" "$O/$name.txt" > "$O/$name.chk"
   local worst; worst=$(grep -h 'worst rel err' "$O/$name.chk" | awk '{print $8}' | sort -g | tail -1)
   printf '%-18s %-4s worst rel err %s\n' "$name" "$(tail -1 "$O/$name.chk")" "${worst:-n/a}"
@@ -31,7 +32,7 @@ run() {  # <name> <model> <tag> <steps> <prompt ids> <kernels>
 }
 
 LIST=()
-for k in rvv vme; do
+for k in ${KLIST:-rvv vme}; do
   for i in 0 1 2; do LIST+=("tiny-$k-${NAMES[$i]} tiny tiny_q80 64 $i $k"); done
   LIST+=("tiny-$k-B3 tiny tiny_q80 64 0,1,2 $k")
   for i in 0 1 2 3; do LIST+=("15M-$k-${NAMES[$i]} stories15M stories15M_q80 $STEPS $i $k"); done

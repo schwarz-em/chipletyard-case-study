@@ -15,6 +15,7 @@ fp32_ops:           {value: 4, unit: "fp32 element-ops/cycle/tile", source: "rtl
 fp_ops_per_mac:     {value: 2, unit: ops, source: "bit-exact: -ffp-contract=off, separate fmul + fadd"}
 epilogue_ops:       {value: 4, unit: "ops per (row, group, seq)", source: "upstream order: cvt, *ws, *xs, += ; ws*xs cannot be fused"}
 epilogue_overlap:   {value: 1, unit: "1 = max(mac, epilogue), 0 = sum", source: "assumed; verify M3"}
+matmul_macs:        {value: null, unit: "{batch: MAC/cycle/tile} incl. readout + epilogue; null = the vec/OPU formula above", source: "set from measurements (iris_measured.yaml)"}
 exp_cycles:         {value: 8, unit: "cycles/element/tile", source: "assumed: vectorised port of newlib expf (double-precision poly); scalar ~50"}
 op_overhead:        {value: 200, unit: "cycles per op", source: "assumed: kernel launch, vsetvl, loop setup; M2 measures"}
 

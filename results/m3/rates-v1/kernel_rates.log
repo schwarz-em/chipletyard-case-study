@@ -1,0 +1,11 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1-1_Full64; Runtime version V-2023.12-SP1-1_Full64;  Nov  7 07:46 2026
+[UART] UART0 is here (stdin/stdout).
+kernel_rates: matmul 256x288, packed 83008 bytes
+RATE matmul_tcm_B1 73728 28071 2.62 MAC/cycle
+RATE matmul_tcm_B2 147456 32246 4.57 MAC/cycle
+RATE matmul_tcm_B4 294912 42095 7.00 MAC/cycle
+RATE matmul_tcm_B8 589824 61279 9.62 MAC/cycle

@@ -46,7 +46,14 @@ int main(void) {
     for (int i = 0; i < MAXB * 768; i++) { xf[i] = (rnd(2000) - 1000) / 250.0f; yf[i] = (rnd(2000) - 1000) / 500.0f; }
 
     size_t pb = kernels_pack_bytes(D, N, GS);
-    printf("kernel_rates: matmul %dx%d, packed %lu bytes\n", D, N, (unsigned long)pb);
+    printf("kernel_rates: matmul %dx%d, packed %lu bytes", D, N, (unsigned long)pb);
+#ifdef VME_PROFILE
+    printf(" [VME_PROFILE=%d: results wrong, timing only]", VME_PROFILE);
+#endif
+#ifdef GEMV_PROFILE
+    printf(" [GEMV_PROFILE: results wrong, timing only]");
+#endif
+    printf("\n");
     QBuf x = { xq, xs };
 
     // Two packed copies: one in the TCM, one in DRAM. The registry is keyed by
@@ -89,6 +96,19 @@ int main(void) {
         printf("RATE par2_overhead_small 0 %lu (1 hart %lu)\n", (unsigned long)c2, (unsigned long)c1);
     }
 #endif
+    // per-op overhead: tiny calls where fixed costs dominate
+    printf("RATE ovh_matmul_32x32_B1 1024 %lu cycles\n", (unsigned long)TIME(10, k_matmul_q8(out, D, x, w_tcm, 32, 0, 32, 1, GS)));
+    printf("RATE ovh_gemv_rvv_32x32_B1 1024 %lu cycles\n", (unsigned long)TIME(10, k_matmul_q8_rvv(out, D, x, w_tcm, 32, 0, 32, 1, GS)));
+    printf("RATE ovh_matmul_32x32_B4 4096 %lu cycles\n", (unsigned long)TIME(10, k_matmul_q8(out, D, x, w_tcm, 32, 0, 32, 4, GS)));
+    printf("RATE ovh_quantize_n32_B1 32 %lu cycles\n", (unsigned long)TIME(10, k_quantize_q8(x, xf, 768, 32, 1, GS)));
+    printf("RATE ovh_rmsnorm_n32_B1 32 %lu cycles\n", (unsigned long)TIME(10, k_rmsnorm(yf, xf, xf + 400, 768, 32, 1)));
+    printf("RATE ovh_residual_n8_B1 8 %lu cycles\n", (unsigned long)TIME(10, k_residual_add(xf, yf, 768, 8, 1)));
+    // vector exp (K3): cycles per element over 768 elements (exp only, no SiLU)
+    {
+        uint64_t c = TIME(5, k_vexp(yf, xf, 768));
+        printf("RATE vexp_n768 768 %lu cycles (%lu.%02lu per element)\n", (unsigned long)c,
+               (unsigned long)(c / 768), (unsigned long)(100 * c / 768 % 100));
+    }
     // elementwise kernels
     QBuf q2 = { xq, xs };
     printf("RATE quantize_n288_B1 288 %lu cycles\n", (unsigned long)TIME(5, k_quantize_q8(q2, xf, 768, 288, 1, GS)));

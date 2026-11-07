@@ -24,10 +24,26 @@ PHASES = ["embed", "rmsnorm", "quant", "qkv", "rope", "attn", "wo", "w13", "w2",
 
 
 # --------------------------------------------------------------------- unit costs
+def measured_matmul_rate(table: dict, B: int) -> float:
+    """MAC/cycle/tile from a measured {batch: rate} table, linear in B between
+    points and clamped outside them."""
+    pts = sorted((int(b), float(r)) for b, r in table.items())
+    if B <= pts[0][0]:
+        return pts[0][1]
+    for (b0, r0), (b1, r1) in zip(pts, pts[1:]):
+        if B <= b1:
+            return r0 + (r1 - r0) * (B - b0) / (b1 - b0)
+    return pts[-1][1]
+
+
 def compute_cycles(hw: HW, task: Task, B: int) -> float:
     op = task.op
     nt = hw.n_tiles
-    if op.kind == "matmul":
+    table = hw.p["matmul_macs"].value if "matmul_macs" in hw.p else None
+    if op.kind == "matmul" and table:
+        # measured end-to-end kernel rate (MACs, readout and epilogue together)
+        core = op.int8_macs / (measured_matmul_rate(table, B) * nt)
+    elif op.kind == "matmul":
         if B >= hw.opu_min_batch:
             rate = hw.opu_rows * min(B, hw.opu_rows)        # MAC/cycle/tile
         else:

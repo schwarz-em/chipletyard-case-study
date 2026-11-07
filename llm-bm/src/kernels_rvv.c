@@ -47,7 +47,7 @@ void kernels_pack(QView w, int d, int n, int gs, void *buf) {
                 int row = rb * RB + r;
                 sd[r] = row < d ? w.s[(size_t)row * ng + g] : 0.0f;
                 for (int k = 0; k < gs; k++)
-                    qd[k * RB + r] = row < d ? w.q[(size_t)row * n + g * gs + k] : 0;
+                    qd[k * RB + r] = row < d ? w.q[(size_t)row * n + g * gs + pack_k(k)] : 0;
             }
         }
     packed[n_packed++] = (Packed){ w.q, q, s, d, n, nb, ng };
@@ -99,10 +99,13 @@ void k_matmul_q8_rvv(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1
                 for (int k = 0; k < RB; k += 2) {
                     vint8m1_t w0 = __riscv_vle8_v_i8m1(wk + k * RB, vl);
                     vint8m1_t w1 = __riscv_vle8_v_i8m1(wk + (k + 1) * RB, vl);
-                    vint16m2_t pr = __riscv_vwmul_vx_i16m2(w0, xg[k], vl);
-                    pr = __riscv_vwmacc_vx_i16m2(pr, xg[k + 1], w1, vl);
+                    vint16m2_t pr = __riscv_vwmul_vx_i16m2(w0, xg[pack_k(k)], vl);
+                    pr = __riscv_vwmacc_vx_i16m2(pr, xg[pack_k(k + 1)], w1, vl);
                     ai = __riscv_vwadd_wv_i32m4(ai, pr, vl);
                 }
+#ifdef GEMV_PROFILE                                 // kernel_rates only: skip the epilogue
+                acc = __riscv_vreinterpret_v_i32m4_f32m4(ai); continue;
+#endif
                 vfloat32m4_t f = __riscv_vfcvt_f_x_v_f32m4(ai, vl);
                 vfloat32m4_t s = __riscv_vle32_v_f32m4(p->s + ((size_t)rb * ng + g) * RB, vl);
                 s = __riscv_vfmul_vf_f32m4(s, xs[g], vl);
@@ -141,6 +144,15 @@ static inline vfloat32m8_t vexp_f32m8(vfloat32m8_t x, size_t vl) {
     vfloat32m8_t y = __riscv_vfmacc_vv_f32m8(__riscv_vfadd_vf_f32m8(r, 1.0f, vl), p, r2, vl);  // 1 + r + p*r^2
     vint32m8_t e = __riscv_vsll_vx_i32m8(__riscv_vadd_vx_i32m8(n, 127, vl), 23, vl);
     return __riscv_vfmul_vv_f32m8(y, __riscv_vreinterpret_v_i32m8_f32m8(e), vl);
+}
+
+// Array form of vexp_f32m8, for unit tests and kernel_rates (gate 4).
+void k_vexp(float *o, const float *x, int n) {
+    for (int i = 0; i < n;) {
+        size_t vl = __riscv_vsetvl_e32m8(n - i);
+        __riscv_vse32_v_f32m8(o + i, vexp_f32m8(__riscv_vle32_v_f32m8(x + i, vl), vl), vl);
+        i += vl;
+    }
 }
 
 void k_quantize_q8(QBuf xq, const float *xin, int ldx, int n, int B, int gs) {

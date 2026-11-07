@@ -120,16 +120,49 @@ $(BUILD)/bench/%.riscv: bench/%.c
 # two-hart split measurements (two-Shuttle Iris configs only: in the study config
 # hart 1 is the Rocket tile, which has no vector unit).
 KRATES_SRCS := bench/kernel_rates.c src/kernels_ref.c src/kernels_rvv.c src/kernels_vme.c src/par.c
-$(BUILD)/bench/kernel_rates.riscv: $(KRATES_SRCS) $(wildcard include/*.h)
+$(BUILD)/bench/kernel_rates.riscv: $(KRATES_SRCS) $(wildcard include/*.h src/*.h)
 	@mkdir -p $(dir $@)
 	$(RVCC) -O2 -std=gnu11 -march=rv64gcv -mabi=lp64d -mcmodel=medany -specs=htif.specs \
 	  -DLLM_BARE -DKVME -DKREF_WEAK $(KRATES_PAR) -Iinclude -Isrc -I$(GEN) $(KRATES_SRCS) -lm -o $@
+
+# Profiling variants (timing only, wrong results): kernel_rates-prof<k>.riscv with
+# -DVME_PROFILE=<k> (see kernels_vme.c) and -DGEMV_PROFILE.
+$(BUILD)/bench/kernel_rates-prof%.riscv: $(KRATES_SRCS) $(wildcard include/*.h src/*.h)
+	@mkdir -p $(dir $@)
+	$(RVCC) -O2 -std=gnu11 -march=rv64gcv -mabi=lp64d -mcmodel=medany -specs=htif.specs \
+	  -DLLM_BARE -DKVME -DKREF_WEAK -DVME_PROFILE=$* -DGEMV_PROFILE -Iinclude -Isrc -I$(GEN) $(KRATES_SRCS) -lm -o $@
+
+# Lean matmul bench (RTL iteration): mm_bench.riscv, and mm_bench-prof<k>.riscv
+# with -DVME_PROFILE=<k> (see kernels_vme.c).
+MMB_SRCS := bench/mm_bench.c src/kernels_ref.c src/kernels_rvv.c src/kernels_vme.c src/par.c
+MMB_CC = $(RVCC) $(MMB_EXTRA) -O2 -std=gnu11 -march=rv64gcv -mabi=lp64d -mcmodel=medany -specs=htif.specs \
+	  -DLLM_BARE -DKVME -DKREF_WEAK -Iinclude -Isrc -I$(GEN)
+$(BUILD)/bench/mm_bench.riscv: $(MMB_SRCS) $(wildcard include/*.h src/*.h)
+	@mkdir -p $(dir $@)
+	$(MMB_CC) $(MMB_SRCS) -lm -o $@
+$(BUILD)/bench/mm_bench-prof%.riscv: $(MMB_SRCS) $(wildcard include/*.h src/*.h)
+	@mkdir -p $(dir $@)
+	$(MMB_CC) -DVME_PROFILE=$* '-DVARIANT="prof$*"' $(MMB_SRCS) -lm -o $@
 
 # Unit tests (plans/M3.md gate 1), run on upstream Spike with VME:
 #   make test SPIKE=/scratch/schwarzem/spike-vme/install/bin/spike
 SPIKE    ?= /scratch/schwarzem/spike-vme/install/bin/spike
 PK       ?= $(dir $(shell which spike))../riscv64-unknown-elf/bin/pk
 TESTISA  := rv64gcv_zicntr_zihpm_zvl256b_zvt32t_zvt8e_zvti8i32mm_zvtofp8fmm
+TESTSRCS := src/kernels_rvv.c src/kernels_vme.c
+$(BUILD)/test/kernels_ref_renamed.o: src/kernels_ref.c test/ref_rename.h include/kernels.h
+	@mkdir -p $(dir $@)
+	$(RVCC) -O2 -ffp-contract=off -std=gnu11 -march=rv64gcv -mabi=lp64d -mcmodel=medany -Iinclude \
+	  -include test/ref_rename.h -c $< -o $@
+$(BUILD)/test/test_kernels.riscv: test/test_kernels.c $(TESTSRCS) $(BUILD)/test/kernels_ref_renamed.o $(wildcard include/*.h src/*.h)
+	@mkdir -p $(dir $@)
+	$(RVCC) -O2 -std=gnu11 -march=rv64gcv -mabi=lp64d -mcmodel=medany -specs=htif.specs \
+	  -DLLM_BARE -DKVME -Iinclude -Isrc test/test_kernels.c $(TESTSRCS) $(BUILD)/test/kernels_ref_renamed.o -lm -o $@
+# Gate 1: bare (VME needs M-mode) on upstream Spike with VME.
+.PHONY: test-kernels
+test-kernels: $(BUILD)/test/test_kernels.riscv
+	$(SPIKE) --isa=$(TESTISA) $<
+
 .PHONY: test
 test: $(BUILD)/test/test_vexp.riscv
 	$(SPIKE) --isa=$(TESTISA) $(PK) $<

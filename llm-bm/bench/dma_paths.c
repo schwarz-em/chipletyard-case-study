@@ -1,7 +1,7 @@
 // Where is the ~5.3 B/cycle copy cap? (plans/M2.md, DMA engine comparison)
 // The mempress memcopy engine on hart 2 copies 16 KiB along paths that do and
 // don't involve a Shuttle TCM, and do and don't cross the NoC far:
-//   spad->tcm0, spad->tcm1, tcm0->spad, spad->dram, dram->spad, spad->spad, dram->dram
+//   spad->tcm0, spad->tcm1, tcm0->spad, spad->dram, dram->spad, dram->tcm0, spad->spad, dram->dram
 // (dram = through the L2-bypass alias). Hart 0 fills sources and checks
 // destinations. Needs IrisStudyMempressRTLConfig.
 //   PATH <name> <bytes> <cycles> <B/cycle x100> PASS|FAIL
@@ -14,11 +14,13 @@
 #define DRAM_A       (0x88000000UL + BYPASS_BASE)
 #define DRAM_B       (0x88100000UL + BYPASS_BASE)
 #define SPAD_A       0x580000000UL
-#define SPAD_B       0x580400000UL
+#define SPAD_B       0x580200000UL      // +2 MiB: inside the 4 MiB FireSim scratchpad too
 #define TCM0         0x70000000UL
 #define TCM1         0x70020000UL
 #define MAILBOX      0x88400000UL
-#define N            (16 * 1024)
+#ifndef N
+#define N            (16 * 1024)       // -DN=... (<= 64 KiB: TCM0 holds 128 KiB)
+#endif
 #ifndef DMA_HART
 #define DMA_HART 1          // the Rocket tile: 1 in the study config, 2 in two-Shuttle Iris
 #endif
@@ -113,6 +115,7 @@ int main(void) {
     f += run("tcm0->spad", TCM0, 3, SPAD_B);
     f += run("spad->dram", SPAD_A, 4, DRAM_B);
     f += run("dram->spad", DRAM_A, 5, SPAD_B);
+    f += run("dram->tcm0", DRAM_A, 8, TCM0);     // the M4 weight stream (HBM in FireSim)
     f += run("spad->spad", SPAD_A, 6, SPAD_B);
     f += run("dram->dram", DRAM_A, 7, DRAM_B);
     MB->cmd = 9;

@@ -1,25 +1,45 @@
-// VME (Xsfmm v0.6.6 subset) batched matmul for B >= 2 (plans/M3.md K2).
-// KERNELS=vme only; B == 1 uses the RVV GEMV (k_matmul_q8_rvv).
+// VME (Xsfmm v0.6.6 subset) Q8_0 matmul, all batch sizes (plans/M3.md K2).
+// KERNELS=vme only.
 //
 // Mapping, per 32-row weight block rb and quantization group g (32 columns):
 //   C[m][n] += sum_k A[k][m] * B[k][n], k = 0..31 in 8 sf.mm steps of tk = 4
-//   m = sequence b (tm = B), n = weight row in the block (tn = rows <= 32)
-//   A[k][b] = x_b[g*32 + k]   activations, transposed once per call into xT
+//   m = sequence b (tm = B), n = weight row in the block (tn <= 32)
 //   B[k][r] = W[rb*32 + r][g*32 + k]   = the packed block (kernels_pack.h)
-// Both operands are signed int8 (sf.mm.s.s). Each tile row C[b][*] is read out
-// with a row-pattern move (column-pattern reads fail in RTL on the study
-// config, plans/M3.md Risks), and the fused epilogue
-//   out_b[rows] += float(C[b][rows]) * (ws[rows, g] * xs[b, g])
-// runs on the RVV unit, as in the GEMV.
-#include <riscv_vector.h>
-#include <string.h>
+//   A[k][b] = x_b[g*32 + k]
+// Both operands are signed int8 (sf.mm.s.s). sf.mm reads its 4 k rows from
+// registers vs, vs+2, vs+4, vs+6, so each 8-k step is two sf.mm: (v0, v16)
+// covers k0, k0+2, k0+4, k0+6 and (v1, v17) the odd ones, on both operands.
+//
+// Rev 4 (2026-11-07, RTL timings in plans/M3.md Results):
+// - Weights: one whole-register load (vl8re8.v v16, 256 B = 8 k rows x 32 rows)
+//   per 8-k step; Saturn loads at ~15 B/cycle (DLEN), so these set the floor.
+// - Activations: one strided segment load per 8-k step, vlsseg8e8.v v0 with
+//   vl = B and stride n: field j (= register v_j) lane b gets x_b[k0 + j]. No
+//   transpose, no scalar moves (rev 2's lb + vmv.s.x cost ~4.6 cycles each).
+//   vl = tn, so tn is set to B around the load and back with sf.msettn.
+// - B == 1: the four tiles hold four 32-row blocks of one group, sharing each
+//   activation load; the fp32 accumulators stay in v8, v12, v24, v28 for the
+//   whole row.
+// - B >= 2: the four tiles hold four groups of one row block; one switch to the
+//   readout config per four groups. Each tile row (sequence b) is read with a
+//   row-pattern move (column reads fail in RTL on the study config, plans/M3.md
+//   Risks) into the fused epilogue acc_b += float(C[b][:]) * (ws[:, g] * xs[b, g]).
+//   Open: the per-row-block segment loads (~1 element/cycle, ~19K cycles at
+//   B = 16 on 128 x 288) and the epilogue (~15K) bound B = 16 at ~16 MAC/cycle;
+//   a transposed image in DRAM was slower (rev 4 notes, plans/M3.md).
+// All vector work after the first config instruction is inline asm: GCC doesn't
+// know the VME config instructions change vtype/vl, so no intrinsics (and no
+// code GCC might vectorize) in between.
+//
+// VME_PROFILE (bench only, wrong results): 1 no epilogue, 2 no readout or
+// epilogue, 4 no sf.mm, 5 no loads.
+#include <stddef.h>
 #include "kernels_pack.h"
 #include "vme.h"
 #include "platform.h"
-#include "par.h"
 
 #define TE 32
-#define MAX_N 4096                      // columns (dim or hidden_dim)
+#define NT 4                            // tiles
 #define MAX_BV TE                       // sequences per tile (tm <= TE)
 
 // Matrix state must be enabled (mstatus.MS, bits 30:29; Saturn's benchmark crt.S
@@ -33,10 +53,6 @@ __attribute__((constructor)) static void vme_enable_ms(void) {
 #error "KERNELS=vme needs a bare-metal build (mstatus.MS is M-mode only)"
 #endif
 
-// Per-hart scratch (par.c may run this on harts 0 and 1 at once).
-static int8_t xT_h[2][MAX_N * TE];      // [k][b], each row TE bytes (zero past B)
-static int32_t tbuf_h[2][MAX_BV * TE];  // one block's tile, read out row by row
-
 // sf.mm.s.s needs A's sign in rd bit 0 (VME_MTB) and B's via vtype.altfmt.
 static inline void vme_cfg_mm(size_t tn, size_t tm) {
     vme_vsettnt_e8w4_alt(tn);
@@ -44,100 +60,189 @@ static inline void vme_cfg_mm(size_t tn, size_t tm) {
     vme_vsettk(4);
 }
 
-// One k-chunk of 4: rows k..k+3 of A (xT) and of B (packed block), then sf.mm.
-// Assumes matrix mode is already configured (vl = tn = TE, tm, tk = 4): loads
-// don't change the matrix config, so a full-width block needs no per-step
-// reconfiguration (as in Saturn's vme_gemm_2x2).
-static inline void vme_k4_cfgd(const int8_t *a, const int8_t *b) {
-    asm volatile(
-        "vle8.v v0,  (%0)\n"
-        "vle8.v v2,  (%1)\n"
-        "vle8.v v4,  (%2)\n"
-        "vle8.v v6,  (%3)\n"
-        "vle8.v v16, (%4)\n"
-        "vle8.v v18, (%5)\n"
-        "vle8.v v20, (%6)\n"
-        "vle8.v v22, (%7)\n"
-        :
-        : "r"(a), "r"(a + TE), "r"(a + 2 * TE), "r"(a + 3 * TE),
-          "r"(b), "r"(b + RB), "r"(b + 2 * RB), "r"(b + 3 * RB)
-        : "memory", "v0", "v2", "v4", "v6", "v16", "v18", "v20", "v22");
-    VME_MM_S_S(0, 0, 16);
+#define MM_PAIR(t) do { VME_MM_S_S(t, 0, 16); VME_MM_S_S(t, 1, 17); } while (0)
+static inline void mm_pair(int t) {
+#if defined(VME_PROFILE) && VME_PROFILE == 4
+    return;
+#endif
+    switch (t) {
+    case 0: MM_PAIR(0); break;
+    case 1: MM_PAIR(1); break;
+    case 2: MM_PAIR(2); break;
+    default: MM_PAIR(3); break;
+    }
+}
+static inline void tzero(int t) {
+    switch (t) {
+    case 0: VME_VTZERO(0); break;
+    case 1: VME_VTZERO(1); break;
+    case 2: VME_VTZERO(2); break;
+    default: VME_VTZERO(3); break;
+    }
 }
 
-// Partial block (tn < TE): the loads need vl = TE but sf.mm needs tn, so
-// reconfigure around each step (Saturn's vme_gemm_tiled does the same).
-static inline void vme_k4(const int8_t *a, const int8_t *b, size_t tn, size_t tm) {
-    vme_vsettnt_e8w4_alt(TE);           // vl = TE for the row loads
+// A rows k0..k0+7 for B sequences (stride n bytes) into v0..v7; tn goes to B for
+// the load and back to tn after.
+static inline void a_load(const int8_t *xk, long n, long B, long tn) {
+#if defined(VME_PROFILE) && VME_PROFILE == 5
+    return;
+#endif
+    long t;
     asm volatile(
-        "vle8.v v0,  (%0)\n"
-        "vle8.v v2,  (%1)\n"
-        "vle8.v v4,  (%2)\n"
-        "vle8.v v6,  (%3)\n"
-        "vle8.v v16, (%4)\n"
-        "vle8.v v18, (%5)\n"
-        "vle8.v v20, (%6)\n"
-        "vle8.v v22, (%7)\n"
-        :
-        : "r"(a), "r"(a + TE), "r"(a + 2 * TE), "r"(a + 3 * TE),
-          "r"(b), "r"(b + RB), "r"(b + 2 * RB), "r"(b + 3 * RB)
-        : "memory", "v0", "v2", "v4", "v6", "v16", "v18", "v20", "v22");
-    vme_cfg_mm(tn, tm);
-    VME_MM_S_S(0, 0, 16);
+        ".insn r 0x57, 7, 0x44, %[t], %[b], x0\n"       // sf.msettn B
+        "vlsseg8e8.v v0, (%[x]), %[s]\n"
+        ".insn r 0x57, 7, 0x44, %[t], %[tn], x0\n"      // sf.msettn tn
+        : [t] "=&r"(t)
+        : [b] "r"(B), [x] "r"(xk), [s] "r"(n), [tn] "r"(tn)
+        : "memory", "v0", "v1", "v2", "v3", "v4", "v5", "v6", "v7");
+}
+static inline void w_load(const int8_t *w) {
+#if defined(VME_PROFILE) && VME_PROFILE == 5
+    return;
+#endif
+    asm volatile("vl8re8.v v16, (%0)" :: "r"(w)
+                 : "memory", "v16", "v17", "v18", "v19", "v20", "v21", "v22", "v23");
+}
+
+// ---------------------------------------------------------------------------
+// B == 1. Registers: A v0-v7, weights v16-v23, accumulators v8/v12/v24/v28 (m4),
+// readout temporaries v0-v7. Tiles always compute 32 rows (the pack is
+// zero-padded); only `rows` are stored.
+#define EPI_B1(t, acc) do {                                                     \
+        VME_VTMV_V_T(0, vme_tss(t, VME_TSS_ROW, 0));                            \
+        asm volatile("vfcvt.f.x.v v0, v0\n"                                     \
+                     "vle32.v v4, (%[ws])\n"                                    \
+                     "vfmul.vf v4, v4, %[xs]\n"                                 \
+                     "vfmacc.vv " acc ", v0, v4\n"                              \
+                     :: [ws] "r"(wsp[t]), [xs] "f"(xs)                          \
+                     : "memory", "v0", "v1", "v2", "v3", "v4", "v5", "v6", "v7", \
+                       "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15",    \
+                       "v24", "v25", "v26", "v27", "v28", "v29", "v30", "v31"); \
+    } while (0)
+#define STORE_ACC(acc, o) asm volatile("vse32.v " acc ", (%0)" :: "r"(o) : "memory")
+
+static void matmul_b1(float *out, QBuf x, const Packed *p, int n, int r0, int r1) {
+    const int ng = p->ng;
+    for (int rb0 = r0 / RB; rb0 * RB < r1; rb0 += NT) {
+        int nt = (r1 - rb0 * RB + RB - 1) / RB;
+        if (nt > NT) nt = NT;
+        vme_vsettnt_e32w1(TE);
+        asm volatile("vmv.v.i v8, 0\n" "vmv.v.i v12, 0\n" "vmv.v.i v24, 0\n" "vmv.v.i v28, 0\n"
+                     ::: "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15",
+                         "v24", "v25", "v26", "v27", "v28", "v29", "v30", "v31");
+        for (int g = 0; g < ng; g++) {
+            const int8_t *wb[NT];
+            const float *wsp[NT];
+            for (int t = 0; t < nt; t++) {
+                wb[t] = p->q + ((size_t)(rb0 + t) * ng + g) * RB * RB;
+                wsp[t] = p->s + ((size_t)(rb0 + t) * ng + g) * RB;
+            }
+            vme_cfg_mm(TE, 1);
+            for (int t = 0; t < nt; t++) tzero(t);
+            for (int kk = 0; kk < 4; kk++) {
+                a_load(x.q + g * RB + kk * 8, n, 1, TE);
+                for (int t = 0; t < nt; t++) { w_load(wb[t] + kk * 8 * RB); mm_pair(t); }
+            }
+#if defined(VME_PROFILE) && VME_PROFILE <= 2 && VME_PROFILE >= 1
+            if (VME_PROFILE == 2) continue;
+#endif
+            vme_vsettnt_e32w1(TE);
+#if defined(VME_PROFILE) && VME_PROFILE == 1
+            continue;
+#endif
+            const float xs = x.s[g];
+            EPI_B1(0, "v8");
+            if (nt > 1) EPI_B1(1, "v12");
+            if (nt > 2) EPI_B1(2, "v24");
+            if (nt > 3) EPI_B1(3, "v28");
+        }
+        for (int t = 0; t < nt; t++) {
+            int rows = r1 - (rb0 + t) * RB;
+            if (rows > RB) rows = RB;
+            vme_vsettnt_e32w1(rows);
+            float *o = out + (rb0 + t) * RB;
+            if (t == 0) STORE_ACC("v8", o);
+            else if (t == 1) STORE_ACC("v12", o);
+            else if (t == 2) STORE_ACC("v24", o);
+            else STORE_ACC("v28", o);
+        }
+    }
+    VME_VTDISCARD();
+}
+
+// ---------------------------------------------------------------------------
+// B >= 2. Readout of tile t row b into v8..v11 (e32w1 config, vl = rows).
+static inline void tread(int t, int b) {
+    switch (t) {
+    case 0: VME_VTMV_V_T(8, vme_tss(0, VME_TSS_ROW, b)); break;
+    case 1: VME_VTMV_V_T(8, vme_tss(1, VME_TSS_ROW, b)); break;
+    case 2: VME_VTMV_V_T(8, vme_tss(2, VME_TSS_ROW, b)); break;
+    default: VME_VTMV_V_T(8, vme_tss(3, VME_TSS_ROW, b)); break;
+    }
+}
+
+static void matmul_bn(float *out, int ldo, QBuf x, const Packed *p, int n, int r0, int r1, int B) {
+    const int ng = p->ng;
+    for (int rb = r0 / RB; rb * RB < r1; rb++) {
+        int rows = r1 - rb * RB;
+        if (rows > RB) rows = RB;
+        for (int g0 = 0; g0 < ng; g0 += NT) {
+            const int nt = ng - g0 < NT ? ng - g0 : NT;
+            vme_cfg_mm(rows, B);
+            for (int t = 0; t < nt; t++) {
+                const int g = g0 + t;
+                const int8_t *wb = p->q + ((size_t)rb * ng + g) * RB * RB;
+                tzero(t);
+                for (int kk = 0; kk < 4; kk++) {
+                    a_load(x.q + g * RB + kk * 8, n, B, rows);
+                    w_load(wb + kk * 8 * RB);
+                    mm_pair(t);
+                }
+            }
+#if defined(VME_PROFILE) && VME_PROFILE == 2
+            continue;
+#endif
+            // vtype here is e32 with the LMUL the e32w1 config derives (4 at VLEN 256)
+            vme_vsettnt_e32w1(rows);
+            for (int b = 0; b < B; b++) {
+                float *o = out + (long)b * ldo + rb * RB;
+                if (g0 == 0) asm volatile("vmv.v.i v24, 0" ::: "v24", "v25", "v26", "v27");
+                else asm volatile("vle32.v v24, (%0)" :: "r"(o) : "memory", "v24", "v25", "v26", "v27");
+                for (int t = 0; t < nt; t++) {
+                    const int g = g0 + t;
+                    tread(t, b);
+#if defined(VME_PROFILE) && VME_PROFILE == 1
+                    continue;
+#endif
+                    asm volatile(
+                        "vfcvt.f.x.v v8, v8\n"
+                        "vle32.v v12, (%[ws])\n"
+                        "vfmul.vf v12, v12, %[xs]\n"
+                        "vfmacc.vv v24, v8, v12\n"
+                        :
+                        : [ws] "r"(p->s + ((size_t)rb * ng + g) * RB), [xs] "f"(x.s[(long)b * ng + g])
+                        : "memory", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15",
+                          "v24", "v25", "v26", "v27");
+                }
+                asm volatile("vse32.v v24, (%0)" :: "r"(o) : "memory");
+            }
+        }
+    }
+    VME_VTDISCARD();
 }
 
 void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
     const Packed *p = find_packed(w.q);
     // VME_MIN_B: smallest batch that uses VME (default 1: VME for every batch;
-    // set 2 to keep the RVV GEMV for B == 1). kernel_rates measures both.
+    // set 2 to keep the RVV GEMV for B == 1).
 #ifndef VME_MIN_B
 #define VME_MIN_B 1
 #endif
     if (B < VME_MIN_B) { k_matmul_q8_rvv(out, ldo, x, w, n, r0, r1, B, gs); return; }
-    if (!p || gs != RB || r0 % RB || B > MAX_BV || n > MAX_N) {
+    if (!p || gs != RB || r0 % RB || B > MAX_BV) {
         matmul_scalar(out, ldo, x, w, n, r0, r1, B, gs);
         return;
     }
-    const int ng = p->ng;
-    int8_t *xT = xT_h[par_hart() & 1];
-    int32_t *tbuf = tbuf_h[par_hart() & 1];
-    // A operand: transpose the B quantized activation vectors to [k][b].
-    memset(xT, 0, (size_t)n * TE);
-    for (int b = 0; b < B; b++)
-        for (int k = 0; k < n; k++) xT[k * TE + b] = x.q[(long)b * n + k];
-
-    for (int rb = r0 / RB; rb * RB < r1; rb++) {
-        int rows = r1 - rb * RB;
-        if (rows > RB) rows = RB;
-        size_t vl = __riscv_vsetvl_e32m4(rows);
-        for (int b = 0; b < B; b++)
-            __riscv_vse32_v_f32m4(out + (long)b * ldo + rb * RB, __riscv_vfmv_v_f_f32m4(0.0f, vl), vl);
-        for (int g = 0; g < ng; g++) {
-            const int8_t *wb = p->q + ((size_t)rb * ng + g) * RB * RB;
-            const int8_t *xa = xT + (size_t)g * RB * TE;
-            vme_cfg_mm(rows, B);
-            VME_VTZERO(0);
-            if (rows == TE) {
-                for (int k = 0; k < RB; k += 4) vme_k4_cfgd(xa + k * TE, wb + k * RB);
-            } else {
-                for (int k = 0; k < RB; k += 4) vme_k4(xa + k * TE, wb + k * RB, rows, B);
-            }
-            // read out C[b][0..rows) for each sequence
-            vme_vsettnt_e32w1(rows);
-            for (int b = 0; b < B; b++) {
-                VME_VTMV_V_T(16, vme_tss(0, VME_TSS_ROW, b));
-                asm volatile("vse32.v v16, (%0)" : : "r"(tbuf + b * TE) : "memory", "v16");
-            }
-            // fused epilogue on the RVV unit
-            vl = __riscv_vsetvl_e32m4(rows);
-            vfloat32m4_t ws = __riscv_vle32_v_f32m4(p->s + ((size_t)rb * ng + g) * RB, vl);
-            for (int b = 0; b < B; b++) {
-                float *o = out + (long)b * ldo + rb * RB;
-                vfloat32m4_t f = __riscv_vfcvt_f_x_v_f32m4(__riscv_vle32_v_i32m4(tbuf + b * TE, vl), vl);
-                vfloat32m4_t s = __riscv_vfmul_vf_f32m4(ws, x.s[(long)b * ng + g], vl);
-                __riscv_vse32_v_f32m4(o, __riscv_vfmacc_vv_f32m4(__riscv_vle32_v_f32m4(o, vl), f, s, vl), vl);
-            }
-        }
-    }
-    VME_VTDISCARD();
+    if (B == 1) matmul_b1(out, x, p, n, r0, r1);
+    else matmul_bn(out, ldo, x, p, n, r0, r1, B);
 }

@@ -202,3 +202,24 @@ def test_d2d_reproduces_measured_rate(hw):
     beats = h.d2d_bw() / h.d2d_beat_bytes
     assert beats == pytest.approx(0.183, abs=0.002)
     assert beats < h.d2d_frames
+
+
+def test_measured_matmul_rate_interpolates_and_clamps():
+    from perfmodel.timing import measured_matmul_rate
+    t = {1: 8.0, 2: 10.0, 4: 13.0, 16: 16.0}
+    assert measured_matmul_rate(t, 1) == 8.0
+    assert measured_matmul_rate(t, 3) == 11.5
+    assert measured_matmul_rate(t, 10) == 14.5
+    assert measured_matmul_rate(t, 64) == 16.0
+
+
+def test_matmul_macs_table_overrides_formula():
+    from perfmodel.hw import HW
+    from perfmodel.timing import compute_cycles
+    from perfmodel.workload import Config, Workload
+    from perfmodel.mapping import Task
+    hw = HW.load("iris_nominal.yaml").with_(matmul_macs={1: 4.0}, n_tiles=1, op_overhead=0)
+    wl = Workload.from_config(Config(dim=64, hidden=192, layers=1, heads=4, kv_heads=4,
+                                     vocab=512, seq_len=64, gs=32))
+    op = next(o for o in wl.ops(1, 0) if o.kind == "matmul")
+    assert compute_cycles(hw, Task(op=op, loads=[]), 1) == op.int8_macs / 4.0
