@@ -160,7 +160,7 @@ class Workload:
                    kv_read=2 * B * ctx * kv * 4, kv_write=2 * B * kv * 4,
                    attn_macs=2 * B * ctx * c.heads * hs,
                    fp_ops=B * c.heads * ctx * 3, exps=B * c.heads * ctx, act_bytes=B * d * 4,
-                   extra={"ctx": ctx}),
+                   extra={"ctx": ctx, "head_steps": B * c.heads * ctx}),
                 vec(p + "quant_wo", "quant", l, d, 3),
                 mm(p + "wo", p + "wo", l, "wo"),
                 vec(p + "res_att", "eltwise", l, d, 1),

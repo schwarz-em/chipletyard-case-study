@@ -1,0 +1,39 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1-1_Full64; Runtime version V-2023.12-SP1-1_Full64;  Nov  7 08:09 2026
+[UART] UART0 is here (stdin/stdout).
+kernel_rates: matmul 256x288, packed 83008 bytes [VME_PROFILE=5: results wrong, timing only] [GEMV_PROFILE: results wrong, timing only]
+RATE matmul_tcm_B1 73728 4881 15.10 MAC/cycle
+RATE matmul_tcm_B2 147456 4869 30.28 MAC/cycle
+RATE matmul_tcm_B4 294912 4905 60.12 MAC/cycle
+RATE matmul_tcm_B8 589824 4865 121.23 MAC/cycle
+RATE matmul_tcm_B16 1179648 4861 242.67 MAC/cycle
+RATE matmul_dram_B1 73728 4874 15.12 MAC/cycle
+RATE matmul_dram_B2 147456 4902 30.08 MAC/cycle
+RATE matmul_dram_B4 294912 4907 60.10 MAC/cycle
+RATE matmul_dram_B8 589824 4870 121.11 MAC/cycle
+RATE matmul_dram_B16 1179648 4866 242.42 MAC/cycle
+RATE gemv_rvv_tcm_B1 73728 26614 2.77 MAC/cycle
+RATE ovh_matmul_32x32_B1 1024 689 cycles
+RATE ovh_gemv_rvv_32x32_B1 1024 3386 cycles
+RATE ovh_matmul_32x32_B4 4096 684 cycles
+RATE ovh_quantize_n32_B1 32 256 cycles
+RATE ovh_rmsnorm_n32_B1 32 225 cycles
+RATE ovh_residual_n8_B1 8 32 cycles
+RATE vexp_n768 768 3116 cycles (4.05 per element)
+RATE quantize_n288_B1 288 1470 cycles
+RATE quantize_n768_B1 768 3701 cycles
+RATE rmsnorm_n288_B1 288 810 cycles
+RATE swiglu_n768_B1 768 6325 cycles
+RATE residual_n288_B1 288 225 cycles
+RATE argmax_n8192 8192 7948 cycles
+RATE attention_h6x48_T128 768 109076 cycles (142 per head-timestep)
+kernel_rates: done
+$finish called from file "/scratch/schwarzem/chipyard-study-iris/sims/vcs/generated-src/chipyard.harness.TestHarness.IrisStudyRTLConfig/gen-collateral/TestDriver.v", line 158.
+$finish at simulation time           8674155500
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 8674155500 ps
+CPU Time:   1904.770 seconds;       Data structure size:   5.2Mb
+Sat Nov  7 08:41:31 2026

@@ -1,0 +1,19 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1-1_Full64; Runtime version V-2023.12-SP1-1_Full64;  Nov  7 08:42 2026
+[UART] UART0 is here (stdin/stdout).
+mm_bench vme: 128x288, packed 41536 B
+MM vme B1 4674 7.88
+MM vme B2 9569 7.70
+MM vme B4 12968 11.37
+MM vme B16 32825 17.96
+MM gemv_rvv B1 13941 2.64
+mm_bench: done
+$finish called from file "/scratch/schwarzem/chipyard-study-iris/sims/vcs/generated-src/chipyard.harness.TestHarness.IrisStudyRTLConfig/gen-collateral/TestDriver.v", line 158.
+$finish at simulation time            970275500
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 970275500 ps
+CPU Time:    312.830 seconds;       Data structure size:   5.2Mb
+Sat Nov  7 08:47:25 2026

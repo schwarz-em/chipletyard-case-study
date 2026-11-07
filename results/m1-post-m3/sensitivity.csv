@@ -1,0 +1,415 @@
+model,n,ratio,variant,tok_s,vs_baseline,perfect_tok_s,no_overlap_tok_s,compute_util,dma_util,notes
+stories15M,1,0.5,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",311.38,1.0,311.38,259.1,1.0,0.205,
+stories15M,1,0.5,"D2: path A, Saturn reads scratchpad directly",311.38,1.0,311.38,300.93,1.0,0.035,
+stories15M,1,0.5,D3: spill cls_first,311.38,1.0,311.38,259.1,1.0,0.205,
+stories15M,1,0.5,D3: spill last_layers_first,311.38,1.0,311.38,259.1,1.0,0.205,
+stories15M,1,0.5,D3: spill small_first,311.38,1.0,311.38,259.1,1.0,0.205,
+stories15M,1,0.5,D5: streams through the L2,311.38,1.0,311.38,259.1,1.0,0.205,
+stories15M,1,0.5,interconnect: one shared SBUS,308.37,0.99,311.38,221.98,0.99,0.402,
+stories15M,1,0.5,DMA: 128 outstanding,311.38,1.0,311.38,259.1,1.0,0.205,
+stories15M,1,0.5,DMA: 2 engines,311.38,1.0,311.38,259.1,1.0,0.102,
+stories15M,1,0.5,staging: 4 x 16 KiB chunks (same TCM),311.38,1.0,311.38,259.1,1.0,0.215,
+stories15M,1,0.5,staging: single buffer (no double buffering),261.82,0.841,311.38,259.1,0.841,0.172,
+stories15M,1,0.5,expf scalar (50 cycles),311.38,1.0,311.38,259.1,1.0,0.205,
+stories15M,1,0.5,epilogue not overlapped with MACs,311.38,1.0,311.38,259.1,1.0,0.205,
+stories15M,1,0.5,KV forced to HBM,308.96,0.992,311.38,238.52,0.992,0.306,
+stories15M,1,0.5,HBM 4 channels (32 B/cycle),311.38,1.0,311.38,259.11,1.0,0.205,
+stories15M,1,0.5,HBM latency 2x (100 cycles),311.38,1.0,311.38,259.1,1.0,0.205,
+stories15M,1,0.5,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",214.65,0.689,256.44,140.63,0.689,0.839,
+stories15M,1,0.5,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",308.37,0.99,311.38,221.98,0.99,0.402,
+stories15M,1,0.5,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),273.62,0.879,311.38,172.54,0.879,0.71,
+stories15M,1,1.1,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",303.95,1.0,311.38,230.4,0.976,0.346,
+stories15M,1,1.1,"D2: path A, Saturn reads scratchpad directly",310.86,1.023,311.38,259.58,0.998,0.2,
+stories15M,1,1.1,D3: spill cls_first,305.49,1.005,311.38,230.5,0.981,0.347,
+stories15M,1,1.1,D3: spill last_layers_first,305.01,1.004,311.38,230.5,0.98,0.347,
+stories15M,1,1.1,D3: spill small_first,303.0,0.997,311.38,230.5,0.973,0.344,
+stories15M,1,1.1,D5: streams through the L2,281.81,0.927,311.38,196.14,0.905,0.535,
+stories15M,1,1.1,interconnect: one shared SBUS,298.34,0.982,311.38,207.21,0.958,0.485,
+stories15M,1,1.1,DMA: 128 outstanding,303.95,1.0,311.38,230.4,0.976,0.346,
+stories15M,1,1.1,DMA: 2 engines,304.88,1.003,311.38,230.4,0.979,0.174,
+stories15M,1,1.1,staging: 4 x 16 KiB chunks (same TCM),309.46,1.018,311.38,230.4,0.994,0.362,
+stories15M,1,1.1,staging: single buffer (no double buffering),232.55,0.765,311.38,230.4,0.747,0.265,
+stories15M,1,1.1,expf scalar (50 cycles),303.95,1.0,311.38,230.4,0.976,0.346,
+stories15M,1,1.1,epilogue not overlapped with MACs,303.95,1.0,311.38,230.4,0.976,0.346,
+stories15M,1,1.1,KV forced to HBM,303.95,1.0,311.38,230.4,0.976,0.346,
+stories15M,1,1.1,HBM 4 channels (32 B/cycle),308.77,1.016,311.38,253.09,0.992,0.231,
+stories15M,1,1.1,HBM latency 2x (100 cycles),303.95,1.0,311.38,230.4,0.976,0.346,
+stories15M,1,1.1,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",212.13,0.698,256.31,140.59,0.681,0.83,
+stories15M,1,1.1,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",298.34,0.982,311.38,207.21,0.958,0.485,
+stories15M,1,1.1,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),268.43,0.883,311.38,172.48,0.862,0.697,
+stories15M,1,2.0,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",293.59,1.0,311.38,200.16,0.943,0.526,
+stories15M,1,2.0,"D2: path A, Saturn reads scratchpad directly",306.08,1.043,311.38,211.55,0.983,0.465,
+stories15M,1,2.0,D3: spill cls_first,291.87,0.994,311.38,200.23,0.937,0.523,
+stories15M,1,2.0,D3: spill last_layers_first,288.58,0.983,311.38,200.23,0.927,0.517,
+stories15M,1,2.0,D3: spill small_first,288.58,0.983,311.38,200.23,0.927,0.517,
+stories15M,1,2.0,D5: streams through the L2,211.34,0.72,279.23,147.22,0.679,0.759,
+stories15M,1,2.0,interconnect: one shared SBUS,291.61,0.993,311.38,189.99,0.937,0.601,
+stories15M,1,2.0,DMA: 128 outstanding,293.59,1.0,311.38,200.16,0.943,0.526,
+stories15M,1,2.0,DMA: 2 engines,300.12,1.022,311.38,200.16,0.964,0.269,
+stories15M,1,2.0,staging: 4 x 16 KiB chunks (same TCM),300.16,1.022,311.38,200.16,0.964,0.548,
+stories15M,1,2.0,staging: single buffer (no double buffering),201.8,0.687,311.38,200.16,0.648,0.362,
+stories15M,1,2.0,expf scalar (50 cycles),293.59,1.0,311.38,200.16,0.943,0.526,
+stories15M,1,2.0,epilogue not overlapped with MACs,293.59,1.0,311.38,200.16,0.943,0.526,
+stories15M,1,2.0,KV forced to HBM,293.59,1.0,311.38,200.16,0.943,0.526,
+stories15M,1,2.0,HBM 4 channels (32 B/cycle),311.09,1.06,311.38,245.45,0.999,0.271,
+stories15M,1,2.0,HBM latency 2x (100 cycles),293.59,1.0,311.38,200.16,0.943,0.526,
+stories15M,1,2.0,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",214.3,0.73,256.31,140.59,0.688,0.838,
+stories15M,1,2.0,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",291.61,0.993,311.38,189.99,0.937,0.601,
+stories15M,1,2.0,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),276.38,0.941,311.38,172.48,0.888,0.717,
+stories15M,2,0.5,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",423.0,1.0,428.15,374.2,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,D1: column-parallel-only TP (bit-exact variant),426.19,1.008,428.82,374.3,0.991,0.147,
+stories15M,2,0.5,"D2: path A, Saturn reads scratchpad directly",426.32,1.008,428.15,416.32,0.993,0.029,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,D3: spill cls_first,423.0,1.0,428.15,374.2,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,D3: spill last_layers_first,423.0,1.0,428.15,374.2,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,D3: spill small_first,423.0,1.0,428.15,374.2,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,D5: streams through the L2,423.0,1.0,428.15,374.2,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,interconnect: one shared SBUS,419.08,0.991,428.15,333.75,0.976,0.279,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,DMA: 128 outstanding,423.0,1.0,428.15,374.2,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,DMA: 2 engines,426.32,1.008,428.15,374.2,0.993,0.073,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,staging: 4 x 16 KiB chunks (same TCM),425.58,1.006,428.15,374.2,0.991,0.152,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,staging: single buffer (no double buffering),380.31,0.899,428.15,374.2,0.885,0.13,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,expf scalar (50 cycles),423.0,1.0,428.15,374.2,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,epilogue not overlapped with MACs,423.0,1.0,428.15,374.2,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,KV forced to HBM,420.32,0.994,428.15,352.25,0.979,0.213,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,HBM 4 channels (32 B/cycle),423.0,1.0,428.15,374.21,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,HBM latency 2x (100 cycles),423.0,1.0,428.15,374.2,0.985,0.144,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",325.33,0.769,428.15,232.33,0.757,0.642,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",419.08,0.991,428.15,333.75,0.976,0.279,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,0.5,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),387.71,0.917,428.15,274.41,0.903,0.509,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",413.31,1.0,428.15,342.78,0.962,0.242,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,D1: column-parallel-only TP (bit-exact variant),413.27,1.0,428.82,343.2,0.961,0.242,
+stories15M,2,1.1,"D2: path A, Saturn reads scratchpad directly",420.64,1.018,428.15,374.19,0.979,0.142,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,D3: spill cls_first,416.88,1.009,428.15,343.0,0.971,0.243,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,D3: spill last_layers_first,416.43,1.008,428.15,343.0,0.97,0.243,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,D3: spill small_first,414.79,1.004,428.15,343.0,0.966,0.242,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,D5: streams through the L2,392.4,0.949,428.15,302.83,0.914,0.381,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,interconnect: one shared SBUS,405.19,0.98,428.15,316.43,0.943,0.336,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,DMA: 128 outstanding,413.31,1.0,428.15,342.78,0.962,0.242,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,DMA: 2 engines,414.05,1.002,428.15,342.78,0.964,0.121,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,staging: 4 x 16 KiB chunks (same TCM),424.09,1.026,428.15,342.78,0.987,0.255,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,staging: single buffer (no double buffering),347.79,0.841,428.15,342.78,0.81,0.204,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,expf scalar (50 cycles),413.31,1.0,428.15,342.78,0.962,0.242,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,epilogue not overlapped with MACs,413.31,1.0,428.15,342.78,0.962,0.242,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,KV forced to HBM,413.31,1.0,428.15,342.78,0.962,0.242,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,HBM 4 channels (32 B/cycle),420.76,1.018,428.15,367.67,0.98,0.163,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,HBM latency 2x (100 cycles),413.31,1.0,428.15,342.78,0.962,0.242,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",316.29,0.765,428.15,232.22,0.736,0.625,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",405.19,0.98,428.15,316.43,0.943,0.336,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,1.1,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),374.57,0.906,428.15,274.27,0.872,0.492,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",406.96,1.0,428.15,308.14,0.947,0.372,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,D1: column-parallel-only TP (bit-exact variant),405.51,0.996,428.82,308.48,0.943,0.37,
+stories15M,2,2.0,"D2: path A, Saturn reads scratchpad directly",411.91,1.012,428.15,321.57,0.959,0.32,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,D3: spill cls_first,403.58,0.992,428.15,308.32,0.94,0.368,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,D3: spill last_layers_first,402.21,0.988,428.15,308.32,0.936,0.367,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,D3: spill small_first,402.21,0.988,428.15,308.32,0.936,0.367,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,D5: streams through the L2,323.42,0.795,428.15,241.0,0.753,0.588,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,interconnect: one shared SBUS,404.71,0.994,428.15,295.96,0.942,0.424,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,DMA: 128 outstanding,406.96,1.0,428.15,308.14,0.947,0.372,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,DMA: 2 engines,413.3,1.016,428.15,308.14,0.962,0.189,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,staging: 4 x 16 KiB chunks (same TCM),415.6,1.021,428.15,308.14,0.968,0.386,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,staging: single buffer (no double buffering),311.49,0.765,428.15,308.14,0.725,0.284,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,expf scalar (50 cycles),406.96,1.0,428.15,308.14,0.947,0.372,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,epilogue not overlapped with MACs,406.96,1.0,428.15,308.14,0.947,0.372,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,KV forced to HBM,406.96,1.0,428.15,308.14,0.947,0.372,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,HBM 4 channels (32 B/cycle),426.15,1.047,428.15,359.54,0.992,0.191,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,HBM latency 2x (100 cycles),406.96,1.0,428.15,308.14,0.947,0.372,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",324.53,0.797,428.15,232.22,0.756,0.641,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",404.71,0.994,428.15,295.96,0.942,0.424,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,2,2.0,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),388.63,0.955,428.15,274.27,0.905,0.511,wo input slice 144 (= 3 heads x 48) not GS=32-aligned: costed as 160 (needs a cross-chiplet fix-up in hardware)
+stories15M,3,0.5,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",482.07,1.0,489.21,439.29,0.978,0.113,
+stories15M,3,0.5,D1: column-parallel-only TP (bit-exact variant),480.87,0.998,489.35,438.39,0.976,0.116,
+stories15M,3,0.5,"D2: path A, Saturn reads scratchpad directly",486.42,1.009,489.21,477.11,0.987,0.025,
+stories15M,3,0.5,D3: spill cls_first,482.07,1.0,489.21,439.29,0.978,0.113,
+stories15M,3,0.5,D3: spill last_layers_first,482.07,1.0,489.21,439.29,0.978,0.113,
+stories15M,3,0.5,D3: spill small_first,482.07,1.0,489.21,439.29,0.978,0.113,
+stories15M,3,0.5,D5: streams through the L2,482.07,1.0,489.21,439.28,0.978,0.113,
+stories15M,3,0.5,interconnect: one shared SBUS,474.86,0.985,489.21,401.31,0.964,0.214,
+stories15M,3,0.5,DMA: 128 outstanding,482.07,1.0,489.21,439.29,0.978,0.113,
+stories15M,3,0.5,DMA: 2 engines,485.62,1.007,489.21,439.29,0.986,0.057,
+stories15M,3,0.5,staging: 4 x 16 KiB chunks (same TCM),484.73,1.006,489.21,439.29,0.984,0.119,
+stories15M,3,0.5,staging: single buffer (no double buffering),446.69,0.927,489.21,439.29,0.907,0.105,
+stories15M,3,0.5,expf scalar (50 cycles),482.07,1.0,489.21,439.29,0.978,0.113,
+stories15M,3,0.5,epilogue not overlapped with MACs,482.07,1.0,489.21,439.29,0.978,0.113,
+stories15M,3,0.5,KV forced to HBM,476.2,0.988,489.21,418.86,0.966,0.165,
+stories15M,3,0.5,HBM 4 channels (32 B/cycle),482.07,1.0,489.21,439.3,0.978,0.113,
+stories15M,3,0.5,HBM latency 2x (100 cycles),482.07,1.0,489.21,439.29,0.978,0.113,
+stories15M,3,0.5,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",385.61,0.8,489.21,297.46,0.783,0.509,
+stories15M,3,0.5,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",474.86,0.985,489.21,401.31,0.964,0.214,
+stories15M,3,0.5,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),440.85,0.914,489.21,342.14,0.895,0.389,
+stories15M,3,1.1,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",470.14,1.0,489.21,410.02,0.954,0.187,
+stories15M,3,1.1,D1: column-parallel-only TP (bit-exact variant),468.78,0.997,489.35,409.24,0.951,0.189,
+stories15M,3,1.1,"D2: path A, Saturn reads scratchpad directly",477.17,1.015,489.21,439.56,0.968,0.11,
+stories15M,3,1.1,D3: spill cls_first,473.11,1.006,489.21,410.35,0.96,0.187,
+stories15M,3,1.1,D3: spill last_layers_first,471.23,1.002,489.21,410.35,0.956,0.186,
+stories15M,3,1.1,D3: spill small_first,473.15,1.006,489.21,410.35,0.96,0.187,
+stories15M,3,1.1,D5: streams through the L2,443.92,0.944,489.21,371.31,0.901,0.289,
+stories15M,3,1.1,interconnect: one shared SBUS,461.88,0.982,489.21,384.49,0.937,0.258,
+stories15M,3,1.1,DMA: 128 outstanding,470.14,1.0,489.21,410.02,0.954,0.187,
+stories15M,3,1.1,DMA: 2 engines,470.77,1.001,489.21,410.02,0.955,0.094,
+stories15M,3,1.1,staging: 4 x 16 KiB chunks (same TCM),483.99,1.029,489.21,410.02,0.982,0.197,
+stories15M,3,1.1,staging: single buffer (no double buffering),416.35,0.886,489.21,410.02,0.845,0.166,
+stories15M,3,1.1,expf scalar (50 cycles),470.14,1.0,489.21,410.02,0.954,0.187,
+stories15M,3,1.1,epilogue not overlapped with MACs,470.14,1.0,489.21,410.02,0.954,0.187,
+stories15M,3,1.1,KV forced to HBM,470.14,1.0,489.21,410.02,0.954,0.187,
+stories15M,3,1.1,HBM 4 channels (32 B/cycle),478.49,1.018,489.21,433.2,0.971,0.128,
+stories15M,3,1.1,HBM latency 2x (100 cycles),470.14,1.0,489.21,410.02,0.954,0.187,
+stories15M,3,1.1,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",375.8,0.799,489.21,297.28,0.763,0.497,
+stories15M,3,1.1,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",461.88,0.982,489.21,384.49,0.937,0.258,
+stories15M,3,1.1,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),431.66,0.918,489.21,341.91,0.876,0.381,
+stories15M,3,2.0,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",466.26,1.0,489.21,376.29,0.946,0.287,
+stories15M,3,2.0,D1: column-parallel-only TP (bit-exact variant),462.88,0.993,489.35,375.63,0.939,0.287,
+stories15M,3,2.0,"D2: path A, Saturn reads scratchpad directly",470.04,1.008,489.21,389.64,0.954,0.246,
+stories15M,3,2.0,D3: spill cls_first,461.24,0.989,489.21,376.56,0.936,0.283,
+stories15M,3,2.0,D3: spill last_layers_first,453.19,0.972,489.21,376.56,0.92,0.278,
+stories15M,3,2.0,D3: spill small_first,453.19,0.972,489.21,376.56,0.92,0.278,
+stories15M,3,2.0,D5: streams through the L2,388.77,0.834,489.21,306.94,0.789,0.473,
+stories15M,3,2.0,interconnect: one shared SBUS,464.13,0.995,489.21,364.09,0.942,0.327,
+stories15M,3,2.0,DMA: 128 outstanding,466.26,1.0,489.21,376.29,0.946,0.287,
+stories15M,3,2.0,DMA: 2 engines,470.89,1.01,489.21,376.29,0.956,0.145,
+stories15M,3,2.0,staging: 4 x 16 KiB chunks (same TCM),474.79,1.018,489.21,376.29,0.964,0.297,
+stories15M,3,2.0,staging: single buffer (no double buffering),380.1,0.815,489.21,376.29,0.771,0.234,
+stories15M,3,2.0,expf scalar (50 cycles),466.26,1.0,489.21,376.29,0.946,0.287,
+stories15M,3,2.0,epilogue not overlapped with MACs,466.26,1.0,489.21,376.29,0.946,0.287,
+stories15M,3,2.0,KV forced to HBM,466.26,1.0,489.21,376.29,0.946,0.287,
+stories15M,3,2.0,HBM 4 channels (32 B/cycle),484.29,1.039,489.21,425.64,0.983,0.149,
+stories15M,3,2.0,HBM latency 2x (100 cycles),466.26,1.0,489.21,376.29,0.946,0.287,
+stories15M,3,2.0,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",390.58,0.838,489.21,297.28,0.793,0.516,
+stories15M,3,2.0,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",464.13,0.995,489.21,364.09,0.942,0.327,
+stories15M,3,2.0,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),450.61,0.966,489.21,341.91,0.914,0.398,
+stories15M,4,0.5,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",512.06,1.0,519.96,471.86,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,D1: column-parallel-only TP (bit-exact variant),511.82,1.0,521.45,472.09,0.971,0.104,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,"D2: path A, Saturn reads scratchpad directly",516.25,1.008,519.96,505.68,0.982,0.028,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,D3: spill cls_first,512.06,1.0,519.96,471.86,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,D3: spill last_layers_first,512.06,1.0,519.96,471.86,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,D3: spill small_first,512.06,1.0,519.96,471.86,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,D5: streams through the L2,512.06,1.0,519.96,471.85,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,interconnect: one shared SBUS,507.48,0.991,519.96,435.53,0.965,0.19,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,DMA: 128 outstanding,512.06,1.0,519.96,471.86,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,DMA: 2 engines,515.72,1.007,519.96,471.86,0.981,0.051,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,staging: 4 x 16 KiB chunks (same TCM),515.08,1.006,519.96,471.86,0.979,0.106,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,staging: single buffer (no double buffering),480.59,0.939,519.96,471.86,0.914,0.095,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,expf scalar (50 cycles),512.06,1.0,519.96,471.86,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,epilogue not overlapped with MACs,512.06,1.0,519.96,471.86,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,KV forced to HBM,505.44,0.987,519.96,448.37,0.961,0.156,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,HBM 4 channels (32 B/cycle),512.06,1.0,519.96,471.86,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,HBM latency 2x (100 cycles),512.06,1.0,519.96,471.86,0.974,0.101,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",426.4,0.833,519.96,332.23,0.811,0.464,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",507.48,0.991,519.96,435.53,0.965,0.19,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,0.5,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),479.28,0.936,519.96,377.41,0.911,0.349,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",498.79,1.0,519.96,437.21,0.948,0.182,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,D1: column-parallel-only TP (bit-exact variant),498.97,1.0,521.45,438.24,0.946,0.183,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,"D2: path A, Saturn reads scratchpad directly",505.58,1.014,519.96,462.14,0.961,0.122,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,D3: spill cls_first,501.58,1.006,519.96,437.58,0.954,0.183,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,D3: spill last_layers_first,500.8,1.004,519.96,437.58,0.952,0.182,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,D3: spill small_first,501.34,1.005,519.96,437.58,0.953,0.182,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,D5: streams through the L2,473.51,0.949,519.96,392.13,0.9,0.298,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,interconnect: one shared SBUS,490.8,0.984,519.96,415.16,0.933,0.239,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,DMA: 128 outstanding,498.79,1.0,519.96,437.21,0.948,0.182,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,DMA: 2 engines,499.5,1.001,519.96,437.21,0.95,0.091,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,staging: 4 x 16 KiB chunks (same TCM),513.69,1.03,519.96,437.21,0.977,0.192,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,staging: single buffer (no double buffering),444.16,0.89,519.96,437.21,0.844,0.162,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,expf scalar (50 cycles),498.79,1.0,519.96,437.21,0.948,0.182,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,epilogue not overlapped with MACs,498.79,1.0,519.96,437.21,0.948,0.182,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,KV forced to HBM,498.79,1.0,519.96,437.21,0.948,0.182,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,HBM 4 channels (32 B/cycle),509.12,1.021,519.96,464.61,0.968,0.118,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,HBM latency 2x (100 cycles),498.79,1.0,519.96,437.21,0.948,0.182,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",413.2,0.828,519.96,332.02,0.786,0.451,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",490.8,0.984,519.96,415.16,0.933,0.239,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,1.1,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),462.96,0.928,519.96,377.13,0.88,0.338,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",496.53,1.0,519.96,407.96,0.944,0.263,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,D1: column-parallel-only TP (bit-exact variant),493.24,0.993,521.45,408.86,0.935,0.261,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,"D2: path A, Saturn reads scratchpad directly",499.88,1.007,519.96,419.74,0.95,0.23,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,D3: spill cls_first,492.75,0.992,519.96,408.28,0.937,0.26,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,D3: spill last_layers_first,490.39,0.988,519.96,408.28,0.932,0.259,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,D3: spill small_first,490.39,0.988,519.96,408.28,0.932,0.259,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,D5: streams through the L2,421.19,0.848,519.96,336.28,0.801,0.443,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,interconnect: one shared SBUS,495.02,0.997,519.96,397.14,0.941,0.295,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,DMA: 128 outstanding,496.53,1.0,519.96,407.96,0.944,0.263,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,DMA: 2 engines,500.61,1.008,519.96,407.96,0.952,0.133,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,staging: 4 x 16 KiB chunks (same TCM),506.05,1.019,519.96,407.96,0.962,0.272,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,staging: single buffer (no double buffering),411.8,0.829,519.96,407.96,0.783,0.218,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,expf scalar (50 cycles),496.53,1.0,519.96,407.96,0.944,0.263,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,epilogue not overlapped with MACs,496.53,1.0,519.96,407.96,0.944,0.263,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,KV forced to HBM,496.53,1.0,519.96,407.96,0.944,0.263,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,HBM 4 channels (32 B/cycle),514.25,1.036,519.96,458.07,0.978,0.135,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,HBM latency 2x (100 cycles),496.53,1.0,519.96,407.96,0.944,0.263,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",428.25,0.862,519.96,332.02,0.814,0.467,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",495.02,0.997,519.96,397.14,0.941,0.295,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories15M,4,2.0,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),484.52,0.976,519.96,377.13,0.921,0.354,heads 6 not divisible by N=4: largest chiplet gets 2 heads
+stories42M,1,0.5,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,"D2: path A, Saturn reads scratchpad directly",133.95,1.002,133.95,129.37,1.0,0.036,
+stories42M,1,0.5,D3: spill cls_first,133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,D3: spill last_layers_first,133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,D3: spill small_first,133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,D5: streams through the L2,133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,interconnect: one shared SBUS,133.24,0.996,133.95,91.51,0.995,0.465,
+stories42M,1,0.5,DMA: 128 outstanding,133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,DMA: 2 engines,133.74,1.0,133.95,108.71,0.998,0.118,
+stories42M,1,0.5,staging: 4 x 16 KiB chunks (same TCM),133.95,1.002,133.95,108.71,1.0,0.248,
+stories42M,1,0.5,staging: single buffer (no double buffering),109.39,0.818,133.95,108.71,0.817,0.193,
+stories42M,1,0.5,expf scalar (50 cycles),133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,epilogue not overlapped with MACs,133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,KV forced to HBM,133.3,0.997,133.95,100.12,0.995,0.34,
+stories42M,1,0.5,HBM 4 channels (32 B/cycle),133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,HBM latency 2x (100 cycles),133.74,1.0,133.95,108.71,0.998,0.236,
+stories42M,1,0.5,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",87.56,0.655,95.73,55.83,0.654,0.917,
+stories42M,1,0.5,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",133.24,0.996,133.95,91.51,0.995,0.465,
+stories42M,1,0.5,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),116.52,0.871,133.95,69.51,0.87,0.81,
+stories42M,1,1.1,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",130.41,1.0,133.95,96.24,0.974,0.385,
+stories42M,1,1.1,"D2: path A, Saturn reads scratchpad directly",133.25,1.022,133.95,110.44,0.995,0.213,
+stories42M,1,1.1,D3: spill cls_first,131.56,1.009,133.95,96.26,0.982,0.388,
+stories42M,1,1.1,D3: spill last_layers_first,131.51,1.008,133.95,96.26,0.982,0.388,
+stories42M,1,1.1,D3: spill small_first,131.57,1.009,133.95,96.26,0.982,0.388,
+stories42M,1,1.1,D5: streams through the L2,119.71,0.918,133.95,81.47,0.894,0.579,
+stories42M,1,1.1,interconnect: one shared SBUS,129.38,0.992,133.95,85.3,0.966,0.554,
+stories42M,1,1.1,DMA: 128 outstanding,130.41,1.0,133.95,96.24,0.974,0.385,
+stories42M,1,1.1,DMA: 2 engines,131.08,1.005,133.95,96.24,0.979,0.194,
+stories42M,1,1.1,staging: 4 x 16 KiB chunks (same TCM),133.29,1.022,133.95,96.24,0.995,0.405,
+stories42M,1,1.1,staging: single buffer (no double buffering),96.81,0.742,133.95,96.24,0.723,0.286,
+stories42M,1,1.1,expf scalar (50 cycles),130.41,1.0,133.95,96.24,0.974,0.385,
+stories42M,1,1.1,epilogue not overlapped with MACs,130.41,1.0,133.95,96.24,0.974,0.385,
+stories42M,1,1.1,KV forced to HBM,130.41,1.0,133.95,96.24,0.974,0.385,
+stories42M,1,1.1,HBM 4 channels (32 B/cycle),133.33,1.022,133.95,106.11,0.995,0.265,
+stories42M,1,1.1,HBM latency 2x (100 cycles),130.41,1.0,133.95,96.24,0.974,0.385,
+stories42M,1,1.1,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",86.15,0.661,95.71,55.82,0.643,0.903,
+stories42M,1,1.1,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",129.38,0.992,133.95,85.3,0.966,0.554,
+stories42M,1,1.1,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),114.72,0.88,133.95,69.49,0.856,0.798,
+stories42M,1,2.0,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",119.86,1.0,133.95,82.03,0.895,0.57,
+stories42M,1,2.0,"D2: path A, Saturn reads scratchpad directly",130.04,1.085,133.95,87.3,0.971,0.521,
+stories42M,1,2.0,D3: spill cls_first,124.63,1.04,133.95,82.05,0.93,0.592,
+stories42M,1,2.0,D3: spill last_layers_first,124.2,1.036,133.95,82.05,0.927,0.59,
+stories42M,1,2.0,D3: spill small_first,124.15,1.036,133.95,82.05,0.927,0.59,
+stories42M,1,2.0,D5: streams through the L2,84.67,0.706,105.74,59.09,0.632,0.803,
+stories42M,1,2.0,interconnect: one shared SBUS,118.97,0.993,133.95,77.38,0.888,0.653,
+stories42M,1,2.0,DMA: 128 outstanding,119.86,1.0,133.95,82.03,0.895,0.57,
+stories42M,1,2.0,DMA: 2 engines,123.54,1.031,133.95,82.03,0.922,0.294,
+stories42M,1,2.0,staging: 4 x 16 KiB chunks (same TCM),127.34,1.062,133.95,82.03,0.951,0.616,
+stories42M,1,2.0,staging: single buffer (no double buffering),82.44,0.688,133.95,82.03,0.615,0.392,
+stories42M,1,2.0,expf scalar (50 cycles),119.86,1.0,133.95,82.03,0.895,0.57,
+stories42M,1,2.0,epilogue not overlapped with MACs,119.86,1.0,133.95,82.03,0.895,0.57,
+stories42M,1,2.0,KV forced to HBM,119.86,1.0,133.95,82.03,0.895,0.57,
+stories42M,1,2.0,HBM 4 channels (32 B/cycle),131.5,1.097,133.95,102.44,0.982,0.306,
+stories42M,1,2.0,HBM latency 2x (100 cycles),119.86,1.0,133.95,82.03,0.895,0.57,
+stories42M,1,2.0,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",84.72,0.707,95.71,55.82,0.632,0.888,
+stories42M,1,2.0,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",118.97,0.993,133.95,77.38,0.888,0.653,
+stories42M,1,2.0,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),111.51,0.93,133.95,69.49,0.833,0.775,
+stories42M,2,0.5,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",194.92,1.0,197.37,167.62,0.986,0.178,
+stories42M,2,0.5,D1: column-parallel-only TP (bit-exact variant),195.94,1.005,197.71,167.67,0.989,0.18,
+stories42M,2,0.5,"D2: path A, Saturn reads scratchpad directly",196.47,1.008,197.37,191.48,0.993,0.031,
+stories42M,2,0.5,D3: spill cls_first,194.92,1.0,197.37,167.62,0.986,0.178,
+stories42M,2,0.5,D3: spill last_layers_first,194.92,1.0,197.37,167.62,0.986,0.178,
+stories42M,2,0.5,D3: spill small_first,194.92,1.0,197.37,167.62,0.986,0.178,
+stories42M,2,0.5,D5: streams through the L2,194.92,1.0,197.37,167.62,0.986,0.178,
+stories42M,2,0.5,interconnect: one shared SBUS,191.43,0.982,197.37,146.24,0.968,0.342,
+stories42M,2,0.5,DMA: 128 outstanding,194.92,1.0,197.37,167.62,0.986,0.178,
+stories42M,2,0.5,DMA: 2 engines,196.0,1.006,197.37,167.62,0.991,0.089,
+stories42M,2,0.5,staging: 4 x 16 KiB chunks (same TCM),196.32,1.007,197.37,167.62,0.993,0.188,
+stories42M,2,0.5,staging: single buffer (no double buffering),169.48,0.869,197.37,167.62,0.857,0.155,
+stories42M,2,0.5,expf scalar (50 cycles),194.92,1.0,197.37,167.62,0.986,0.178,
+stories42M,2,0.5,epilogue not overlapped with MACs,194.92,1.0,197.37,167.62,0.986,0.178,
+stories42M,2,0.5,KV forced to HBM,193.26,0.991,197.37,157.22,0.977,0.253,
+stories42M,2,0.5,HBM 4 channels (32 B/cycle),194.92,1.0,197.37,167.63,0.986,0.178,
+stories42M,2,0.5,HBM latency 2x (100 cycles),194.92,1.0,197.37,167.62,0.986,0.178,
+stories42M,2,0.5,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",139.81,0.717,188.55,96.53,0.707,0.742,
+stories42M,2,0.5,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",191.43,0.982,197.37,146.24,0.968,0.342,
+stories42M,2,0.5,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),172.62,0.886,197.37,116.52,0.873,0.609,
+stories42M,2,1.1,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",190.43,1.0,197.37,151.85,0.963,0.292,
+stories42M,2,1.1,D1: column-parallel-only TP (bit-exact variant),190.55,1.001,197.71,152.05,0.962,0.292,
+stories42M,2,1.1,"D2: path A, Saturn reads scratchpad directly",194.28,1.02,197.37,169.03,0.982,0.166,
+stories42M,2,1.1,D3: spill cls_first,191.19,1.004,197.37,151.91,0.967,0.293,
+stories42M,2,1.1,D3: spill last_layers_first,191.0,1.003,197.37,151.91,0.966,0.292,
+stories42M,2,1.1,D3: spill small_first,190.45,1.0,197.37,151.91,0.963,0.291,
+stories42M,2,1.1,D5: streams through the L2,176.06,0.925,197.37,132.23,0.89,0.442,
+stories42M,2,1.1,interconnect: one shared SBUS,188.43,0.989,197.37,137.89,0.953,0.414,
+stories42M,2,1.1,DMA: 128 outstanding,190.43,1.0,197.37,151.85,0.963,0.292,
+stories42M,2,1.1,DMA: 2 engines,191.61,1.006,197.37,151.85,0.969,0.147,
+stories42M,2,1.1,staging: 4 x 16 KiB chunks (same TCM),195.57,1.027,197.37,151.85,0.989,0.308,
+stories42M,2,1.1,staging: single buffer (no double buffering),153.42,0.806,197.37,151.85,0.776,0.235,
+stories42M,2,1.1,expf scalar (50 cycles),190.43,1.0,197.37,151.85,0.963,0.292,
+stories42M,2,1.1,epilogue not overlapped with MACs,190.43,1.0,197.37,151.85,0.963,0.292,
+stories42M,2,1.1,KV forced to HBM,190.43,1.0,197.37,151.85,0.963,0.292,
+stories42M,2,1.1,HBM 4 channels (32 B/cycle),195.21,1.025,197.37,164.37,0.987,0.201,
+stories42M,2,1.1,HBM latency 2x (100 cycles),190.43,1.0,197.37,151.85,0.963,0.292,
+stories42M,2,1.1,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",139.13,0.731,188.46,96.5,0.703,0.739,
+stories42M,2,1.1,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",188.43,0.989,197.37,137.89,0.953,0.414,
+stories42M,2,1.1,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),172.09,0.904,197.37,116.48,0.87,0.608,
+stories42M,2,2.0,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",173.41,1.0,197.37,133.6,0.877,0.422,
+stories42M,2,2.0,D1: column-parallel-only TP (bit-exact variant),173.33,1.0,197.71,133.75,0.875,0.422,
+stories42M,2,2.0,"D2: path A, Saturn reads scratchpad directly",184.57,1.064,197.37,140.53,0.933,0.38,
+stories42M,2,2.0,D3: spill cls_first,183.38,1.057,197.37,133.64,0.927,0.446,
+stories42M,2,2.0,D3: spill last_layers_first,181.51,1.047,197.37,133.64,0.918,0.441,
+stories42M,2,2.0,D3: spill small_first,181.12,1.044,197.37,133.64,0.916,0.44,
+stories42M,2,2.0,D5: streams through the L2,132.51,0.764,197.37,101.14,0.67,0.641,
+stories42M,2,2.0,interconnect: one shared SBUS,171.55,0.989,197.37,127.36,0.867,0.48,
+stories42M,2,2.0,DMA: 128 outstanding,173.41,1.0,197.37,133.6,0.877,0.422,
+stories42M,2,2.0,DMA: 2 engines,175.99,1.015,197.37,133.6,0.89,0.214,
+stories42M,2,2.0,staging: 4 x 16 KiB chunks (same TCM),190.15,1.097,197.37,133.6,0.961,0.471,
+stories42M,2,2.0,staging: single buffer (no double buffering),134.79,0.777,197.37,133.6,0.682,0.328,
+stories42M,2,2.0,expf scalar (50 cycles),173.41,1.0,197.37,133.6,0.877,0.422,
+stories42M,2,2.0,epilogue not overlapped with MACs,173.41,1.0,197.37,133.6,0.877,0.422,
+stories42M,2,2.0,KV forced to HBM,173.41,1.0,197.37,133.6,0.877,0.422,
+stories42M,2,2.0,HBM 4 channels (32 B/cycle),189.6,1.093,197.37,159.93,0.959,0.228,
+stories42M,2,2.0,HBM latency 2x (100 cycles),173.41,1.0,197.37,133.6,0.877,0.422,
+stories42M,2,2.0,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",132.66,0.765,188.46,96.5,0.671,0.704,
+stories42M,2,2.0,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",171.55,0.989,197.37,127.36,0.867,0.48,
+stories42M,2,2.0,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),162.56,0.937,197.37,116.48,0.822,0.574,
+stories42M,4,0.5,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",252.74,1.0,259.18,230.67,0.968,0.122,
+stories42M,4,0.5,D1: column-parallel-only TP (bit-exact variant),252.13,0.998,259.54,230.26,0.964,0.125,
+stories42M,4,0.5,"D2: path A, Saturn reads scratchpad directly",256.91,1.016,259.18,252.41,0.984,0.027,
+stories42M,4,0.5,D3: spill cls_first,252.74,1.0,259.18,230.67,0.968,0.122,
+stories42M,4,0.5,D3: spill last_layers_first,252.74,1.0,259.18,230.67,0.968,0.122,
+stories42M,4,0.5,D3: spill small_first,252.74,1.0,259.18,230.67,0.968,0.122,
+stories42M,4,0.5,D5: streams through the L2,252.74,1.0,259.18,230.66,0.968,0.122,
+stories42M,4,0.5,interconnect: one shared SBUS,246.75,0.976,259.18,209.56,0.945,0.227,
+stories42M,4,0.5,DMA: 128 outstanding,252.74,1.0,259.18,230.67,0.968,0.122,
+stories42M,4,0.5,DMA: 2 engines,254.45,1.007,259.18,230.67,0.974,0.062,
+stories42M,4,0.5,staging: 4 x 16 KiB chunks (same TCM),256.56,1.015,259.18,230.67,0.982,0.13,
+stories42M,4,0.5,staging: single buffer (no double buffering),234.44,0.928,259.18,230.67,0.898,0.113,
+stories42M,4,0.5,expf scalar (50 cycles),252.74,1.0,259.18,230.67,0.968,0.122,
+stories42M,4,0.5,epilogue not overlapped with MACs,252.74,1.0,259.18,230.67,0.968,0.122,
+stories42M,4,0.5,KV forced to HBM,249.64,0.988,259.18,220.62,0.956,0.17,
+stories42M,4,0.5,HBM 4 channels (32 B/cycle),252.74,1.0,259.18,230.67,0.968,0.122,
+stories42M,4,0.5,HBM latency 2x (100 cycles),252.74,1.0,259.18,230.67,0.968,0.122,
+stories42M,4,0.5,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",198.58,0.786,259.18,153.02,0.76,0.533,
+stories42M,4,0.5,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",246.75,0.976,259.18,209.56,0.945,0.227,
+stories42M,4,0.5,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),227.7,0.901,259.18,177.14,0.872,0.408,
+stories42M,4,1.1,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",249.15,1.0,259.18,215.14,0.954,0.198,
+stories42M,4,1.1,D1: column-parallel-only TP (bit-exact variant),248.7,0.998,259.54,214.95,0.951,0.2,
+stories42M,4,1.1,"D2: path A, Saturn reads scratchpad directly",254.81,1.023,259.18,231.9,0.976,0.116,
+stories42M,4,1.1,D3: spill cls_first,248.02,0.995,259.18,215.26,0.95,0.197,
+stories42M,4,1.1,D3: spill last_layers_first,247.11,0.992,259.18,215.26,0.946,0.196,
+stories42M,4,1.1,D3: spill small_first,245.69,0.986,259.18,215.26,0.941,0.195,
+stories42M,4,1.1,D5: streams through the L2,237.95,0.955,259.18,194.58,0.911,0.306,
+stories42M,4,1.1,interconnect: one shared SBUS,244.78,0.982,259.18,200.75,0.937,0.276,
+stories42M,4,1.1,DMA: 128 outstanding,249.15,1.0,259.18,215.14,0.954,0.198,
+stories42M,4,1.1,DMA: 2 engines,250.76,1.006,259.18,215.14,0.96,0.1,
+stories42M,4,1.1,staging: 4 x 16 KiB chunks (same TCM),255.98,1.027,259.18,215.14,0.98,0.209,
+stories42M,4,1.1,staging: single buffer (no double buffering),218.49,0.877,259.18,215.14,0.837,0.174,
+stories42M,4,1.1,expf scalar (50 cycles),249.15,1.0,259.18,215.14,0.954,0.198,
+stories42M,4,1.1,epilogue not overlapped with MACs,249.15,1.0,259.18,215.14,0.954,0.198,
+stories42M,4,1.1,KV forced to HBM,249.15,1.0,259.18,215.14,0.954,0.198,
+stories42M,4,1.1,HBM 4 channels (32 B/cycle),253.69,1.018,259.18,227.48,0.971,0.138,
+stories42M,4,1.1,HBM latency 2x (100 cycles),249.15,1.0,259.18,215.14,0.954,0.198,
+stories42M,4,1.1,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",199.72,0.802,259.18,152.96,0.765,0.536,
+stories42M,4,1.1,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",244.78,0.982,259.18,200.75,0.937,0.276,
+stories42M,4,1.1,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),229.11,0.92,259.18,177.06,0.877,0.411,
+stories42M,4,2.0,"baseline (Megatron, TCM path, uniform spill, links, L2 bypass)",243.96,1.0,259.18,196.16,0.934,0.304,
+stories42M,4,2.0,D1: column-parallel-only TP (bit-exact variant),241.29,0.989,259.54,195.99,0.923,0.303,
+stories42M,4,2.0,"D2: path A, Saturn reads scratchpad directly",250.45,1.027,259.18,203.58,0.959,0.265,
+stories42M,4,2.0,D3: spill cls_first,240.51,0.986,259.18,196.25,0.921,0.299,
+stories42M,4,2.0,D3: spill last_layers_first,236.25,0.968,259.18,196.25,0.905,0.294,
+stories42M,4,2.0,D3: spill small_first,235.63,0.966,259.18,196.25,0.902,0.293,
+stories42M,4,2.0,D5: streams through the L2,200.5,0.822,259.18,158.69,0.768,0.491,
+stories42M,4,2.0,interconnect: one shared SBUS,243.42,0.998,259.18,189.35,0.932,0.348,
+stories42M,4,2.0,DMA: 128 outstanding,243.96,1.0,259.18,196.16,0.934,0.304,
+stories42M,4,2.0,DMA: 2 engines,245.82,1.008,259.18,196.16,0.941,0.153,
+stories42M,4,2.0,staging: 4 x 16 KiB chunks (same TCM),252.55,1.035,259.18,196.16,0.967,0.32,
+stories42M,4,2.0,staging: single buffer (no double buffering),198.39,0.813,259.18,196.16,0.76,0.247,
+stories42M,4,2.0,expf scalar (50 cycles),243.96,1.0,259.18,196.16,0.934,0.304,
+stories42M,4,2.0,epilogue not overlapped with MACs,243.96,1.0,259.18,196.16,0.934,0.304,
+stories42M,4,2.0,KV forced to HBM,243.96,1.0,259.18,196.16,0.934,0.304,
+stories42M,4,2.0,HBM 4 channels (32 B/cycle),256.78,1.053,259.18,223.2,0.983,0.161,
+stories42M,4,2.0,HBM latency 2x (100 cycles),243.96,1.0,259.18,196.16,0.934,0.304,
+stories42M,4,2.0,"Iris as taped out: Constellation NoC caps copies at 5.3 B/cycle (RTL, results/m2)",205.53,0.842,259.18,152.96,0.787,0.552,
+stories42M,4,2.0,"Saturn DMA instead of mempress: 16 B/cycle copies (RTL, results/m2)",243.42,0.998,259.18,189.35,0.932,0.348,
+stories42M,4,2.0,chipyard IrisConfig as-is: 8-B SBUS (WithIrisBusTweaks off),235.2,0.964,259.18,177.06,0.9,0.422,

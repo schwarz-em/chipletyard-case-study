@@ -5,6 +5,8 @@
 // (dram = through the L2-bypass alias). Hart 0 fills sources and checks
 // destinations. Needs IrisStudyMempressRTLConfig.
 //   PATH <name> <bytes> <cycles> <B/cycle x100> PASS|FAIL
+// -DN=<bytes> sets the copy size (<= 64 KiB with the TCM paths); -DDRAM_ONLY runs only
+// dram<->spad, for long streams (SPAD_B = SPAD_A + 2 MiB bounds N at 2 MiB).
 #include <stdint.h>
 #include <stdio.h>
 #include <stddef.h>
@@ -12,12 +14,12 @@
 
 #define BYPASS_BASE  0x200000000UL
 #define DRAM_A       (0x88000000UL + BYPASS_BASE)
-#define DRAM_B       (0x88100000UL + BYPASS_BASE)
+#define DRAM_B       (0x88800000UL + BYPASS_BASE)      // 8 MiB above DRAM_A (room for long streams)
 #define SPAD_A       0x580000000UL
 #define SPAD_B       0x580200000UL      // +2 MiB: inside the 4 MiB FireSim scratchpad too
 #define TCM0         0x70000000UL
 #define TCM1         0x70020000UL
-#define MAILBOX      0x88400000UL
+#define MAILBOX      0x89000000UL
 #ifndef N
 #define N            (16 * 1024)       // -DN=... (<= 64 KiB: TCM0 holds 128 KiB)
 #endif
@@ -108,6 +110,10 @@ int main(void) {
     int f = 0;
     MB->cmd = 0; MB->done = 0;
     FENCE();
+#ifdef DRAM_ONLY       // long streams (N > 64 KiB): skip the TCM paths
+    f += run("dram->spad", DRAM_A, 5, SPAD_B);
+    f += run("spad->dram", SPAD_A, 4, DRAM_B);
+#else
     f += run("spad->tcm0", SPAD_A, 1, TCM0);
 #ifdef HAVE_TCM1
     f += run("spad->tcm1", SPAD_A, 2, TCM1);
@@ -118,6 +124,7 @@ int main(void) {
     f += run("dram->tcm0", DRAM_A, 8, TCM0);     // the M4 weight stream (HBM in FireSim)
     f += run("spad->spad", SPAD_A, 6, SPAD_B);
     f += run("dram->dram", DRAM_A, 7, DRAM_B);
+#endif
     MB->cmd = 9;
     FENCE();
     printf("dma_paths: %s (%d failures)\n", f ? "FAIL" : "PASS", f);

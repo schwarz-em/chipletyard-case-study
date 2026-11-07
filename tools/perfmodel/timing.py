@@ -36,6 +36,22 @@ def measured_matmul_rate(table: dict, B: int) -> float:
     return pts[-1][1]
 
 
+def _measured(hw: HW, name: str):
+    return hw.p[name].value if name in hw.p else None
+
+
+def _vec_rate(hw: HW, op_name: str):
+    """Measured cycles/element for a vec op: the first vec_elem_cycles key that is
+    a substring of the op name (e.g. "quant" matches "L3.quant_ffn")."""
+    table = _measured(hw, "vec_elem_cycles")
+    if not table:
+        return None
+    for key, rate in table.items():
+        if key in op_name:
+            return float(rate)
+    return None
+
+
 def compute_cycles(hw: HW, task: Task, B: int) -> float:
     op = task.op
     nt = hw.n_tiles
@@ -51,9 +67,15 @@ def compute_cycles(hw: HW, task: Task, B: int) -> float:
         mac = op.int8_macs / (rate * nt)
         epi = op.groups * hw.epilogue_ops / (hw.fp32_ops * nt)
         core = max(mac, epi) if hw.epilogue_overlap else mac + epi
+    elif op.kind == "attn" and _measured(hw, "attn_head_step_cycles"):
+        # measured kernel: cycles per (sequence, head, timestep), all phases together
+        core = op.extra["head_steps"] * hw.attn_head_step_cycles / nt
     elif op.kind == "attn":
         core = (op.attn_macs * hw.fp_ops_per_mac + op.fp_ops) / (hw.fp32_ops * nt) \
             + op.exps * hw.exp_cycles / nt
+    elif op.kind == "vec" and _vec_rate(hw, op.name) is not None:
+        # measured kernel: cycles per element (all B), exps included
+        core = op.rows * B * _vec_rate(hw, op.name) / nt
     else:   # vec / embed
         core = op.fp_ops / (hw.fp32_ops * nt) + op.exps * hw.exp_cycles / nt
     core /= hw.core_ratio

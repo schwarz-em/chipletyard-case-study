@@ -6,3 +6,16 @@
 # chipyard RTL (VCS), IrisStudyRTLConfig, chipyard 0fe919b5, results/m2/noc_compare-summary.txt:
 # mempress spad->TCM0: 4 KiB in 163 cycles, 32 KiB in 1059, 128 KiB in 4131 -> 32.0 B/cycle + ~35 cycles per copy.
 dma_setup:          {value: 35, unit: "cycles per DMA job", source: "measured: RTL mempress spad->TCM intercept (results/m2/noc_compare-summary.txt)"}
+
+# ---- M3 gate 4 (2026-11-07): kernel rates on the study chiplet in RTL ----
+# chipyard 2aed82f5 IrisStudyRTLConfig (VCS): 1 Shuttle (VLEN 256, DLEN 128, int8 VME/OPU), the
+# F2-fit config. llm-bm b346708 (kernels_vme.c rev 4), bench/kernel_rates.c, operands in the TCM.
+# Logs: results/m3/gate4/. Rates are end-to-end kernel rates (loads, MACs, readout, epilogue).
+n_tiles:            {value: 1, unit: tiles, source: "study config d26f922d: 1 Shuttle (F2 fit)"}
+matmul_macs:        {value: {1: 8.59, 2: 10.37, 4: 13.07, 8: 15.06, 16: 16.26}, unit: "{batch: MAC/cycle/tile}", source: "measured: kernel_rates matmul_tcm_B*, 256x288 in TCM (results/m3/gate4)"}
+fp_ops_per_mac:     {value: 1, unit: ops, source: "M3 K1: FMA allowed (vfmacc); used only if attn_head_step_cycles is unset"}
+epilogue_ops:       {value: 3, unit: "ops per (row, group, seq)", source: "M3 K2 fused epilogue (cvt, mul, fmacc); folded into matmul_macs"}
+exp_cycles:         {value: 4.05, unit: "cycles/element/tile", source: "measured: kernel_rates vexp_n768 (fp32 Cephes poly, results/m3/gate4)"}
+op_overhead:        {value: 230, unit: "cycles per op", source: "measured: kernel_rates ovh_rmsnorm_n32 / ovh_quantize_n32 (231 / 255)"}
+vec_elem_cycles:    {value: {quant: 4.7, rms: 2.25, res_: 0.7, swiglu: 7.9}, unit: "{op-name substring: cycles/element}", source: "measured: kernel_rates quantize n288/n768, rmsnorm n32/n288, residual n8/n288, swiglu n768 slopes (results/m3/gate4)"}
+attn_head_step_cycles: {value: 143, unit: "cycles per (seq, head, timestep)", source: "measured: kernel_rates attention_h6x48_T128 (head_size 48; per-timestep vfredusum dominates)"}

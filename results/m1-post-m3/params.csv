@@ -1,0 +1,43 @@
+name,value,unit,source
+freq_hz,1000000000.0,Hz,"user 2026-11-04: Iris runs at 1 GHz in FireSim (tiles + buses, as WithUcieChipletFrequency(1000)); tapeout config is 500 MHz"
+core_ratio,1.0,core cycles / uncore cycle,assumed (FireSim single clock)
+n_tiles,1,tiles,study config d26f922d: 1 Shuttle (F2 fit)
+vec_int8_macs,16,MAC/cycle/tile,"rtl-nominal: DLEN/8, widening at full rate; verify M3"
+opu_rows,16,rows (and batch columns) per outer product,rtl-nominal: DLEN/8 x DLEN/8 OPU tile; verify M3
+opu_min_batch,2,sequences,assumed: use OPU kernel when B >= this
+fp32_ops,4,fp32 element-ops/cycle/tile,rtl-nominal: DLEN/32
+fp_ops_per_mac,1,ops,M3 K1: FMA allowed (vfmacc); used only if attn_head_step_cycles is unset
+epilogue_ops,3,"ops per (row, group, seq)","M3 K2 fused epilogue (cvt, mul, fmacc); folded into matmul_macs"
+epilogue_overlap,1,"1 = max(mac, epilogue), 0 = sum",assumed; verify M3
+matmul_macs,"{1: 8.59, 2: 10.37, 4: 13.07, 8: 15.06, 16: 16.26}",{batch: MAC/cycle/tile},"measured: kernel_rates matmul_tcm_B*, 256x288 in TCM (results/m3/gate4)"
+vec_elem_cycles,"{'quant': 4.7, 'rms': 2.25, 'res_': 0.7, 'swiglu': 7.9}",{op-name substring: cycles/element},"measured: kernel_rates quantize n288/n768, rmsnorm n32/n288, residual n8/n288, swiglu n768 slopes (results/m3/gate4)"
+attn_head_step_cycles,143,"cycles per (seq, head, timestep)",measured: kernel_rates attention_h6x48_T128 (head_size 48; per-timestep vfredusum dominates)
+exp_cycles,4.05,cycles/element/tile,"measured: kernel_rates vexp_n768 (fp32 Cephes poly, results/m3/gate4)"
+op_overhead,230,cycles per op,measured: kernel_rates ovh_rmsnorm_n32 / ovh_quantize_n32 (231 / 255)
+tcm_bytes,131072,bytes/tile,rtl-nominal: WithTCM(128 KiB)
+chunk_bytes,65536,bytes/chunk (both tiles together),assumed: 32 KiB weight staging buffer per tile
+staging_depth,2,buffers,plan: double buffering
+sbus_bytes,32,B/cycle,rtl-nominal: SBUS beatBytes = 256/8
+interconnect,links,links | shared,"study config: crossbar SBUS (Iris Constellation NoC capped copies at 3.5-5.5 B/cycle, results/m2)"
+tile_port_bytes,32,B/cycle/tile,"study config: IrisStudyConfig tilePortBytes = 32 (iris 0d5ab69: 16; 16 capped TCM fills at ~15 B/cycle, results/m2)"
+tile_outstanding,16,loads in flight per tile (path A only),assumed
+sp_port_bytes,32,B/cycle,rtl-nominal: scratchpad on 32-B SBUS port
+sp_rtt,20,cycles,assumed; M2 measures
+sp_bytes,16000000.0,bytes,assumed ceiling until synthesis sweep (8 and 16 MB evaluated)
+n_dma,1,engines,study config: one mempress memcopy engine per chiplet (WithIrisStudyMempress)
+dma_bytes,32,B/cycle,study config: mempress beatBytes = 32; RTL spad->TCM 31.7 B/cycle (results/m2)
+dma_outstanding,32,requests,rtl-nominal: mempress MemPressMaxOutstandingReqs = 32 per leg
+dma_req_bytes,32,bytes/request (local),rtl-nominal: one SBUS beat
+dma_setup,35,cycles per DMA job,measured: RTL mempress spad->TCM intercept (results/m2/noc_compare-summary.txt)
+hbm_bytes,8,B/cycle,"rtl-nominal: HBMModel 1 AXI beat/cycle x 8-B mbus beat, 1 memory channel (8 GB/s at 1 GHz)"
+hbm_rtt,50,cycles,"estimate: TL->AXI4 + FASED ingress ~10, tCAS 14 + backend 2 (HBM2-2000 conf, native at 1 GHz, row hit), 4-beat drain, return ~10; +14 tRCDRD on a miss; M2 measures"
+l2_on_stream_path,0,"0 = bypass (D5), 1 = through L2",plan D5
+l2_extra_latency,20,cycles,assumed
+l2_outstanding,8,requests (MSHR-like limit),assumed
+d2d_links,2,ports per chiplet,rtl-nominal: Iris 2x UCIe
+d2d_beat_bytes,8,bytes/beat,measured: ucie-dma.c used 8-byte beats
+d2d_frames,0.5,frames/cycle,rtl-nominal: UcieLinkModel rate limit
+d2d_one_way,83,cycles,measured: 83 cycles at 1 GHz (UcieLinkModelParams default linkLatency)
+d2d_rtt,175,cycles,measured: ~175 cycles at 1 GHz
+d2d_outstanding,32,requests,measured: Saturn DMA ~32 in flight
+coll_sw_overhead,200,cycles per collective step,assumed: flag write + poll
