@@ -216,7 +216,7 @@ Experts flagged realism: stories15M and 42M are tiny. The worst distortion is th
 1. **M0:** Get the host reference running. Run `runq.c` (or a stripped copy) on x86 with greedy sampling, record golden token streams, and port it to the bare-metal structure (still on the host).
 2. **M1:** Write the analytical model, then choose the model size and sweep points from it. Plan and results: `plans/M1.md` (**DONE 2026-11-03**; see Results finding 1 before the HW milestone).
 3. **M2:** Run on a single chiplet with the scalar path in FireSim, checking that the golden tokens match. Plan: `plans/M2.md` (**rev 2 draft for review 2026-11-06**, written to be handed off; includes the approved Iris FireSim config fixes and the 1 GHz clock).
-4. **M3:** Add Saturn GEMV and elementwise kernels, plus the matrix-unit path for batch > 1. Re-check correctness.
+4. **M3:** Add Saturn GEMV and elementwise kernels, plus the matrix-unit path for batch > 1. Re-check correctness. Plan: `plans/M3.md` (**draft for review 2026-11-06**: RVV + VME (Xsfmm) kernels, bit-exact on upstream Spike with VME).
 5. **M4:** Add SRAM placement, the DMA double-buffered spill path, and the capacity knob.
 6. **M5:** Run multi-chiplet TP over UCIe: stories15M at N = 3 (its clean split), or stories42M at N = 2 if a 2-FPGA bring-up comes first (stories15M at N = 2 misaligns `wo`), after the maxInflight fix and link characterization.
 7. **M6:** Run the sweeps and compare against the analytical model and the high-level simulators.
