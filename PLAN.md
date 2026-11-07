@@ -2,7 +2,7 @@
 
 Status: draft, 2026-11-03. No code written yet. Each milestone gets its own plan in `plans/M<n>.md`, and each is reviewed before any code for that milestone is written.
 
-**Deadline: 2026-11-17.** Prioritize fast-running work. The critical path is the FireSim pieces outside our control: the HBM model location, and the cross-FPGA UCIe transport (QSFP/Aurora PR). Software milestones (M0, M1, M3 kernels) proceed in parallel with those. **Fallback if multi-FPGA isn't ready by about 11/10:** run the SRAM-vs-HBM half of the study on a single chiplet (capacity sweep × HBM bandwidth), and cover the connectivity half with measured single-link UCIe numbers plus the analytical model.
+**Deadline: 2026-11-17.** Prioritize fast-running work. The critical path is the FireSim pieces outside our control: the HBM model location, and the cross-FPGA UCIe transport (QSFP/Aurora PR). Software milestones (M0, M1, M3 kernels) proceed in parallel with those. **The study must be multi-chiplet (user, 2026-11-07).** A single-chiplet study is not an acceptable fallback. If the full llama2.c path can't make it to multi-chiplet runs in time, fall back to a **simpler workload on multiple chiplets** instead (workload to be chosen with the user).
 
 Scope note: area and iso-area accounting are out of scope. Results will be compared against high-level simulators, not against PD numbers.
 
