@@ -29,3 +29,11 @@ void *plat_arena(size_t bytes) {
 }
 
 void plat_exit(int code) { exit(code); }
+
+// --check blob (plans/M3.md K1): linked in when CHECK_PATH is defined.
+#ifdef CHECK_PATH
+extern const unsigned char llm_check_start[];
+const void *plat_load_check(void) { return llm_check_start; }
+#else
+const void *plat_load_check(void) { return 0; }
+#endif

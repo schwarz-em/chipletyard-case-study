@@ -2,7 +2,14 @@
 // runq.c generate() per sequence.
 //
 // Hosted (x86, Spike+pk):  llm <blob> [-n steps] [-p i,j,..] [-s seq_stride] [-e 0|1] [-q]
-// Bare metal: the same options come from compile-time defines (LLM_ARGS).
+//                                 [-c <check blob>] [-f 0|1]
+// Bare metal: the same options come from compile-time defines (LLM_ARGS); the
+// check blob is linked in when CHECK_PATH is defined (Makefile CHECK=...).
+//
+// --check (-c, plans/M3.md K1): print a CHK line per (sequence, step) comparing
+// the logits with upstream runq.c's, and teacher-force the golden tokens
+// (-f 1 instead runs free and prints DIVERGE <b> <pos> <ours> <golden> at the
+// first differing token, then stops checking that sequence).
 //
 // Output lines:
 //   RECB <b> <pos> <next> <top1> <top1 logit bits> <top1-top2 bits> <fnv1a64 of logits>
@@ -16,6 +23,7 @@
 #include "llm.h"
 #include "phase.h"
 #include "prompts.h"
+#include "check.h"
 
 const char *const phase_names[PH_N] = {
     "embed", "rmsnorm", "quant", "qkv", "rope", "attn", "wo", "w13", "w2", "eltwise", "cls"
@@ -43,8 +51,8 @@ static void record(int b, const float *logits, int n, int pos, int next) {
 }
 
 typedef struct {
-    const char *blob_path;
-    int steps, seq_stride, stop_on_bos, quiet, B;
+    const char *blob_path, *check_path;
+    int steps, seq_stride, stop_on_bos, quiet, B, free_run;
     int prompts[MAX_B];
 } Args;
 
@@ -59,7 +67,7 @@ static int parse_list(const char *s, int *out) {
 }
 
 static void parse_args(Args *a, int argc, char **argv) {
-    a->blob_path = NULL; a->steps = 256; a->seq_stride = 0; a->stop_on_bos = 1; a->quiet = 0;
+    a->blob_path = NULL; a->check_path = NULL; a->free_run = 0; a->steps = 256; a->seq_stride = 0; a->stop_on_bos = 1; a->quiet = 0;
     a->B = 1; a->prompts[0] = 0;
     int i = 1;
     if (i < argc && argv[i][0] != '-') a->blob_path = argv[i++];
@@ -73,6 +81,8 @@ static void parse_args(Args *a, int argc, char **argv) {
             case 'p': a->B = parse_list(v, a->prompts); break;
             case 's': a->seq_stride = atoi(v); break;
             case 'e': a->stop_on_bos = atoi(v); break;
+            case 'c': a->check_path = v; break;
+            case 'f': a->free_run = atoi(v); break;
             default: plat_printf("unknown option %s\n", opt); plat_exit(1);
         }
     }
@@ -126,6 +136,21 @@ int main(int argc, char **argv) {
                 m.c.dim, m.c.hidden_dim, m.c.n_layers, m.c.n_heads, m.c.n_kv_heads, m.c.vocab_size,
                 m.gs, a.B, a.steps, S, (unsigned long)arena.used);
 
+    CheckData chk;
+    int checking = 0;
+#ifdef LLM_BARE
+    extern const void *plat_load_check(void);
+    const void *cblob = plat_load_check();
+#else
+    const void *cblob = a.check_path ? plat_load_blob(a.check_path) : NULL;
+#endif
+    if (cblob) {
+        if (check_bind(&chk, cblob, a.B, m.c.vocab_size)) return 1;
+        checking = 1;
+        plat_printf("check: B=%d steps=%d %s\n", chk.B, chk.steps, a.free_run ? "free-running" : "teacher-forced");
+    }
+    int diverged[MAX_B] = { 0 };
+
     int tokens[MAX_B], active[MAX_B];
     for (int b = 0; b < a.B; b++) { tokens[b] = prompt_tokens[a.prompts[b]][0]; active[b] = 1; }
     int n_active = a.B;
@@ -141,6 +166,17 @@ int main(int argc, char **argv) {
             const float *logits = s.logits + (long)b * m.c.vocab_size;
             int next = (pos < prompt_len[pb] - 1) ? prompt_tokens[pb][pos + 1]
                                                    : k_argmax(logits, m.c.vocab_size);
+            if (checking && !diverged[b]) {
+                check_step(&chk, b, pos, logits);
+                int g = check_next(&chk, b, pos);
+                if (!a.free_run) {
+                    if (g < 0) { active[b] = 0; n_active--; continue; }  // golden ended
+                    next = g;
+                } else if (g >= 0 && next != g) {
+                    plat_printf("DIVERGE %d %d %d %d\n", b, pos, next, g);
+                    diverged[b] = 1;
+                }
+            }
             if (!a.quiet) record(b, logits, m.c.vocab_size, pos, next);
             nexts[b] = next;
         }

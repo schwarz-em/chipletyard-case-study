@@ -31,12 +31,16 @@ VSUF     := $(if $(filter 32000,$(PROMPT_VOCAB)),,-v$(PROMPT_VOCAB))
 GEN      := $(BUILD)/gen$(VSUF)
 
 COMMON   := -O2 -ffp-contract=off -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Iinclude -I$(GEN)
-RVFLAGS  := $(COMMON) -march=rv64gc -mabi=lp64d
-SRCS     := src/kernels_ref.c src/model.c src/forward.c src/main.c
+# EXTRA: appended last (e.g. EXTRA=-ffp-contract=fast for the --check negative test).
+RVFLAGS  := $(COMMON) -march=rv64gc -mabi=lp64d $(EXTRA)
+SRCS     := src/kernels_ref.c src/model.c src/forward.c src/main.c src/check.c
 HDRS     := $(wildcard include/*.h) $(GEN)/prompts.h
 
 BLOB     := $(ROOT)/models/blob/$(MODEL).lbm
 ARGS     ?= "-n","16","-p","1"
+# CHECK=<check blob> links tools/golden/pack_check.py output into the bare build (--check).
+CHECK    ?=
+CHECKDEF := $(if $(CHECK),'-DCHECK_PATH="$(abspath $(CHECK))"',)
 
 .PHONY: all pk host bare bench clean
 all: pk host
@@ -63,7 +67,7 @@ bare: $(BUILD)/bare/llm-$(MODEL).riscv
 $(BUILD)/bare/llm-$(MODEL).riscv: $(SRCS) src/platform_bare.c src/blob_incbin.S $(HDRS) $(BLOB) FORCE
 	@mkdir -p $(dir $@)
 	$(RVCC) $(RVFLAGS) -mcmodel=medany -specs=htif.specs -DLLM_BARE '-DLLM_ARGS=$(ARGS)' \
-	  '-DBLOB_PATH="$(BLOB)"' $(SRCS) src/platform_bare.c src/blob_incbin.S -lm -o $@
+	  '-DBLOB_PATH="$(BLOB)"' $(CHECKDEF) $(SRCS) src/platform_bare.c src/blob_incbin.S -lm -o $@
 
 # Bare-metal hardware checks for the Iris study SoC (plans/M2.md), rv64gcv.
 # htif.specs (full newlib), not htif_nano.specs: the shared toolchain's newlib-nano
