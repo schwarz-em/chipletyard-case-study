@@ -130,7 +130,15 @@ Homogeneous chiplets, each an Iris-type SoC. The parameters below are taken from
 From `chipyard-chiplet/UCIE_BRIDGE_PLAN.md` and `UCIE_LINK_MODEL_RESULTS.md`:
 - **`UcieLinkModel`:** no-PHY `UcieTL` plus a rate limiter (0.5 frames/cycle) plus a constant latency. It's calibrated against the PHY RTL to an **83-cycle one-way latency at 1 GHz** (44 at 500 MHz). An isolated remote load RTT is about 184–190 cycles. The model matches the RTL within about ±2% except for the concurrent-copy case (about 5.5%).
 - **Latency knobs:** the `+d2d_latency` plusarg (wire/package latency, a runtime knob, so no rebuild) and `phyLatency` (a model param).
-- **Cross-FPGA links:** multi-chiplet runs use F2, where the UCIe bridge works FPGA<->FPGA (tested by firesim-aws, 2026-11-07; needs the F2 FPGA-to-FPGA PR merged into the build). The Corigine/xb10 QSFP/Aurora path is no longer needed.
+- **Cross-FPGA links (F2, firesim-aws 2026-11-07):** the current Iris AGFIs (4/8/16 MiB, `study/iris-m2-f2pcim`) are multi-FPGA capable; no rebuild is needed.
+  - **What's in them:** firesim PR #1921 (bidirectional FPGA-managed PCIM streams, `BaseF2PCIMConfig`), chipyard PR #2394's bridge-driver changes, and firesim-aws's port of the D2D link driver to that stream API (chipyard-iris `42a797cc`). Both PHY-less UCIe ports go through `WithD2DLinkBridge`.
+  - **Not upstream or pushed:** the D2D driver port, the F2 synth-script fix that reads `FireSim-generated.synthesis.xdc` (without it the URAM scratchpad lands in BRAM), and the HBM2 1-channel conf registers. All three live only on local branches on the AWS manager.
+  - **How tokens travel:** FPGA -> host DMA -> named FIFO -> host DMA -> FPGA. It's cycle-exact at the bridge latency, but **all nodes must be on one host**: N=2 runs on an f2.12xlarge and N=3 on an f2.48xlarge (fits the 256-vCPU quota).
+  - **Runtime setup:** `no_net_config`, one `default_hw_config`, and plusargs `+d2d_fifodir=/tmp +d2d_latency=83 +d2d_peer_<node>_<link>=<peer>:<link>`, with every unused link set to `=loopback`. The node id is the last octet of `+macaddr0` minus 2. Optional per-link latency: `+d2d_latency_<node>_<link>`.
+    - N=2: `0_0=1:0 1_0=0:0`.
+    - N=3 ring: `0_1=1:0 1_0=0:1 1_1=2:0 2_0=1:1 2_1=0:0 0_0=2:1`.
+  - **Software:** each chip programs its chiplet-router table for the UCIe window `0x8_0000_0000-0x28_0000_0000`, as `tests/d2d-test.c` does.
+  - **Tested so far:** only `UCIeFireSim4GiBDRAMConfig`, N=2 (d2d-test PASS, `agfi-0777e211d7da5f61c`). Nothing has run yet on an Iris AGFI.
 - **Important for this study:** the measured Saturn DMA one-way rate is 0.18 beats/cycle. That's set by about 32 requests in flight divided by a ~175-cycle RTT, not by the 0.5 frames/cycle link limit, which never binds. So the effective D2D bandwidth today is **latency × outstanding-request limited**. For the connectivity sweep, the number of outstanding requests per link (and the number of links/DMA engines) has to be a knob alongside the link rate. Otherwise "more lanes" changes nothing, and the study mismeasures connectivity.
 
 ### 4.4 Bandwidth knobs (from cheapest to most expensive to change)
