@@ -16,6 +16,14 @@
 //   STEP <pos> <cycles>
 //   PHASE <name> <cycles>
 //   TOTAL <cycles> <steps> <B>
+// With a v2 (packed) blob, placement (plans/M4.md S4; -C <bytes> caps the
+// scratchpad bytes placement may use, default all of it; -X 1 prints the
+// placement and exits):
+//   PLACE_T <id> <name> <resident chunks>/<chunks> P=<row blocks per chunk> rb=<bytes per row block> bytes=<bytes>
+//   PLACE C=<bytes> resident=<bytes> spilled=<bytes> kv=<sp|hbm> kv_bytes=<bytes> spad_used=<bytes> ...
+// and in staged builds (make STAGE=...), per step and at the end:
+//   DMA <copy-engine busy cycles> <bytes from scratchpad> <bytes from HBM>
+//   WAIT <phase> <cycles hart 0 waited for staged chunks>
 // Float values are printed as raw IEEE-754 bits in hex (newlib-nano's printf
 // has no %a); tools/golden/compare.py converts golden %a values to bits.
 #include <stdlib.h>
@@ -24,12 +32,15 @@
 #include "phase.h"
 #include "prompts.h"
 #include "check.h"
+#include "place.h"
+#include "stage.h"
 
 const char *const phase_names[PH_N] = {
     "embed", "rmsnorm", "quant", "qkv", "rope", "attn", "wo", "w13", "w2", "eltwise", "cls"
 };
 uint64_t phase_cycles[PH_N];
 uint64_t phase_t0;
+int phase_cur;
 
 #define MAX_B 64
 
@@ -52,7 +63,8 @@ static void record(int b, const float *logits, int n, int pos, int next) {
 
 typedef struct {
     const char *blob_path, *check_path;
-    int steps, seq_stride, stop_on_bos, quiet, B, free_run;
+    int steps, seq_stride, stop_on_bos, quiet, B, free_run, place_only;
+    long long cap;                  // -C: scratchpad bytes for placement (-1: all)
     int prompts[MAX_B];
 } Args;
 
@@ -68,7 +80,7 @@ static int parse_list(const char *s, int *out) {
 
 static void parse_args(Args *a, int argc, char **argv) {
     a->blob_path = NULL; a->check_path = NULL; a->free_run = 0; a->steps = 256; a->seq_stride = 0; a->stop_on_bos = 1; a->quiet = 0;
-    a->B = 1; a->prompts[0] = 0;
+    a->B = 1; a->prompts[0] = 0; a->cap = -1; a->place_only = 0;
     int i = 1;
     if (i < argc && argv[i][0] != '-') a->blob_path = argv[i++];
     for (; i < argc; i++) {
@@ -83,6 +95,8 @@ static void parse_args(Args *a, int argc, char **argv) {
             case 'e': a->stop_on_bos = atoi(v); break;
             case 'c': a->check_path = v; break;
             case 'f': a->free_run = atoi(v); break;
+            case 'C': a->cap = atoll(v); break;
+            case 'X': a->place_only = atoi(v); break;
             default: plat_printf("unknown option %s\n", opt); plat_exit(1);
         }
     }
@@ -119,7 +133,8 @@ int main(int argc, char **argv) {
     // The arena holds the model's layer table plus the State.
     Model m;
     Arena tmp = { 0 };
-    size_t table_bytes = sizeof(LayerWeights) * hdr->config.n_layers + BLOB_ALIGN;
+    size_t table_bytes = sizeof(LayerWeights) * hdr->config.n_layers + BLOB_ALIGN
+                       + sizeof(MatW) * MAT_ID(hdr->config.n_layers, 1) + BLOB_ALIGN;
     size_t need = table_bytes + 4096;  // state size needs the bound model; bind into a probe first
     {
         static uint8_t probe[64 * 1024];
@@ -132,6 +147,49 @@ int main(int argc, char **argv) {
     State s;
     state_init(&s, &m, &arena, a.B, S);
     model_pack(&m, &arena);
+
+    // Placement (plans/M4.md S4): v2 blobs, or -X on any blob.
+    static MatPlace mplace[1024];
+    Placement pl = { .mats = mplace };
+    if (m.n_mats > 1024) { plat_printf("too many matmuls\n"); return 1; }
+    if (m.packed || a.place_only) {
+        stage_chunking(&m, &pl);
+        size_t kv_bytes = 2 * (size_t)m.c.n_layers * a.B * S * m.kv_dim * sizeof(float);
+        size_t total = 0;
+        for (int i = 0; i < pl.n; i++) total += pl.mats[i].bytes;
+        size_t cap = a.cap < 0 ? (size_t)SPAD_BYTES : (size_t)a.cap;
+#ifdef LLM_STAGE
+        if (cap > (size_t)SPAD_BYTES) {
+            plat_printf("warning: -C %lu larger than the scratchpad, clamped to %lu\n", (unsigned long)cap, (unsigned long)SPAD_BYTES);
+            cap = SPAD_BYTES;
+        }
+#endif
+        place_small_first(&pl, cap, kv_bytes);
+        static const char *const kn[M_PER_LAYER] = { "wq", "wk", "wv", "wo", "w1", "w3", "w2" };
+        if (!a.quiet || a.place_only)
+            for (int i = 0; i < pl.n; i++) {
+                const MatPlace *mp = &pl.mats[i];
+                char nm[16];
+                if (i == MAT_ID(m.c.n_layers, 0)) snprintf(nm, sizeof nm, "cls");
+                else snprintf(nm, sizeof nm, "L%d.%s", i / M_PER_LAYER, kn[i % M_PER_LAYER]);
+                plat_printf("PLACE_T %d %s %d/%d P=%d rb=%lu bytes=%lu\n", i, nm, mp->resident, mp->nchunks, mp->P, (unsigned long)mp->rb_bytes, (unsigned long)mp->bytes);
+            }
+        int nch = 0;
+        for (int i = 0; i < pl.n; i++) nch += pl.mats[i].nchunks;
+        plat_printf("PLACE C=%lu resident=%lu spilled=%lu kv=%s kv_bytes=%lu spad_used=%lu weights=%lu chunks=%d slot=%lu depth=%d\n",
+                    (unsigned long)pl.cap, (unsigned long)pl.resident, (unsigned long)pl.spilled, pl.kv_sp ? "sp" : "hbm",
+                    (unsigned long)pl.kv_bytes, (unsigned long)pl.spad_used, (unsigned long)total, nch,
+                    (unsigned long)pl.chunk_max_bytes, STAGE_DEPTH);
+        if (a.place_only) return 0;
+    }
+#ifdef LLM_STAGE
+    if (!m.packed) { plat_printf("staged build needs a v2 blob (BLOBV=2)\n"); return 1; }
+    if (pl.kv_sp) {     // KV cache in the scratchpad, after the resident weights
+        s.key_cache = (float *)(SPAD_BASE + pl.kv_off);
+        s.value_cache = s.key_cache + (size_t)m.c.n_layers * a.B * S * m.kv_dim;
+    }
+    if (stage_init(&m, &pl)) return 1;
+#endif
 
     plat_printf("llm-bm: dim=%d hidden=%d layers=%d heads=%d/%d vocab=%d gs=%d B=%d steps=%d stride=%d arena=%lu\n",
                 m.c.dim, m.c.hidden_dim, m.c.n_layers, m.c.n_heads, m.c.n_kv_heads, m.c.vocab_size,
@@ -182,6 +240,13 @@ int main(int argc, char **argv) {
             nexts[b] = next;
         }
         plat_printf("STEP %d %lu\n", pos, (unsigned long)(plat_cycles() - t0));
+#ifdef LLM_STAGE
+        {
+            uint64_t busy, bsp, bhbm;
+            stage_step_dma(pos, &busy, &bsp, &bhbm);
+            plat_printf("DMA %lu %lu %lu\n", (unsigned long)busy, (unsigned long)bsp, (unsigned long)bhbm);
+        }
+#endif
         pos++;
         for (int b = 0; b < a.B; b++) {
             if (!active[b]) continue;
@@ -194,6 +259,10 @@ int main(int argc, char **argv) {
     uint64_t total = plat_cycles() - t_start;
     for (int p = 0; p < PH_N; p++)
         plat_printf("PHASE %s %lu\n", phase_names[p], (unsigned long)phase_cycles[p]);
+#ifdef LLM_STAGE
+    for (int p = 0; p < PH_N; p++)
+        plat_printf("WAIT %s %lu\n", phase_names[p], (unsigned long)stage_wait_cycles[p]);
+#endif
     plat_printf("TOTAL %lu %d %d\n", (unsigned long)total, pos, a.B);
     return 0;
 }

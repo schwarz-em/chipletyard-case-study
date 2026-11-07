@@ -13,12 +13,13 @@ typedef enum {
 extern const char *const phase_names[PH_N];
 extern uint64_t phase_cycles[PH_N];
 extern uint64_t phase_t0;
+extern int phase_cur;           // phase of the open PHASE_BEGIN (WAIT accounting)
 
 #ifndef LLM_NO_PHASES
-#define PHASE_BEGIN(p) do { phase_t0 = plat_cycles(); } while (0)
+#define PHASE_BEGIN(p) do { phase_cur = (p); phase_t0 = plat_cycles(); } while (0)
 #define PHASE_END(p)   do { phase_cycles[p] += plat_cycles() - phase_t0; } while (0)
 #else
-#define PHASE_BEGIN(p) do { } while (0)
+#define PHASE_BEGIN(p) do { phase_cur = (p); } while (0)
 #define PHASE_END(p)   do { } while (0)
 #endif
 

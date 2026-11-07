@@ -8,6 +8,8 @@
 #define k_rmsnorm ref_rmsnorm
 #define k_rope ref_rope
 #define k_attention ref_attention
+#define k_kv_store ref_kv_store
 #define k_swiglu ref_swiglu
 #define k_residual_add ref_residual_add
 #define k_argmax ref_argmax
+#define k_matmul_q8_packed ref_matmul_q8_packed

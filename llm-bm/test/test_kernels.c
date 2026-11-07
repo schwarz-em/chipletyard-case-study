@@ -39,6 +39,7 @@ void ref_quantize_q8(QBuf xq, const float *x, int ldx, int n, int B, int gs);
 void ref_embed(float *x, QView emb, int token, int dim, int gs);
 void ref_rmsnorm(float *o, const float *x, const float *weight, int ld, int n, int B);
 void ref_rope(float *q, int ldq, float *k, int ldk, int dim, int kv_dim, int head_size, int pos, int B);
+void ref_kv_store(float *kcache, float *vcache, const float *k, const float *v, int pos, int seq_stride, int kv_dim, int B);
 void ref_attention(float *xb, int ldx, const float *q, int ldq, const float *kcache, const float *vcache,
                    int seq_stride, float *att, int pos, int n_heads, int kv_mul, int head_size, int kv_dim,
                    int h0, int h1, int B);
@@ -129,6 +130,32 @@ static void test_matmul_shape(const Shape *sh, int mode) {
                 snprintf(what, sizeof what, "matmul %s %s %dx%d B%d [%d,%d) m%d", fname[f], sh->name, d, n, B, r0, r1, mode);
                 report(what, !bad && worst <= 1.0, "err/bound %.3g", worst);
             }
+    // Packed pass (M4 S1): chunks of P row blocks copied out of the packed
+    // records into a separate buffer (a TCM slot stand-in), then
+    // k_matmul_q8_packed per chunk; must equal k_matmul_q8 bit for bit.
+    {
+        static uint8_t slot[64 * 1024] __attribute__((aligned(64)));
+        const int nb = (d + 31) / 32;
+        const size_t rbb = PK_RB_BYTES(ng);
+        for (unsigned bi = 0; bi < sizeof Bs / sizeof Bs[0]; bi++)
+            for (int P = 1; P <= 4; P++) {
+                int B = Bs[bi], bad = 0;
+                if (P * rbb > sizeof slot) continue;
+                for (int i = 0; i < MB * d; i++) ref[i] = out[i] = -12345.0f;
+                k_matmul_q8(ref, d, x, w, n, 0, d, B, GS);
+                for (int rb0 = 0; rb0 < nb; rb0 += P) {
+                    int nbc = nb - rb0 < P ? nb - rb0 : P;
+                    int rows = d - rb0 * 32 < nbc * 32 ? d - rb0 * 32 : nbc * 32;
+                    memcpy(slot, (const uint8_t *)pk + rb0 * rbb, nbc * rbb);
+                    k_matmul_q8_packed(out + rb0 * 32, d, x, slot, n, rows, B, GS);
+                }
+                for (int i = 0; i < B * d; i++) if (memcmp(&ref[i], &out[i], 4)) bad = 1;
+                for (int i = B * d; i < MB * d; i++) if (out[i] != -12345.0f) bad = 1;
+                char what[96];
+                snprintf(what, sizeof what, "matmul packed pass %s %dx%d B%d P%d m%d", sh->name, d, n, B, P, mode);
+                report(what, !bad, "%g", 0);
+            }
+    }
     free(ref); free(out);
     // pk, wq stay allocated: the pack registry keeps pointers to them
 }
@@ -230,6 +257,7 @@ static void test_rope(void) {
     const int cf[][3] = { { 64, 64, 16 }, { 288, 288, 48 }, { 512, 512, 64 }, { 64, 32, 8 }, { 96, 96, 32 } };
     const int pos[] = { 0, 1, 7, 63, 255, 7 };   // revisits pos 7 (cos/sin cache)
     static float q0[4 * 512], k0[4 * 512], q1[4 * 512], k1[4 * 512];
+    double worst = 0;
     for (unsigned c = 0; c < 5; c++)
         for (unsigned p = 0; p < 6; p++) {
             int dim = cf[c][0], kvd = cf[c][1], hs = cf[c][2], B = 3;
@@ -246,21 +274,42 @@ static void test_rope(void) {
 static void test_attention(void) {
     // (n_heads, n_kv_heads, head_size)
     const int cf[][3] = { { 4, 4, 16 }, { 6, 6, 48 }, { 8, 8, 64 }, { 8, 4, 8 }, { 3, 3, 32 } };
-    const int poss[] = { 0, 1, 31, 127 };
+    const int poss[] = { 0, 1, 31, 63, 64, 127 };
     const int SS = 128, MB = 4;
     float *kc = malloc(sizeof(float) * MB * SS * 512), *vc = malloc(sizeof(float) * MB * SS * 512);
     float *q = malloc(sizeof(float) * MB * 512), *att = malloc(sizeof(float) * MB * 8 * SS);
     float *x0 = malloc(sizeof(float) * MB * 512), *x1 = malloc(sizeof(float) * MB * 512);
+    float *kc0 = malloc(sizeof(float) * MB * SS * 512), *vc0 = malloc(sizeof(float) * MB * SS * 512);
+    float *kc1 = malloc(sizeof(float) * MB * SS * 512), *vc1 = malloc(sizeof(float) * MB * SS * 512);
+    float *kstep = malloc(sizeof(float) * MB * 512), *vstep = malloc(sizeof(float) * MB * 512);
     for (int i = 0; i < MB * SS * 512; i++) { kc[i] = rndf(1.5f); vc[i] = rndf(1.0f); }
     for (int i = 0; i < MB * 512; i++) q[i] = rndf(3.0f);
+    double worst = 0;
     for (unsigned c = 0; c < 5; c++)
-        for (unsigned p = 0; p < 4; p++)
+        for (unsigned p = 0; p < 6; p++)
             for (int hr = 0; hr < 2; hr++) {
                 int nh = cf[c][0], kvh = cf[c][1], hs = cf[c][2], kvd = kvh * hs, dim = nh * hs, B = hr ? 1 : 3;
                 int h0 = hr ? 1 : 0, h1 = hr ? nh - 1 : nh;
+                // caches in each kernel's layout, written by its k_kv_store (one
+                // batched call per position, as forward() does)
+                if (p == 0 && hr == 0) {
+                    for (int t = 0; t < SS; t++) {
+                        for (int b = 0; b < MB; b++)
+                            for (int i = 0; i < kvd; i++) {
+                                kstep[b * kvd + i] = kc[((long)b * SS + t) * kvd + i];
+                                vstep[b * kvd + i] = vc[((long)b * SS + t) * kvd + i];
+                            }
+                        ref_kv_store(kc0, vc0, kstep, vstep, t, SS, kvd, MB);
+                        k_kv_store(kc1, vc1, kstep, vstep, t, SS, kvd, MB);
+                    }
+                    int kvbad = memcmp(kc0, kc, sizeof(float) * MB * SS * kvd) || memcmp(vc0, vc, sizeof(float) * MB * SS * kvd)
+                             || memcmp(vc1, vc, sizeof(float) * MB * SS * kvd);
+                    char w2[48]; snprintf(w2, sizeof w2, "kv_store kv%d hs%d (V exact)", kvh, hs);
+                    report(w2, !kvbad, "%g", 0);
+                }
                 for (int i = 0; i < MB * 512; i++) x0[i] = x1[i] = -7.0f;
-                ref_attention(x0, 512, q, 512, kc, vc, SS, att, poss[p], nh, nh / kvh, hs, kvd, h0, h1, B);
-                k_attention(x1, 512, q, 512, kc, vc, SS, att, poss[p], nh, nh / kvh, hs, kvd, h0, h1, B);
+                ref_attention(x0, 512, q, 512, kc0, vc0, SS, att, poss[p], nh, nh / kvh, hs, kvd, h0, h1, B);
+                k_attention(x1, 512, q, 512, kc1, vc1, SS, att, poss[p], nh, nh / kvh, hs, kvd, h0, h1, B);
                 double e = 0; int bad = 0;
                 for (int b = 0; b < B; b++) {
                     for (int i = 0; i < 512; i++) {
@@ -274,7 +323,9 @@ static void test_attention(void) {
                 char what[80];
                 snprintf(what, sizeof what, "attention h%d kv%d hs%d pos%d [%d,%d) B%d", nh, kvh, hs, poss[p], h0, h1, B);
                 report(what, !bad && e <= 1e-4, "rel %.3g", e);
+                if (e > worst) worst = e;
             }
+    printf("  attention: max rel error %.3g\n", worst);
     free(kc); free(vc); free(q); free(att); free(x0); free(x1);
 }
 

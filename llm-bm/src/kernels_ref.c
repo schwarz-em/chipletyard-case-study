@@ -41,6 +41,30 @@ KREF void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r
     }
 }
 
+// Packed pass over blob-v2 row-block records (layout: src/kernels_pack.h), in
+// the reference's floating-point order (bit-exact with k_matmul_q8 above).
+KREF void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int rows, int B, int gs) {
+    const int ng = n / gs;
+    const size_t rbb = (size_t)ng * (32 * 32 + 32 * sizeof(float));
+    for (int i = 0; i < rows; i++) {
+        const uint8_t *rec = (const uint8_t *)rbs + (size_t)(i / 32) * rbb;
+        const int8_t *q = (const int8_t *)rec;
+        const float *s = (const float *)(rec + (size_t)ng * 32 * 32);
+        const int r = i % 32;
+        for (int b = 0; b < B; b++) {
+            const int8_t *xq = x.q + (long)b * n;
+            const float *xs = x.s + (long)b * ng;
+            float val = 0.0f;
+            for (int g = 0; g < ng; g++) {
+                int32_t ival = 0;
+                for (int k = 0; k < gs; k++) ival += (int32_t)xq[g * gs + k] * (int32_t)q[((size_t)g * 32 + k) * 32 + r];
+                val += ((float)ival) * s[g * 32 + r] * xs[g];
+            }
+            out[(long)b * ldo + i] = val;
+        }
+    }
+}
+
 KREF void k_quantize_q8(QBuf xq, const float *xin, int ldx, int n, int B, int gs) {
     const int num_groups = n / gs;
     float Q_MAX = 127.0f;
@@ -136,6 +160,14 @@ static void softmax(float* x, int size) {
     // normalize
     for (int i = 0; i < size; i++) {
         x[i] /= sum;
+    }
+}
+
+KREF void k_kv_store(float *kcache, float *vcache, const float *k, const float *v,
+                     int pos, int seq_stride, int kv_dim, int B) {
+    for (int b = 0; b < B; b++) {
+        memcpy(kcache + ((long)b * seq_stride + pos) * kv_dim, k + (long)b * kv_dim, kv_dim * sizeof(float));
+        memcpy(vcache + ((long)b * seq_stride + pos) * kv_dim, v + (long)b * kv_dim, kv_dim * sizeof(float));
     }
 }
 

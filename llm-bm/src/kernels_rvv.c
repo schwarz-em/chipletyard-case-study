@@ -12,15 +12,9 @@
 
 // ---------------------------------------------------------------------------
 // Repacked Q8_0 matmul weights (K2: repack only where it pays; this is the GEMV's).
-//
-// Rows are taken in blocks of RB = 32 (one int8 vector register). For block rb
-// and group g, the 32x32 int8 weights are stored k-major, [k][row], so each k is
-// one unit-stride load across the block's rows, followed by the block's 32 row
-// scales for that group:
-//     q[rb][g][k][r]   int8,  RB*gs bytes per (rb, g)
-//     s[rb][g][r]      fp32,  RB floats per (rb, g)
-// Rows past d are zero-padded. The packed copy is found by the original
-// QView's q pointer (a small registry filled by kernels_pack).
+// Layout: kernels_pack.h (one record per 32-row block, k-major int8 then scales).
+// v1 blobs are packed here at init and found by the original QView's q pointer
+// (a small registry); blob v2 carries the records (k_matmul_q8_packed).
 #include "kernels_pack.h"
 #define MAX_PACKED 512
 
@@ -30,19 +24,17 @@ static int n_packed;
 size_t kernels_pack_bytes(int d, int n, int gs) {
     if (gs != 32) return 0;                 // the layout assumes gs == RB == 32
     size_t nb = (size_t)(d + RB - 1) / RB, ng = (size_t)n / gs;
-    size_t qb = nb * ng * RB * gs, sb = nb * ng * RB * sizeof(float);
-    return qb + ((sb + 63) & ~(size_t)63) + 64;
+    return nb * PK_RB_BYTES(ng) + 64;
 }
 
 void kernels_pack(QView w, int d, int n, int gs, void *buf) {
     if (n_packed == MAX_PACKED) { plat_printf("kernels_pack: registry full\n"); plat_exit(3); }
     const int nb = (d + RB - 1) / RB, ng = n / gs;
-    int8_t *q = (int8_t *)buf;
-    float *s = (float *)(((uintptr_t)(q + (size_t)nb * ng * RB * gs) + 63) & ~(uintptr_t)63);
+    Packed p = { w.q, (const uint8_t *)buf, d, n, nb, ng, PK_RB_BYTES(ng) };
     for (int rb = 0; rb < nb; rb++)
         for (int g = 0; g < ng; g++) {
-            int8_t *qd = q + ((size_t)rb * ng + g) * RB * gs;
-            float *sd = s + ((size_t)rb * ng + g) * RB;
+            int8_t *qd = (int8_t *)pk_q(&p, rb, g);
+            float *sd = (float *)pk_s(&p, rb, g);
             for (int r = 0; r < RB; r++) {
                 int row = rb * RB + r;
                 sd[r] = row < d ? w.s[(size_t)row * ng + g] : 0.0f;
@@ -50,7 +42,7 @@ void kernels_pack(QView w, int d, int n, int gs, void *buf) {
                     qd[k * RB + r] = row < d ? w.q[(size_t)row * n + g * gs + pack_k(k)] : 0;
             }
         }
-    packed[n_packed++] = (Packed){ w.q, q, s, d, n, nb, ng };
+    packed[n_packed++] = p;
 }
 
 const Packed *find_packed(const int8_t *q) {
@@ -80,10 +72,8 @@ void matmul_scalar(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, 
 // of k, each pair a widening multiply and widening multiply-accumulate into
 // int16 (|q| <= 127, so two products fit), widened into the int32 accumulator;
 // then the fused epilogue acc += float(ival) * (ws * xs).
-void k_matmul_q8_rvv(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
-    const Packed *p = find_packed(w.q);
-    if (!p || gs != RB || r0 % RB) { matmul_scalar(out, ldo, x, w, n, r0, r1, B, gs); return; }
-    const int ng = p->ng;
+void gemv_rvv_packed(float *out, int ldo, QBuf x, const Packed *p, int r0, int r1, int B) {
+    const int ng = p->ng, n = p->n;
     for (int rb = r0 / RB; rb * RB < r1; rb++) {
         int rows = r1 - rb * RB;
         if (rows > RB) rows = RB;
@@ -93,7 +83,7 @@ void k_matmul_q8_rvv(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1
             const float *xs = x.s + (long)b * ng;
             vfloat32m4_t acc = __riscv_vfmv_v_f_f32m4(0.0f, vl);
             for (int g = 0; g < ng; g++) {
-                const int8_t *wk = p->q + ((size_t)rb * ng + g) * RB * RB;
+                const int8_t *wk = pk_q(p, rb, g);
                 const int8_t *xg = xq + g * RB;
                 vint32m4_t ai = __riscv_vmv_v_x_i32m4(0, vl);
                 for (int k = 0; k < RB; k += 2) {
@@ -107,7 +97,7 @@ void k_matmul_q8_rvv(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1
                 acc = __riscv_vreinterpret_v_i32m4_f32m4(ai); continue;
 #endif
                 vfloat32m4_t f = __riscv_vfcvt_f_x_v_f32m4(ai, vl);
-                vfloat32m4_t s = __riscv_vle32_v_f32m4(p->s + ((size_t)rb * ng + g) * RB, vl);
+                vfloat32m4_t s = __riscv_vle32_v_f32m4(pk_s(p, rb, g), vl);
                 s = __riscv_vfmul_vf_f32m4(s, xs[g], vl);
                 acc = __riscv_vfmacc_vv_f32m4(acc, f, s, vl);
             }
@@ -116,11 +106,26 @@ void k_matmul_q8_rvv(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1
     }
 }
 
+// RVV GEMV over the packed layout: lanes = the block's rows. Per group: 16 pairs
+// of k, each pair a widening multiply and widening multiply-accumulate into
+// int16 (|q| <= 127, so two products fit), widened into the int32 accumulator;
+// then the fused epilogue acc += float(ival) * (ws * xs).
+void k_matmul_q8_rvv(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
+    const Packed *p = find_packed(w.q);
+    if (!p || gs != RB || r0 % RB) { matmul_scalar(out, ldo, x, w, n, r0, r1, B, gs); return; }
+    gemv_rvv_packed(out, ldo, x, p, r0, r1, B);
+}
+
 // KERNELS=rvv: the RVV GEMV is the matmul. KERNELS=vme: kernels_vme.c defines
 // k_matmul_q8 (VME for B >= 2, this GEMV for B == 1).
 #ifndef KVME
 void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
     k_matmul_q8_rvv(out, ldo, x, w, n, r0, r1, B, gs);
+}
+void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int rows, int B, int gs) {
+    const int ng = n / gs;
+    Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ng, PK_RB_BYTES(ng) };
+    gemv_rvv_packed(out, ldo, x, &p, 0, rows, B);
 }
 #endif
 
@@ -251,11 +256,33 @@ void k_rope(float *q_all, int ldq, float *k_all, int ldk, int dim, int kv_dim, i
     }
 }
 
+// K cache, per sequence: [kv_dim][seq_stride], i.e. per kv head [head_size][S],
+// so the score loop's lanes are timesteps with unit-stride loads (plans/M4.md
+// S0). The value cache stays [S][kv_dim].
+void k_kv_store(float *kcache, float *vcache, const float *k, const float *v,
+                int pos, int seq_stride, int kv_dim, int B) {
+    for (int b = 0; b < B; b++) {
+        float *kc = kcache + (long)b * seq_stride * kv_dim + pos;
+        float *vc = vcache + ((long)b * seq_stride + pos) * kv_dim;
+        const float *kb = k + (long)b * kv_dim, *vb = v + (long)b * kv_dim;
+        for (int i = 0; i < kv_dim;) {
+            size_t vl = __riscv_vsetvl_e32m8(kv_dim - i);
+            __riscv_vsse32_v_f32m8(kc + (long)i * seq_stride, (long)seq_stride * 4, __riscv_vle32_v_f32m8(kb + i, vl), vl);
+            __riscv_vse32_v_f32m8(vc + i, __riscv_vle32_v_f32m8(vb + i, vl), vl);
+            i += vl;
+        }
+    }
+}
+
+// Scores with lanes = timesteps: acc[t] += q[d] * Kt[d][t], d in order (the
+// same order as the reference's scalar dot product, but fused). Softmax as in
+// M3. Weighted sum with lanes = head dims, one vfmacc per timestep.
 void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
                  const float *kcache, const float *vcache, int seq_stride,
                  float *att_all, int pos, int n_heads, int kv_mul, int head_size, int kv_dim,
                  int h0, int h1, int B) {
     const float inv_sqrt = 1.0f / sqrtf(head_size);
+    const int T = pos + 1;
     for (int b = 0; b < B; b++) {
         const float *kc = kcache + (long)b * seq_stride * kv_dim;
         const float *vc = vcache + (long)b * seq_stride * kv_dim;
@@ -263,17 +290,16 @@ void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
             const float *q = q_all + (long)b * ldq + h * head_size;
             float *att = att_all + ((long)b * n_heads + h) * seq_stride;
             const int kvo = (h / kv_mul) * head_size;
-            // scores: one vector dot product (lanes = head dims) per timestep
-            size_t vh = __riscv_vsetvl_e32m8(head_size);
-            vfloat32m8_t qv = __riscv_vle32_v_f32m8(q, vh);
-            for (int t = 0; t <= pos; t++) {
-                vfloat32m8_t kv = __riscv_vle32_v_f32m8(kc + (long)t * kv_dim + kvo, vh);
-                vfloat32m1_t sc = __riscv_vfredusum_vs_f32m8_f32m1(__riscv_vfmul_vv_f32m8(qv, kv, vh),
-                                                                  __riscv_vfmv_s_f_f32m1(0.0f, 1), vh);
-                att[t] = __riscv_vfmv_f_s_f32m1_f32(sc) * inv_sqrt;
+            const float *kt = kc + (long)kvo * seq_stride;
+            for (int t0 = 0; t0 < T;) {
+                size_t vl = __riscv_vsetvl_e32m8(T - t0);
+                vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vl);
+                for (int d = 0; d < head_size; d++)
+                    acc = __riscv_vfmacc_vf_f32m8(acc, q[d], __riscv_vle32_v_f32m8(kt + (long)d * seq_stride + t0, vl), vl);
+                __riscv_vse32_v_f32m8(att + t0, __riscv_vfmul_vf_f32m8(acc, inv_sqrt, vl), vl);
+                t0 += vl;
             }
             // softmax over [0, pos]
-            const int T = pos + 1;
             vfloat32m1_t mx = __riscv_vfmv_s_f_f32m1(att[0], 1);
             for (int t = 0; t < T;) {
                 size_t vl = __riscv_vsetvl_e32m8(T - t);
@@ -291,6 +317,7 @@ void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
             }
             const float inv = 1.0f / __riscv_vfmv_f_s_f32m1_f32(sum);
             // weighted sum of values: lanes = head dims
+            size_t vh = __riscv_vsetvl_e32m8(head_size);
             vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vh);
             for (int t = 0; t < T; t++)
                 acc = __riscv_vfmacc_vf_f32m8(acc, att[t] * inv, __riscv_vle32_v_f32m8(vc + (long)t * kv_dim + kvo, vh), vh);

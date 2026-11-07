@@ -1,0 +1,5 @@
+seq 0: 32 steps, worst rel err 1.882e-02 at pos 21
+seq 1: 32 steps, worst rel err 2.029e-02 at pos 10
+seq 2: 32 steps, worst rel err 2.138e-02 at pos 26
+seq 3: 32 steps, worst rel err 1.641e-02 at pos 14
+PASS

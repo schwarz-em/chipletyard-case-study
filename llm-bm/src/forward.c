@@ -4,6 +4,7 @@
 #include "llm.h"
 #include "par.h"
 #include "phase.h"
+#include "stage.h"
 
 void forward(const Model *m, State *s, const int *tokens, int pos) {
     const Config *p = &m->c;
@@ -29,9 +30,9 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         k_quantize_q8(s->xq, s->xb, dim, dim, B, gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_QKV);
-        par_matmul(s->q, dim, s->xq, w->wq, dim, 0, dim, B, gs);
-        par_matmul(s->k, kv_dim, s->xq, w->wk, dim, 0, kv_dim, B, gs);
-        par_matmul(s->v, kv_dim, s->xq, w->wv, dim, 0, kv_dim, B, gs);
+        stage_matmul(m, MAT_ID(l, M_WQ), s->q, dim, s->xq, B);
+        stage_matmul(m, MAT_ID(l, M_WK), s->k, kv_dim, s->xq, B);
+        stage_matmul(m, MAT_ID(l, M_WV), s->v, kv_dim, s->xq, B);
         PHASE_END(PH_QKV);
 
         // RoPE relative positional encoding
@@ -43,10 +44,7 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         PHASE_BEGIN(PH_ATTN);
         float *kc = s->key_cache + (long)l * B * S * kv_dim;
         float *vc = s->value_cache + (long)l * B * S * kv_dim;
-        for (int b = 0; b < B; b++) {
-            memcpy(kc + ((long)b * S + pos) * kv_dim, s->k + (long)b * kv_dim, kv_dim * sizeof(float));
-            memcpy(vc + ((long)b * S + pos) * kv_dim, s->v + (long)b * kv_dim, kv_dim * sizeof(float));
-        }
+        k_kv_store(kc, vc, s->k, s->v, pos, S, kv_dim, B);
 
         // multihead attention over all heads
         par_attention(s->xb, dim, s->q, dim, kc, vc, S, s->att, pos,
@@ -58,7 +56,7 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         k_quantize_q8(s->xq, s->xb, dim, dim, B, gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_WO);
-        par_matmul(s->xb2, dim, s->xq, w->wo, dim, 0, dim, B, gs);
+        stage_matmul(m, MAT_ID(l, M_WO), s->xb2, dim, s->xq, B);
         PHASE_END(PH_WO);
 
         // residual connection back into x
@@ -76,8 +74,8 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         k_quantize_q8(s->xq, s->xb, dim, dim, B, gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_W13);
-        par_matmul(s->hb, hidden_dim, s->xq, w->w1, dim, 0, hidden_dim, B, gs);
-        par_matmul(s->hb2, hidden_dim, s->xq, w->w3, dim, 0, hidden_dim, B, gs);
+        stage_matmul(m, MAT_ID(l, M_W1), s->hb, hidden_dim, s->xq, B);
+        stage_matmul(m, MAT_ID(l, M_W3), s->hb2, hidden_dim, s->xq, B);
         PHASE_END(PH_W13);
 
         // SwiGLU non-linearity
@@ -90,7 +88,7 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         k_quantize_q8(s->hq, s->hb, hidden_dim, hidden_dim, B, gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_W2);
-        par_matmul(s->xb, dim, s->hq, w->w2, hidden_dim, 0, dim, B, gs);
+        stage_matmul(m, MAT_ID(l, M_W2), s->xb, dim, s->hq, B);
         PHASE_END(PH_W2);
 
         // residual connection
@@ -109,6 +107,6 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
     k_quantize_q8(s->xq, s->x, dim, dim, B, gs);
     PHASE_END(PH_QUANT);
     PHASE_BEGIN(PH_CLS);
-    par_matmul(s->logits, p->vocab_size, s->xq, m->wcls, dim, 0, p->vocab_size, B, gs);
+    stage_matmul(m, MAT_ID(p->n_layers, 0), s->logits, p->vocab_size, s->xq, B);
     PHASE_END(PH_CLS);
 }

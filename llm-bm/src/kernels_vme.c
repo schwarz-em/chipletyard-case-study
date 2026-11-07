@@ -134,8 +134,8 @@ static void matmul_b1(float *out, QBuf x, const Packed *p, int n, int r0, int r1
             const int8_t *wb[NT];
             const float *wsp[NT];
             for (int t = 0; t < nt; t++) {
-                wb[t] = p->q + ((size_t)(rb0 + t) * ng + g) * RB * RB;
-                wsp[t] = p->s + ((size_t)(rb0 + t) * ng + g) * RB;
+                wb[t] = pk_q(p, rb0 + t, g);
+                wsp[t] = pk_s(p, rb0 + t, g);
             }
             vme_cfg_mm(TE, 1);
             for (int t = 0; t < nt; t++) tzero(t);
@@ -191,7 +191,7 @@ static void matmul_bn(float *out, int ldo, QBuf x, const Packed *p, int n, int r
             vme_cfg_mm(rows, B);
             for (int t = 0; t < nt; t++) {
                 const int g = g0 + t;
-                const int8_t *wb = p->q + ((size_t)rb * ng + g) * RB * RB;
+                const int8_t *wb = pk_q(p, rb, g);
                 tzero(t);
                 for (int kk = 0; kk < 4; kk++) {
                     a_load(x.q + g * RB + kk * 8, n, B, rows);
@@ -220,7 +220,7 @@ static void matmul_bn(float *out, int ldo, QBuf x, const Packed *p, int n, int r
                         "vfmul.vf v12, v12, %[xs]\n"
                         "vfmacc.vv v24, v8, v12\n"
                         :
-                        : [ws] "r"(p->s + ((size_t)rb * ng + g) * RB), [xs] "f"(x.s[(long)b * ng + g])
+                        : [ws] "r"(pk_s(p, rb, g)), [xs] "f"(x.s[(long)b * ng + g])
                         : "memory", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15",
                           "v24", "v25", "v26", "v27");
                 }
@@ -231,18 +231,32 @@ static void matmul_bn(float *out, int ldo, QBuf x, const Packed *p, int n, int r
     VME_VTDISCARD();
 }
 
+#ifndef VME_MIN_B
+#define VME_MIN_B 1
+#endif
+
+static void matmul_packed(float *out, int ldo, QBuf x, const Packed *p, int n, int r0, int r1, int B) {
+    if (B < VME_MIN_B) gemv_rvv_packed(out, ldo, x, p, r0, r1, B);
+    else if (B == 1) matmul_b1(out, x, p, n, r0, r1);
+    else matmul_bn(out, ldo, x, p, n, r0, r1, B);
+}
+
+// Packed pass (plans/M4.md S1): `rows` rows from consecutive row-block records
+// at rbs (e.g. a staging chunk in the TCM); out points at the chunk's first row.
+void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int rows, int B, int gs) {
+    const int ng = n / gs;
+    if (gs != RB || B > MAX_BV) { plat_printf("k_matmul_q8_packed: gs %d B %d unsupported\n", gs, B); plat_exit(3); }
+    Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ng, PK_RB_BYTES(ng) };
+    matmul_packed(out, ldo, x, &p, n, 0, rows, B);
+}
+
 void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
     const Packed *p = find_packed(w.q);
     // VME_MIN_B: smallest batch that uses VME (default 1: VME for every batch;
     // set 2 to keep the RVV GEMV for B == 1).
-#ifndef VME_MIN_B
-#define VME_MIN_B 1
-#endif
-    if (B < VME_MIN_B) { k_matmul_q8_rvv(out, ldo, x, w, n, r0, r1, B, gs); return; }
     if (!p || gs != RB || r0 % RB || B > MAX_BV) {
         matmul_scalar(out, ldo, x, w, n, r0, r1, B, gs);
         return;
     }
-    if (B == 1) matmul_b1(out, x, p, n, r0, r1);
-    else matmul_bn(out, ldo, x, p, n, r0, r1, B);
+    matmul_packed(out, ldo, x, p, n, r0, r1, B);
 }

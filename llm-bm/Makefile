@@ -53,12 +53,21 @@ KDEFS    := $(if $(KSRCS),-DKREF_WEAK,) $(if $(filter vme,$(KERNELS)),-DKVME,)
 # Only for two-Shuttle configs: the study config (1 Shuttle) has the Rocket tile as hart 1.
 PAR      ?= 1
 KDEFS    += $(if $(filter 2,$(PAR)),-DLLM_PAR,)
+# STAGE=memcpy|mempress|sync: weight staging through the TCM (plans/M4.md S3;
+# bare, BLOBV=2, PAR=1). SPAD_MIB sets the scratchpad size (default 8).
+STAGE    ?=
+STAGE_ID := $(if $(filter memcpy,$(STAGE)),1,$(if $(filter mempress,$(STAGE)),2,$(if $(filter sync,$(STAGE)),3,)))
+KDEFS    += $(if $(STAGE_ID),-DLLM_STAGE=$(STAGE_ID),) $(if $(SPAD_MIB),'-DSPAD_BYTES=($(SPAD_MIB)u<<20)',)
 # EXTRA: appended last (e.g. EXTRA=-ffp-contract=fast for the --check negative test).
 RVFLAGS  := $(COMMON) -march=$(KARCH) -mabi=lp64d $(KDEFS) $(EXTRA)
-SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c src/par.c
+SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c src/par.c src/stage.c src/place.c
 HDRS     := $(wildcard include/*.h) $(GEN)/prompts.h
 
-BLOB     := $(ROOT)/models/blob/$(MODEL).lbm
+# BLOBV=2: blob v2 (tools/pack_blob.py --packed, models/blob/<model>.lbm2): matmul
+# weights pre-packed for the RVV/VME kernels (plans/M4.md S1); bare ELFs get -v2.
+BLOBV    ?= 1
+BLOB     := $(ROOT)/models/blob/$(MODEL).lbm$(if $(filter 2,$(BLOBV)),2,)
+BSUF     := $(if $(filter 2,$(BLOBV)),-v2,)$(if $(STAGE),-$(STAGE),)
 ARGS     ?= "-n","16","-p","1"
 # CHECK=<check blob> links tools/golden/pack_check.py output into the bare build (--check).
 CHECK    ?=
@@ -86,8 +95,8 @@ $(BUILD)/host$(VSUF)/llm: $(SRCS) src/platform_hosted.c $(HDRS)
 	$(HOSTCC) $(COMMON) -g $(SRCS) src/platform_hosted.c -lm -o $@
 
 PSUF     := $(if $(filter 2,$(PAR)),-par2,)
-bare: $(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF).riscv
-$(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF).riscv: $(SRCS) src/platform_bare.c src/blob_incbin.S $(HDRS) $(BLOB) FORCE
+bare: $(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF)$(BSUF).riscv
+$(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF)$(BSUF).riscv: $(SRCS) src/platform_bare.c src/blob_incbin.S $(HDRS) $(BLOB) FORCE
 	@mkdir -p $(dir $@)
 	$(RVCC) $(RVFLAGS) -mcmodel=medany -specs=htif.specs -DLLM_BARE '-DLLM_ARGS=$(ARGS)' \
 	  '-DBLOB_PATH="$(BLOB)"' $(CHECKDEF) $(SRCS) src/platform_bare.c src/blob_incbin.S -lm -o $@
@@ -174,3 +183,9 @@ FORCE:
 
 clean:
 	rm -rf $(BUILD)
+
+# M4 S0: lean attention bench (RTL iteration).
+ATB_SRCS := bench/attn_bench.c src/kernels_ref.c src/kernels_rvv.c src/kernels_vme.c src/par.c
+$(BUILD)/bench/attn_bench.riscv: $(ATB_SRCS) $(wildcard include/*.h src/*.h)
+	@mkdir -p $(dir $@)
+	$(MMB_CC) $(ATB_SRCS) -lm -o $@

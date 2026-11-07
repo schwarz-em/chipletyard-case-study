@@ -46,9 +46,20 @@ void k_rmsnorm(float *o, const float *x, const float *weight, int ld, int n, int
 // Rotate q (length dim) and k (length kv_dim) of each sequence in place.
 void k_rope(float *q, int ldq, float *k, int ldk, int dim, int kv_dim, int head_size, int pos, int B);
 
+// Write sequence b's key k_b and value v_b (kv_dim floats each) at position
+// `pos` into this layer's caches, in the layout k_attention reads. Each cache is
+// [B][seq_stride * kv_dim] floats; within a sequence the value cache is
+// [seq_stride][kv_dim] (upstream). The key cache layout belongs to the kernel:
+// [seq_stride][kv_dim] for the reference, per-head transposed
+// [kv_dim][seq_stride] (= [kv_head][head_size][seq_stride]) for the RVV kernel
+// (plans/M4.md S0).
+void k_kv_store(float *kcache, float *vcache, const float *k, const float *v,
+                int pos, int seq_stride, int kv_dim, int B);
+
 // Multi-head attention at position `pos` over heads [h0, h1).
-// kcache/vcache for this layer are [B][seq_stride][kv_dim]; att is a scratch
-// buffer of at least B*n_heads*seq_stride floats. Output to xb [B][ldx].
+// kcache/vcache for this layer are [B][seq_stride * kv_dim] (layout: see
+// k_kv_store); att is a scratch buffer of at least B*n_heads*seq_stride floats.
+// Output to xb [B][ldx].
 void k_attention(float *xb, int ldx, const float *q, int ldq,
                  const float *kcache, const float *vcache, int seq_stride,
                  float *att, int pos, int n_heads, int kv_mul, int head_size, int kv_dim,
@@ -69,5 +80,11 @@ int k_argmax(const float *x, int n);
 // The reference kernels need none: 0 bytes, no-op.
 size_t kernels_pack_bytes(int d, int n, int gs);
 void kernels_pack(QView w, int d, int n, int gs, void *buf);
+
+// Packed pass (KERNELS=rvv|vme only; plans/M4.md S1): out[b*ldo + i] for rows
+// i in [0, rows) of a weight stored as consecutive packed row-block records at
+// rbs (kernels_pack.h; blob v2), e.g. one staging chunk in the TCM. Same
+// floating-point order as k_matmul_q8 on the same rows: bit-identical.
+void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int rows, int B, int gs);
 
 #endif

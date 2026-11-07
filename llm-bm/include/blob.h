@@ -6,6 +6,7 @@
 
 #define BLOB_MAGIC     0x314d424cu  // 'LBM1'
 #define BLOB_VERSION   1u
+#define BLOB_VERSION_PACKED 2u   // tools/pack_blob.py --packed (plans/M4.md S1)
 #define BLOB_HDR_BYTES 16384u
 #define BLOB_ALIGN     64u
 
@@ -31,5 +32,14 @@ typedef struct {
 typedef struct {
     uint64_t kind, layer, rows, cols, q_off, q_bytes, s_off, s_bytes;
 } BlobTensor;
+
+// Version 2 entry: the v1 fields, then the packed form of a matmul weight
+// (pk_*; q_* and s_* are then 0): ceil(rows/32) records of pk_rb_bytes each,
+// back to back (layout: src/kernels_pack.h). Non-matmul tensors have pk_* = 0.
+// In v2 the classifier always has its own (packed) T_WCLS entry.
+typedef struct {
+    uint64_t kind, layer, rows, cols, q_off, q_bytes, s_off, s_bytes;
+    uint64_t pk_off, pk_bytes, pk_rb_bytes, reserved;
+} BlobTensor2;
 
 #endif

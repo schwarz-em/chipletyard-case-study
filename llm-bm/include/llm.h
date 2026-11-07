@@ -7,19 +7,35 @@
 #include "blob.h"
 #include "kernels.h"
 
-// Per-layer weights, bound to tensors in the blob.
+// Per-layer weights, bound to tensors in the blob. In a v2 (packed) blob the
+// matmul QViews are empty; the weights are in Model.mats.
 typedef struct {
     const float *rms_att, *rms_ffn;
     QView wq, wk, wv, wo, w1, w2, w3;
 } LayerWeights;
+
+// Matmul weights in forward() order: per layer wq wk wv wo w1 w3 w2, then the
+// classifier (index MAT_ID(n_layers, 0)).
+enum { M_WQ, M_WK, M_WV, M_WO, M_W1, M_W3, M_W2, M_PER_LAYER };
+#define MAT_ID(l, k) ((l) * M_PER_LAYER + (k))
+
+typedef struct {
+    QView w;                   // v1 form (q == NULL in a v2 blob)
+    const uint8_t *pk;         // v2 packed row-block records (NULL in a v1 blob)
+    size_t rb_bytes;           // bytes per packed 32-row block
+    int d, n;                  // rows, cols
+} MatW;
 
 typedef struct {
     Config c;
     int gs, head_size, kv_dim, kv_mul;
     const uint8_t *blob;
     const BlobHeader *hdr;
-    const BlobTensor *table;
+    const void *table;         // BlobTensor (v1) or BlobTensor2 (v2) entries
+    int packed;                // blob v2
     LayerWeights *layers;      // [n_layers], carved from the arena
+    MatW *mats;                // [n_mats], carved from the arena
+    int n_mats;
     const float *rms_final;
     QView tok_emb, wcls;
 } Model;
@@ -34,7 +50,7 @@ typedef struct {
     float *q, *k, *v;          // [B][dim], [B][kv_dim], [B][kv_dim]
     float *att;                // [B][n_heads][seq_stride]
     float *logits;             // [B][vocab_size]
-    float *key_cache;          // [n_layers][B][seq_stride][kv_dim]
+    float *key_cache;          // [n_layers][B][seq_stride * kv_dim], layout: k_kv_store
     float *value_cache;        // [n_layers][B][seq_stride][kv_dim]
 } State;
 
