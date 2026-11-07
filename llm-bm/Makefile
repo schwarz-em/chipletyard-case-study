@@ -103,6 +103,13 @@ $(BUILD)/bench/%.riscv: bench/%.c
 	@mkdir -p $(dir $@)
 	$(RVCC) $(BENCH_FLAGS) $< -o $@
 
+# M3 gate 4 kernel rates (bare, VME + two harts), for RTL / FPGA:
+KRATES_SRCS := bench/kernel_rates.c src/kernels_ref.c src/kernels_rvv.c src/kernels_vme.c src/par.c
+$(BUILD)/bench/kernel_rates.riscv: $(KRATES_SRCS) $(wildcard include/*.h)
+	@mkdir -p $(dir $@)
+	$(RVCC) -O2 -std=gnu11 -march=rv64gcv -mabi=lp64d -mcmodel=medany -specs=htif.specs \
+	  -DLLM_BARE -DKVME -DKREF_WEAK -DLLM_PAR -Iinclude -Isrc -I$(GEN) $(KRATES_SRCS) -lm -o $@
+
 # Unit tests (plans/M3.md gate 1), run on upstream Spike with VME:
 #   make test SPIKE=/scratch/schwarzem/spike-vme/install/bin/spike
 SPIKE    ?= /scratch/schwarzem/spike-vme/install/bin/spike
