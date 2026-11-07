@@ -2,7 +2,7 @@
 
 Status: draft, 2026-11-03. No code written yet. Each milestone gets its own plan in `plans/M<n>.md`, and each is reviewed before any code for that milestone is written.
 
-**Deadline: 2026-11-17.** Prioritize fast-running work. The critical path is the FireSim pieces outside our control: the HBM model location, and the cross-FPGA UCIe transport (QSFP/Aurora PR). Software milestones (M0, M1, M3 kernels) proceed in parallel with those. **The study must be multi-chiplet (user, 2026-11-07).** A single-chiplet study is not an acceptable fallback. If the full llama2.c path can't make it to multi-chiplet runs in time, fall back to a **simpler workload on multiple chiplets** instead (workload to be chosen with the user).
+**Deadline: 2026-11-17.** Prioritize fast-running work. Multi-chiplet runs use F2: firesim-aws has tested the UCIe bridge FPGA<->FPGA on F2 and it works (2026-11-07). F2 FPGA<->FPGA builds need the F2-specific FPGA-to-FPGA communication PR merged; earlier builds failed without it. **The study must be multi-chiplet (user, 2026-11-07).** A single-chiplet study is not an acceptable fallback. If the full llama2.c path can't make it to multi-chiplet runs in time, fall back to a **simpler workload on multiple chiplets** instead (workload to be chosen with the user).
 
 Scope note: area and iso-area accounting are out of scope. Results will be compared against high-level simulators, not against PD numbers.
 
@@ -130,7 +130,7 @@ Homogeneous chiplets, each an Iris-type SoC. The parameters below are taken from
 From `chipyard-chiplet/UCIE_BRIDGE_PLAN.md` and `UCIE_LINK_MODEL_RESULTS.md`:
 - **`UcieLinkModel`:** no-PHY `UcieTL` plus a rate limiter (0.5 frames/cycle) plus a constant latency. It's calibrated against the PHY RTL to an **83-cycle one-way latency at 1 GHz** (44 at 500 MHz). An isolated remote load RTT is about 184–190 cycles. The model matches the RTL within about ±2% except for the concurrent-copy case (about 5.5%).
 - **Latency knobs:** the `+d2d_latency` plusarg (wire/package latency, a runtime knob, so no rebuild) and `phyLatency` (a model param).
-- **Cross-FPGA links** on the Corigine boards wait on the QSFP/Aurora PR. This **gates the multi-chiplet milestones on xb10.** F2 is the alternative if its inter-FPGA path is ready first.
+- **Cross-FPGA links:** multi-chiplet runs use F2, where the UCIe bridge works FPGA<->FPGA (tested by firesim-aws, 2026-11-07; needs the F2 FPGA-to-FPGA PR merged into the build). The Corigine/xb10 QSFP/Aurora path is no longer needed.
 - **Important for this study:** the measured Saturn DMA one-way rate is 0.18 beats/cycle. That's set by about 32 requests in flight divided by a ~175-cycle RTT, not by the 0.5 frames/cycle link limit, which never binds. So the effective D2D bandwidth today is **latency × outstanding-request limited**. For the connectivity sweep, the number of outstanding requests per link (and the number of links/DMA engines) has to be a knob alongside the link rate. Otherwise "more lanes" changes nothing, and the study mismeasures connectivity.
 
 ### 4.4 Bandwidth knobs (from cheapest to most expensive to change)
@@ -237,6 +237,6 @@ Still open:
 - ~~GEMM kernels~~: resolved. They're on `schwa/multichip-gemm-bump` (`opu-fp8`-lineage saturn, BME encodings). See 4.1.
 - ~~HBM model location~~: found (§4.2). Still open for M2: whether runtime timings can throttle per-channel bandwidth. Clock: 1 GHz, decided.
 - **Iris FireSim config (M1 finding 13, fixes approved 2026-11-04):** re-enable `WithIrisBusTweaks` (32-B SBUS; the as-is 8-B SBUS gives 0.32–0.76× in the model) and replace the serial-TL `SerialRAM` with AXI `ExtMem` plus FASED HBM.
-- **Inter-FPGA D2D:** partly resolved. It's the UCIe FireSim bridge (4.3b), with latency set by `+d2d_latency`. Cross-FPGA transport on the Corigine boards waits on the QSFP/Aurora PR. Still open: when that lands, and whether F2 multi-FPGA is the earlier option.
+- ~~Inter-FPGA D2D~~: resolved. The UCIe FireSim bridge (4.3b), latency set by `+d2d_latency`, works FPGA<->FPGA on F2 (2026-11-07) with the F2 FPGA-to-FPGA PR merged.
 - **L2 bypass (decided in M1 D5):** weight/KV streams use `WithExtMemSbusBypass`; the M2 config must include it. The L2 stays at 512 KB.
 - ~~Scratchpad reach~~: decided (M1 D2). Saturn computes only from its TCM, and the Saturn-DMA tile copies weights in from the scratchpad or HBM. Still to verify in M3/M4: the DMA tile can write the Shuttle TCMs at full rate.
