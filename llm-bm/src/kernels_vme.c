@@ -16,6 +16,7 @@
 #include "kernels_pack.h"
 #include "vme.h"
 #include "platform.h"
+#include "par.h"
 
 #define TE 32
 #define MAX_N 4096                      // columns (dim or hidden_dim)
@@ -32,8 +33,9 @@ __attribute__((constructor)) static void vme_enable_ms(void) {
 #error "KERNELS=vme needs a bare-metal build (mstatus.MS is M-mode only)"
 #endif
 
-static int8_t xT[MAX_N * TE];           // [k][b], each row TE bytes (zero past B)
-static int32_t tbuf[MAX_BV * TE];       // one block's tile, read out row by row
+// Per-hart scratch (par.c may run this on harts 0 and 1 at once).
+static int8_t xT_h[2][MAX_N * TE];      // [k][b], each row TE bytes (zero past B)
+static int32_t tbuf_h[2][MAX_BV * TE];  // one block's tile, read out row by row
 
 // sf.mm.s.s needs A's sign in rd bit 0 (VME_MTB) and B's via vtype.altfmt.
 static inline void vme_cfg_mm(size_t tn, size_t tm) {
@@ -70,6 +72,8 @@ void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, in
         return;
     }
     const int ng = p->ng;
+    int8_t *xT = xT_h[par_hart() & 1];
+    int32_t *tbuf = tbuf_h[par_hart() & 1];
     // A operand: transpose the B quantized activation vectors to [k][b].
     memset(xT, 0, (size_t)n * TE);
     for (int b = 0; b < B; b++)

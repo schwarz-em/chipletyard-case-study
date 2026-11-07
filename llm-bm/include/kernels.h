@@ -14,6 +14,7 @@
 #ifndef LLM_KERNELS_H
 #define LLM_KERNELS_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 // Q8_0 tensor view: int8 values plus one fp32 scale per group of `gs`.

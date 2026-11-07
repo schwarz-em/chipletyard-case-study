@@ -49,9 +49,12 @@ else
 $(error KERNELS must be ref, rvv or vme)
 endif
 KDEFS    := $(if $(KSRCS),-DKREF_WEAK,) $(if $(filter vme,$(KERNELS)),-DKVME,)
+# PAR=2: bare builds split matmul/attention across Shuttle harts 0 and 1 (plans/M3.md K4).
+PAR      ?= 1
+KDEFS    += $(if $(filter 2,$(PAR)),-DLLM_PAR,)
 # EXTRA: appended last (e.g. EXTRA=-ffp-contract=fast for the --check negative test).
 RVFLAGS  := $(COMMON) -march=$(KARCH) -mabi=lp64d $(KDEFS) $(EXTRA)
-SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c
+SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c src/par.c
 HDRS     := $(wildcard include/*.h) $(GEN)/prompts.h
 
 BLOB     := $(ROOT)/models/blob/$(MODEL).lbm
@@ -81,8 +84,9 @@ $(BUILD)/host$(VSUF)/llm: $(SRCS) src/platform_hosted.c $(HDRS)
 	@mkdir -p $(dir $@)
 	$(HOSTCC) $(COMMON) -g $(SRCS) src/platform_hosted.c -lm -o $@
 
-bare: $(BUILD)/bare/llm-$(MODEL)$(KSUF).riscv
-$(BUILD)/bare/llm-$(MODEL)$(KSUF).riscv: $(SRCS) src/platform_bare.c src/blob_incbin.S $(HDRS) $(BLOB) FORCE
+PSUF     := $(if $(filter 2,$(PAR)),-par2,)
+bare: $(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF).riscv
+$(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF).riscv: $(SRCS) src/platform_bare.c src/blob_incbin.S $(HDRS) $(BLOB) FORCE
 	@mkdir -p $(dir $@)
 	$(RVCC) $(RVFLAGS) -mcmodel=medany -specs=htif.specs -DLLM_BARE '-DLLM_ARGS=$(ARGS)' \
 	  '-DBLOB_PATH="$(BLOB)"' $(CHECKDEF) $(SRCS) src/platform_bare.c src/blob_incbin.S -lm -o $@

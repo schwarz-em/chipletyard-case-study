@@ -2,6 +2,7 @@
 // upstream runq.c forward(); see kernels.h for the bit-exactness contract.
 #include <string.h>
 #include "llm.h"
+#include "par.h"
 #include "phase.h"
 
 void forward(const Model *m, State *s, const int *tokens, int pos) {
@@ -28,9 +29,9 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         k_quantize_q8(s->xq, s->xb, dim, dim, B, gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_QKV);
-        k_matmul_q8(s->q, dim, s->xq, w->wq, dim, 0, dim, B, gs);
-        k_matmul_q8(s->k, kv_dim, s->xq, w->wk, dim, 0, kv_dim, B, gs);
-        k_matmul_q8(s->v, kv_dim, s->xq, w->wv, dim, 0, kv_dim, B, gs);
+        par_matmul(s->q, dim, s->xq, w->wq, dim, 0, dim, B, gs);
+        par_matmul(s->k, kv_dim, s->xq, w->wk, dim, 0, kv_dim, B, gs);
+        par_matmul(s->v, kv_dim, s->xq, w->wv, dim, 0, kv_dim, B, gs);
         PHASE_END(PH_QKV);
 
         // RoPE relative positional encoding
@@ -48,7 +49,7 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         }
 
         // multihead attention over all heads
-        k_attention(s->xb, dim, s->q, dim, kc, vc, S, s->att, pos,
+        par_attention(s->xb, dim, s->q, dim, kc, vc, S, s->att, pos,
                     p->n_heads, m->kv_mul, head_size, kv_dim, 0, p->n_heads, B);
         PHASE_END(PH_ATTN);
 
@@ -57,7 +58,7 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         k_quantize_q8(s->xq, s->xb, dim, dim, B, gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_WO);
-        k_matmul_q8(s->xb2, dim, s->xq, w->wo, dim, 0, dim, B, gs);
+        par_matmul(s->xb2, dim, s->xq, w->wo, dim, 0, dim, B, gs);
         PHASE_END(PH_WO);
 
         // residual connection back into x
@@ -75,8 +76,8 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         k_quantize_q8(s->xq, s->xb, dim, dim, B, gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_W13);
-        k_matmul_q8(s->hb, hidden_dim, s->xq, w->w1, dim, 0, hidden_dim, B, gs);
-        k_matmul_q8(s->hb2, hidden_dim, s->xq, w->w3, dim, 0, hidden_dim, B, gs);
+        par_matmul(s->hb, hidden_dim, s->xq, w->w1, dim, 0, hidden_dim, B, gs);
+        par_matmul(s->hb2, hidden_dim, s->xq, w->w3, dim, 0, hidden_dim, B, gs);
         PHASE_END(PH_W13);
 
         // SwiGLU non-linearity
@@ -89,7 +90,7 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         k_quantize_q8(s->hq, s->hb, hidden_dim, hidden_dim, B, gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_W2);
-        k_matmul_q8(s->xb, dim, s->hq, w->w2, hidden_dim, 0, dim, B, gs);
+        par_matmul(s->xb, dim, s->hq, w->w2, hidden_dim, 0, dim, B, gs);
         PHASE_END(PH_W2);
 
         // residual connection
@@ -108,6 +109,6 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
     k_quantize_q8(s->xq, s->x, dim, dim, B, gs);
     PHASE_END(PH_QUANT);
     PHASE_BEGIN(PH_CLS);
-    k_matmul_q8(s->logits, p->vocab_size, s->xq, m->wcls, dim, 0, p->vocab_size, B, gs);
+    par_matmul(s->logits, p->vocab_size, s->xq, m->wcls, dim, 0, p->vocab_size, B, gs);
     PHASE_END(PH_CLS);
 }
