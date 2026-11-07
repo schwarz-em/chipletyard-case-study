@@ -1,0 +1,19 @@
+diff --git a/hdk/cl/developer_designs/cl_firesim/build/scripts/synth_cl_firesim.tcl b/hdk/cl/developer_designs/cl_firesim/build/scripts/synth_cl_firesim.tcl
+index e1f15d8..08b18ad 100644
+--- a/hdk/cl/developer_designs/cl_firesim/build/scripts/synth_cl_firesim.tcl
++++ b/hdk/cl/developer_designs/cl_firesim/build/scripts/synth_cl_firesim.tcl
+@@ -166,6 +166,14 @@ read_xdc [ list \
+ set_property PROCESSING_ORDER LATE [get_files cl_synth_user.xdc]
+ set_property PROCESSING_ORDER LATE [get_files cl_timing_user.xdc]
+ 
++# FireSim-generated synthesis constraints (e.g. RAM_STYLE). The F1 and
++# Corigine flows read this file; F2 previously did not, so it was ignored.
++if {[file exists ${CL_DIR}/design/FireSim-generated.synthesis.xdc]} {
++  read_xdc ${CL_DIR}/design/FireSim-generated.synthesis.xdc
++  set_property PROCESSING_ORDER LATE [get_files FireSim-generated.synthesis.xdc]
++  set_property USED_IN {synthesis} [get_files FireSim-generated.synthesis.xdc]
++}
++
+ 
+ # FireSim custom clocking
+ source $CL_DIR/build/scripts/synth_firesim_clk_wiz.tcl
