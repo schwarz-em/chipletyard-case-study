@@ -233,6 +233,7 @@ Resolved (2026-11-03):
 - **Area:** out of scope.
 
 Still open:
+- **Deferred (not a blocker), 2026-11-06:** Saturn `vme` column-pattern tile reads (`sf.vtmv.v.t`, column) fail in RTL on `IrisStudyRTLConfig`. 6 checks in `benchmarks/vme-directed`; they pass on Spike, and int8/fp8 matmuls and row-pattern moves pass in RTL. Possibly exposed by the 32-B tile port/SBUS; to confirm, rerun on `VMEV256D128MxShuttleConfig`. M3 avoids column reads. Details: `plans/M3.md` Risks, logs in `results/m3/`.
 - ~~GEMM kernels~~: resolved. They're on `schwa/multichip-gemm-bump` (`opu-fp8`-lineage saturn, BME encodings). See 4.1.
 - ~~HBM model location~~: found (§4.2). Still open for M2: whether runtime timings can throttle per-channel bandwidth. Clock: 1 GHz, decided.
 - **Iris FireSim config (M1 finding 13, fixes approved 2026-11-04):** re-enable `WithIrisBusTweaks` (32-B SBUS; the as-is 8-B SBUS gives 0.32–0.76× in the model) and replace the serial-TL `SerialRAM` with AXI `ExtMem` plus FASED HBM.
