@@ -1,0 +1,4 @@
+# What-if (not measured): attention with timesteps across vector lanes instead of one
+# vfredusum per timestep. ~96 fp32 MACs per head-step at head_size 48 / 4 per cycle = 24,
+# plus softmax: ~30 cycles per head-step (measured today: 141).
+attn_head_step_cycles: {value: 30, unit: "cycles per (seq, head, timestep)", source: "what-if: vectorized-over-timesteps attention (not measured)"}

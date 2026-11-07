@@ -1,6 +1,6 @@
 # Experiments that motivate RTL-level chiplet simulation
 
-Status: draft, 2026-11-06. Derived from the M1 analytical model (`tools/perfmodel`). The model's numbers come
+Status: draft, 2026-11-06; **rev 2 with measured parameters 2026-11-07** (next section). Derived from the M1 analytical model (`tools/perfmodel`). The model's numbers come
 from nominal and assumed parameters (`tools/perfmodel/params/iris_nominal.yaml`), so everything below is a
 hypothesis to test, not a result.
 
@@ -22,6 +22,46 @@ the model made a simplifying assumption, or where it shows several subsystems in
 - `perfect`: each resource is a bandwidth, collectives cost a fixed latency. This is the abstraction that
   high-level chiplet simulators use.
 - `pipelined`: a discrete-event schedule of DMA, compute and collectives.
+
+## Rev 2 (2026-11-07): the hypotheses with measured parameters
+
+The table below (M1 section) came from nominal rates. M3 measured the kernels in RTL and the HBM stream in a FireSim metasim (`iris_measured.yaml`). `tools/perfmodel/hypotheses.py` recomputes every hypothesis under three parameter sets; full output is in `results/m1-hypotheses/hypotheses.md`. stories15M, B = 1, ctx 256, `pipelined` estimator unless noted:
+
+| | nominal | measured | measured + fast attention (what-if) |
+|---|---|---|---|
+| Matmul B = 1 | 16 MAC/cycle/tile × 2 tiles | 8.6 MAC/cycle, 1 tile | same |
+| HBM → TCM stream | 8 B/cycle | **4.4 B/cycle** (32 outstanding × ~232-cycle effective RTT) | same |
+| Attention | formula | 141 cycles per head-step | 30 (not measured) |
+| All-fit tok/s, N = 1 | 1127 | 311 | 461 |
+| H1: SRAM gain, ratio 0.5 vs 3 (1 HBM channel) | 2.36× | 1.42× | 1.86× |
+| H1: same with 4 channels | 1.19× | 1.42× (channels don't help) | 1.86× |
+| H1: same with 4 channels and 128 outstanding | 1.00× | 1.01× | 1.01× |
+| H3: all-fit compute / DMA utilization | 0.89 / 0.77 | 1.00 / 0.20 | 1.00 / 0.30 |
+| H3: top phases, all-fit | cls 38%, attn 30% | attn 41%, cls 33% | cls 49%, w13 14%, attn 13% |
+| H4: knee (< 95% of all-fit) | 0.85 | 1.1 | 0.85 |
+| `perfect` vs `pipelined`, ratio 1.1 | 884 / 829 | 311 / 292 | 461 / 347 (33% apart) |
+| `perfect` vs `pipelined`, ratio 2 | 560 / 547 | 311 / 237 (31% apart) | 332 / 270 |
+| H5: 15M at 8 MiB/chiplet, N = 1 → 6 | 543 → 4194 (7.7×) | 236 → 555 (2.4×) | 269 → 1318 (4.9×) |
+| H6: 4× D2D latency, N = 6 all-fit | −24% | −4% | −9% |
+| H6: 16× D2D bandwidth, N = 6 | +6.6% | +0.8% | +2.0% |
+| H7: B = 16, ratio 3 vs all-fit | −0.6% | 0% | 0% |
+| E1: TP comm share, 42M N = 2 (all-fit / ratio 2) | 5% / 6% | 1% / 3% | 2% / 4% |
+| E4: TP vs PP tok/s, 42M N = 2 all-fit | 819 vs 513 | 195 vs 153 | 305 vs 214 |
+
+**What changed:**
+- **H1 is wrong as stated, and in a way that argues for RTL.** The HBM stream is capped by the copy engine's 32 outstanding requests times the round trip, not by the channel width. Adding HBM channels does nothing; raising outstanding depth does everything. A component model fed "8 B/cycle per HBM channel" is 1.8× optimistic, and only the integrated system (mempress + bypass crossbar + FASED) shows it. Measured, not hypothetical: `results/m3/metasim-hbm`.
+- **H3 holds and is stronger:** all-fit decode is compute-bound. The surprise is attention: at ctx 256 the current kernel (141 cycles per head-step) is the largest phase.
+- **The attention kernel decides several conclusions.** With a vectorized-over-timesteps attention (~30 cycles per head-step, a what-if), the SRAM gain goes from 1.42× to 1.86× and the knee from 1.1 to 0.85. The multi-chip scaling (H5) and the D2D latency effect (H6) roughly double. Fixing attention before the FPGA sweeps is the cheapest way to make the study's question sharper.
+- **H5 is no longer superlinear.** Compute dominates, so more chiplets help sublinearly.
+- **H6, E1, E5 are weaker.** Communication is 1–4% of the step, and 4× D2D latency costs at most ~4–9% at N = 6. E1's contention effect could still show up in collective latency, but it would move throughput by little.
+- **E4 is robust:** TP beats PP by 1.3–1.4× everywhere. A flip would need ~10× larger per-collective overhead than modelled.
+- **New and strong for E6: the abstract `perfect` estimator and the `pipelined` one disagree by ~30% in the spilled regime** (311 vs 237 at ratio 2, measured params; 461 vs 347 at ratio 1.1 with fast attention). `perfect` says SRAM doesn't matter until ratio ~3; `pipelined` says it does from ~1.1. That's a design-decision-changing disagreement between two levels of abstraction, and RTL settles it. It's single-chiplet, so it doesn't wait for multi-FPGA.
+
+**Revised priorities (single chiplet first, since it's ready sooner):**
+1. **E0 (new): the copy-engine cap.** The measured HBM stream (4.4 vs 8 B/cycle) and its outstanding-depth dependence. A rebuild with `MemPressMaxOutstandingReqs` 128 is the one HW knob that the model says changes the SRAM-vs-BW answer (1.4–1.9× → 1.0×).
+2. **E6 on one chiplet: `perfect` vs `pipelined` vs FPGA over weights/SRAM** (M4 + the 16 MiB bitstream, which is building).
+3. **Attention kernel fix** (M3 follow-up), because it moves H1/H4/H5/H6.
+4. Multi-chip E2 and E3 next. E3 is more interesting now: effective D2D (~1.5 B/cycle at 32 outstanding) vs effective HBM (4.4) is a 3× gap, not 5×. Then E1/E4/E5, which the measured model expects to be small.
 
 ## What the model predicts (M1)
 
