@@ -21,15 +21,8 @@
 //     s[rb][g][r]      fp32,  RB floats per (rb, g)
 // Rows past d are zero-padded. The packed copy is found by the original
 // QView's q pointer (a small registry filled by kernels_pack).
-#define RB 32
+#include "kernels_pack.h"
 #define MAX_PACKED 512
-
-typedef struct {
-    const int8_t *orig_q;
-    const int8_t *q;
-    const float *s;
-    int d, n, nb, ng;
-} Packed;
 
 static Packed packed[MAX_PACKED];
 static int n_packed;
@@ -60,14 +53,14 @@ void kernels_pack(QView w, int d, int n, int gs, void *buf) {
     packed[n_packed++] = (Packed){ w.q, q, s, d, n, nb, ng };
 }
 
-static const Packed *find_packed(const int8_t *q) {
+const Packed *find_packed(const int8_t *q) {
     for (int i = 0; i < n_packed; i++) if (packed[i].orig_q == q) return &packed[i];
     return 0;
 }
 
 // Reference fallback (weak symbol in kernels_ref.c is overridden by this file,
 // so keep a private copy of the scalar loop for unpacked weights / odd ranges).
-static void matmul_scalar(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
+void matmul_scalar(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
     const int ng = n / gs;
     for (int i = r0; i < r1; i++)
         for (int b = 0; b < B; b++) {
@@ -87,7 +80,7 @@ static void matmul_scalar(float *out, int ldo, QBuf x, QView w, int n, int r0, i
 // of k, each pair a widening multiply and widening multiply-accumulate into
 // int16 (|q| <= 127, so two products fit), widened into the int32 accumulator;
 // then the fused epilogue acc += float(ival) * (ws * xs).
-void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
+void k_matmul_q8_rvv(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
     const Packed *p = find_packed(w.q);
     if (!p || gs != RB || r0 % RB) { matmul_scalar(out, ldo, x, w, n, r0, r1, B, gs); return; }
     const int ng = p->ng;
@@ -119,6 +112,14 @@ void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, in
         }
     }
 }
+
+// KERNELS=rvv: the RVV GEMV is the matmul. KERNELS=vme: kernels_vme.c defines
+// k_matmul_q8 (VME for B >= 2, this GEMV for B == 1).
+#ifndef KVME
+void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
+    k_matmul_q8_rvv(out, ldo, x, w, n, r0, r1, B, gs);
+}
+#endif
 
 // ---------------------------------------------------------------------------
 // fp32 vector exp (K3): x = n*ln2 + r, |r| <= ln2/2, Cephes expf polynomial for

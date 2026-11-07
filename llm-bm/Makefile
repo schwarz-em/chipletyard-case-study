@@ -48,7 +48,7 @@ KSRCS    := src/kernels_rvv.c src/kernels_vme.c
 else
 $(error KERNELS must be ref, rvv or vme)
 endif
-KDEFS    := $(if $(KSRCS),-DKREF_WEAK,)
+KDEFS    := $(if $(KSRCS),-DKREF_WEAK,) $(if $(filter vme,$(KERNELS)),-DKVME,)
 # EXTRA: appended last (e.g. EXTRA=-ffp-contract=fast for the --check negative test).
 RVFLAGS  := $(COMMON) -march=$(KARCH) -mabi=lp64d $(KDEFS) $(EXTRA)
 SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c
