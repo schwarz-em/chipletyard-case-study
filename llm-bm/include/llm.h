@@ -56,4 +56,9 @@ void forward(const Model *m, State *s, const int *tokens, int pos);
 
 void *arena_alloc(Arena *a, size_t bytes);
 
+// Kernel weight preparation (kernels_pack) for every matmul weight; 0 bytes and
+// a no-op for the reference kernels.
+size_t model_pack_bytes(const Model *m);
+void model_pack(const Model *m, Arena *a);
+
 #endif

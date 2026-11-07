@@ -125,12 +125,13 @@ int main(int argc, char **argv) {
         static uint8_t probe[64 * 1024];
         tmp.base = probe; tmp.size = sizeof probe;
         if (model_bind(&m, blob, &tmp)) return 1;
-        need += state_bytes(&m, a.B, S);
+        need += state_bytes(&m, a.B, S) + model_pack_bytes(&m);
     }
     Arena arena = { (uint8_t *)plat_arena(need), need, 0 };
     if (model_bind(&m, blob, &arena)) return 1;
     State s;
     state_init(&s, &m, &arena, a.B, S);
+    model_pack(&m, &arena);
 
     plat_printf("llm-bm: dim=%d hidden=%d layers=%d heads=%d/%d vocab=%d gs=%d B=%d steps=%d stride=%d arena=%lu\n",
                 m.c.dim, m.c.hidden_dim, m.c.n_layers, m.c.n_heads, m.c.n_kv_heads, m.c.vocab_size,

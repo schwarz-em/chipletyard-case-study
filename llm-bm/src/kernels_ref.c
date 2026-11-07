@@ -6,7 +6,18 @@
 #include <string.h>
 #include "kernels.h"
 
-void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
+// In vector builds (KERNELS=rvv|vme) the reference kernels are weak, so the
+// fast kernels override them one at a time; the rest fall back to these.
+#ifdef KREF_WEAK
+#define KREF __attribute__((weak))
+#else
+#define KREF
+#endif
+
+KREF size_t kernels_pack_bytes(int d, int n, int gs) { (void)d; (void)n; (void)gs; return 0; }
+KREF void kernels_pack(QView w, int d, int n, int gs, void *buf) { (void)w; (void)d; (void)n; (void)gs; (void)buf; }
+
+KREF void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
     // W (d,n) @ x (n,) -> out (d,), for rows [r0, r1) and each sequence.
     // The weight row is read once per row and applied to all B sequences.
     const int ng = n / gs;
@@ -30,7 +41,7 @@ void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, in
     }
 }
 
-void k_quantize_q8(QBuf xq, const float *xin, int ldx, int n, int B, int gs) {
+KREF void k_quantize_q8(QBuf xq, const float *xin, int ldx, int n, int B, int gs) {
     const int num_groups = n / gs;
     float Q_MAX = 127.0f;
     for (int b = 0; b < B; b++) {
@@ -59,7 +70,7 @@ void k_quantize_q8(QBuf xq, const float *xin, int ldx, int n, int B, int gs) {
     }
 }
 
-void k_embed(float *x, QView emb, int token, int dim, int gs) {
+KREF void k_embed(float *x, QView emb, int token, int dim, int gs) {
     // Same values as upstream's dequantize() of the whole table, one row only.
     const long base = (long)token * dim;
     for (int i = 0; i < dim; i++) {
@@ -67,7 +78,7 @@ void k_embed(float *x, QView emb, int token, int dim, int gs) {
     }
 }
 
-void k_rmsnorm(float *o_all, const float *x_all, const float *weight, int ld, int size, int B) {
+KREF void k_rmsnorm(float *o_all, const float *x_all, const float *weight, int ld, int size, int B) {
     for (int b = 0; b < B; b++) {
         float *o = o_all + (long)b * ld;
         const float *x = x_all + (long)b * ld;
@@ -86,7 +97,7 @@ void k_rmsnorm(float *o_all, const float *x_all, const float *weight, int ld, in
     }
 }
 
-void k_rope(float *q_all, int ldq, float *k_all, int ldk, int dim, int kv_dim, int head_size, int pos, int B) {
+KREF void k_rope(float *q_all, int ldq, float *k_all, int ldk, int dim, int kv_dim, int head_size, int pos, int B) {
     for (int b = 0; b < B; b++) {
         float *qv = q_all + (long)b * ldq;
         float *kv = k_all + (long)b * ldk;
@@ -128,7 +139,7 @@ static void softmax(float* x, int size) {
     }
 }
 
-void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
+KREF void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
                  const float *kcache, const float *vcache, int seq_stride,
                  float *att_all, int pos, int n_heads, int kv_mul, int head_size, int kv_dim,
                  int h0, int h1, int B) {
@@ -174,7 +185,7 @@ void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
     }
 }
 
-void k_swiglu(float *hb_all, const float *hb2_all, int ld, int hidden_dim, int B) {
+KREF void k_swiglu(float *hb_all, const float *hb2_all, int ld, int hidden_dim, int B) {
     for (int b = 0; b < B; b++) {
         float *hb = hb_all + (long)b * ld;
         const float *hb2 = hb2_all + (long)b * ld;
@@ -189,7 +200,7 @@ void k_swiglu(float *hb_all, const float *hb2_all, int ld, int hidden_dim, int B
     }
 }
 
-void k_residual_add(float *x_all, const float *y_all, int ld, int dim, int B) {
+KREF void k_residual_add(float *x_all, const float *y_all, int ld, int dim, int B) {
     for (int b = 0; b < B; b++) {
         float *x = x_all + (long)b * ld;
         const float *y = y_all + (long)b * ld;
@@ -199,7 +210,7 @@ void k_residual_add(float *x_all, const float *y_all, int ld, int dim, int B) {
     }
 }
 
-int k_argmax(const float* probabilities, int n) {
+KREF int k_argmax(const float* probabilities, int n) {
     // return the index that has the highest probability
     int max_i = 0;
     float max_p = probabilities[0];

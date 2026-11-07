@@ -30,10 +30,28 @@ endif
 VSUF     := $(if $(filter 32000,$(PROMPT_VOCAB)),,-v$(PROMPT_VOCAB))
 GEN      := $(BUILD)/gen$(VSUF)
 
+# KERNELS: ref (scalar reference, bit-exact with upstream: the M0 gate),
+#          rvv (Saturn RVV kernels), vme (RVV + VME/OPU for B >= 2). plans/M3.md.
+# In rvv/vme builds the reference kernels are weak and overridden one by one.
+KERNELS  ?= ref
+KSUF     := $(if $(filter ref,$(KERNELS)),,-$(KERNELS))
 COMMON   := -O2 -ffp-contract=off -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Iinclude -I$(GEN)
+ifeq ($(KERNELS),ref)
+KARCH    := rv64gc
+KSRCS    :=
+else ifeq ($(KERNELS),rvv)
+KARCH    := rv64gcv
+KSRCS    := src/kernels_rvv.c
+else ifeq ($(KERNELS),vme)
+KARCH    := rv64gcv
+KSRCS    := src/kernels_rvv.c src/kernels_vme.c
+else
+$(error KERNELS must be ref, rvv or vme)
+endif
+KDEFS    := $(if $(KSRCS),-DKREF_WEAK,)
 # EXTRA: appended last (e.g. EXTRA=-ffp-contract=fast for the --check negative test).
-RVFLAGS  := $(COMMON) -march=rv64gc -mabi=lp64d $(EXTRA)
-SRCS     := src/kernels_ref.c src/model.c src/forward.c src/main.c src/check.c
+RVFLAGS  := $(COMMON) -march=$(KARCH) -mabi=lp64d $(KDEFS) $(EXTRA)
+SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c
 HDRS     := $(wildcard include/*.h) $(GEN)/prompts.h
 
 BLOB     := $(ROOT)/models/blob/$(MODEL).lbm
@@ -53,8 +71,8 @@ $(GEN)/prompts.h: $(BUILD)/encode_prompts $(ROOT)/tools/prompts.tsv $(TOKENIZER)
 	@mkdir -p $(dir $@)
 	$< $(TOKENIZER) $(ROOT)/tools/prompts.tsv $(PROMPT_VOCAB) > $@.tmp && mv $@.tmp $@
 
-pk: $(BUILD)/pk$(VSUF)/llm.riscv
-$(BUILD)/pk$(VSUF)/llm.riscv: $(SRCS) src/platform_hosted.c $(HDRS)
+pk: $(BUILD)/pk$(VSUF)$(KSUF)/llm.riscv
+$(BUILD)/pk$(VSUF)$(KSUF)/llm.riscv: $(SRCS) src/platform_hosted.c $(HDRS)
 	@mkdir -p $(dir $@)
 	$(RVCC) $(RVFLAGS) $(SRCS) src/platform_hosted.c -lm -o $@
 
@@ -63,8 +81,8 @@ $(BUILD)/host$(VSUF)/llm: $(SRCS) src/platform_hosted.c $(HDRS)
 	@mkdir -p $(dir $@)
 	$(HOSTCC) $(COMMON) -g $(SRCS) src/platform_hosted.c -lm -o $@
 
-bare: $(BUILD)/bare/llm-$(MODEL).riscv
-$(BUILD)/bare/llm-$(MODEL).riscv: $(SRCS) src/platform_bare.c src/blob_incbin.S $(HDRS) $(BLOB) FORCE
+bare: $(BUILD)/bare/llm-$(MODEL)$(KSUF).riscv
+$(BUILD)/bare/llm-$(MODEL)$(KSUF).riscv: $(SRCS) src/platform_bare.c src/blob_incbin.S $(HDRS) $(BLOB) FORCE
 	@mkdir -p $(dir $@)
 	$(RVCC) $(RVFLAGS) -mcmodel=medany -specs=htif.specs -DLLM_BARE '-DLLM_ARGS=$(ARGS)' \
 	  '-DBLOB_PATH="$(BLOB)"' $(CHECKDEF) $(SRCS) src/platform_bare.c src/blob_incbin.S -lm -o $@

@@ -62,4 +62,11 @@ void k_residual_add(float *x, const float *y, int ld, int n, int B);
 // Index of the first maximum (upstream sample_argmax semantics).
 int k_argmax(const float *x, int n);
 
+// One-time weight preparation for the fast kernels (plans/M3.md), e.g. the RVV
+// GEMV's repacked layout. Called once per Q8_0 matrix (d rows, n columns) after
+// model_bind; buf has kernels_pack_bytes(d, n, gs) bytes, 64-byte aligned.
+// The reference kernels need none: 0 bytes, no-op.
+size_t kernels_pack_bytes(int d, int n, int gs);
+void kernels_pack(QView w, int d, int n, int gs, void *buf);
+
 #endif

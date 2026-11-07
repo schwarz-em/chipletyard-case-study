@@ -123,3 +123,43 @@ int state_init(State *s, const Model *m, Arena *a, int B, int S) {
     s->value_cache = arena_alloc(a, (size_t)c->n_layers * B * S * m->kv_dim * sizeof(float));
     return 0;
 }
+
+// ---- kernel weight preparation (plans/M3.md K2 / repacked RVV GEMV) ----
+typedef void (*pack_fn)(const QView *w, int d, int n, void *ctx);
+
+static void each_matmul(const Model *m, pack_fn f, void *ctx) {
+    const Config *c = &m->c;
+    for (int l = 0; l < c->n_layers; l++) {
+        const LayerWeights *L = &m->layers[l];
+        f(&L->wq, c->dim, c->dim, ctx);
+        f(&L->wk, m->kv_dim, c->dim, ctx);
+        f(&L->wv, m->kv_dim, c->dim, ctx);
+        f(&L->wo, c->dim, c->dim, ctx);
+        f(&L->w1, c->hidden_dim, c->dim, ctx);
+        f(&L->w3, c->hidden_dim, c->dim, ctx);
+        f(&L->w2, c->dim, c->hidden_dim, ctx);
+    }
+    f(&m->wcls, c->vocab_size, c->dim, ctx);
+}
+
+typedef struct { const Model *m; size_t bytes; Arena *a; } PackCtx;
+
+static void count_one(const QView *w, int d, int n, void *ctx) {
+    PackCtx *p = ctx; (void)w;
+    size_t b = kernels_pack_bytes(d, n, p->m->gs);
+    if (b) p->bytes += (b + 63) & ~(size_t)63;
+}
+static void pack_one(const QView *w, int d, int n, void *ctx) {
+    PackCtx *p = ctx;
+    size_t b = kernels_pack_bytes(d, n, p->m->gs);
+    if (b) kernels_pack(*w, d, n, p->m->gs, arena_alloc(p->a, b));
+}
+size_t model_pack_bytes(const Model *m) {
+    PackCtx p = { m, 0, 0 };
+    each_matmul(m, count_one, &p);
+    return p.bytes ? p.bytes + 64 : 0;
+}
+void model_pack(const Model *m, Arena *a) {
+    PackCtx p = { m, 0, a };
+    each_matmul(m, pack_one, &p);
+}
