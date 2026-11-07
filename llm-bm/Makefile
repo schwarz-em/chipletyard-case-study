@@ -99,6 +99,18 @@ $(BUILD)/bench/%.riscv: bench/%.c
 	@mkdir -p $(dir $@)
 	$(RVCC) $(BENCH_FLAGS) $< -o $@
 
+# Unit tests (plans/M3.md gate 1), run on upstream Spike with VME:
+#   make test SPIKE=/scratch/schwarzem/spike-vme/install/bin/spike
+SPIKE    ?= /scratch/schwarzem/spike-vme/install/bin/spike
+PK       ?= $(dir $(shell which spike))../riscv64-unknown-elf/bin/pk
+TESTISA  := rv64gcv_zicntr_zihpm_zvl256b_zvt32t_zvt8e_zvti8i32mm_zvtofp8fmm
+.PHONY: test
+test: $(BUILD)/test/test_vexp.riscv
+	$(SPIKE) --isa=$(TESTISA) $(PK) $<
+$(BUILD)/test/%.riscv: test/%.c src/kernels_rvv.c
+	@mkdir -p $(dir $@)
+	$(RVCC) -O2 -march=rv64gcv -mabi=lp64d -Iinclude -I$(GEN) $< -lm -o $@
+
 FORCE:
 
 clean:
