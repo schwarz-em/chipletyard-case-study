@@ -85,8 +85,15 @@ def compute_cycles(hw: HW, task: Task, B: int) -> float:
     return core + hw.op_overhead / hw.core_ratio
 
 
+DIRECT = ("spd", "hbmd")     # compute-path traffic (no DMA): see mapping.KV_PATH
+
+
 def dma_loads(task: Task):
-    return [(b, s) for b, s in task.loads if s != "spd"]
+    return [(b, s) for b, s in task.loads if s not in DIRECT]
+
+
+def dma_stores(task: Task):
+    return [(b, s) for b, s in task.stores if s not in DIRECT]
 
 
 def dma_cycles(hw: HW, nbytes: float, src: str) -> float:
@@ -137,7 +144,7 @@ def no_overlap(hw: HW, plan: Plan, B: int) -> Result:
                 ph["comm"] += coll_cycles(hw, it)
                 continue
             t = compute_cycles(hw, it, B)
-            t += sum(dma_cycles(hw, b, s) for b, s in dma_loads(it) + it.stores)
+            t += sum(dma_cycles(hw, b, s) for b, s in dma_loads(it) + dma_stores(it))
             ph[it.op.phase] += t
     return Result(sum(ph.values()), dict(ph), _bytes(plan))
 
@@ -157,7 +164,7 @@ def perfect(hw: HW, plan: Plan, B: int) -> Result:
             for b, s in it.loads:
                 if s == "spd":
                     sp += b
-            for b, s in dma_loads(it) + it.stores:
+            for b, s in dma_loads(it) + dma_stores(it):
                 dma += dma_cycles(hw, b, s)
                 if s == "sp":
                     sp += b
@@ -225,7 +232,7 @@ def _simulate(hw: HW, program, B: int, warm: bool, reps: int):
                     loads.append(dict(dur=dma_cycles(hw, b, src), cchunk=len(cchunks)))
                 cchunks.append(dict(dur=comp * (b / tot if b else 1.0), phase=it.op.phase,
                                     load=li, coll_dep=last_coll, rep=rep,
-                                    stores=[dma_cycles(hw, sb, ss) for sb, ss in it.stores]
+                                    stores=[dma_cycles(hw, sb, ss) for sb, ss in dma_stores(it)]
                                     if i == len(pieces) - 1 else []))
     # ---- schedule
     n_c, n_l = len(cchunks), len(loads)

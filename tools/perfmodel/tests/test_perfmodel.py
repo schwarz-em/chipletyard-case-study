@@ -138,7 +138,8 @@ def _fast_compute(hw):
                     dma_setup=0, coll_sw_overhead=0)
 
 
-def test_all_resident_is_sram_bound(hw):
+def test_all_resident_is_sram_bound(hw, monkeypatch):
+    monkeypatch.setattr(mapping, "KV_PATH", "dma")     # KV staged like weights: pure DMA bound
     wl = blob("stories15M")
     h = _fast_compute(hw).with_(sp_rtt=1e-9)
     plan = mapping.build(wl, 1, 0, 1, INF, "tp", kv_policy="after_weights")
@@ -152,7 +153,8 @@ def test_all_resident_is_sram_bound(hw):
         assert r.cycles == pytest.approx(want, rel=1e-6), k
 
 
-def test_all_spilled_is_hbm_bound(hw):
+def test_all_spilled_is_hbm_bound(hw, monkeypatch):
+    monkeypatch.setattr(mapping, "KV_PATH", "dma")     # KV staged like weights: pure DMA bound
     wl = blob("stories15M")
     h = _fast_compute(hw).with_(sp_port_bytes=INF, hbm_rtt=1e-9, dma_bytes=INF, tile_port_bytes=INF)
     plan = mapping.build(wl, 1, 0, 1, 0.0, "tp", kv_policy="hbm")
@@ -223,3 +225,14 @@ def test_matmul_macs_table_overrides_formula():
                                      vocab=512, seq_len=64, gs=32))
     op = next(o for o in wl.ops(1, 0) if o.kind == "matmul")
     assert compute_cycles(hw, Task(op=op, loads=[]), 1) == op.int8_macs / 4.0
+
+
+def test_kv_is_direct_read_by_default():
+    # plans/M4.md S5: attention reads K/V in place, so KV bytes are compute-path
+    # traffic ("spd"/"hbmd"), never DMA jobs.
+    wl = blob("stories15M")
+    for cap, home in ((INF, "spd"), (0.0, "hbmd")):
+        plan = mapping.build(wl, 1, 63, 1, cap, "tp")
+        attn = [it for it in plan.segments[0].program if isinstance(it, Task) and it.op.kind == "attn"]
+        assert attn and all(s == home for it in attn for _, s in it.loads + it.stores)
+        assert all(not timing.dma_loads(it) and not timing.dma_stores(it) for it in attn)

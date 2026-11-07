@@ -224,6 +224,12 @@ def place(shards: list[tuple[str, int, int]], capacity: float, policy: str,
 
 
 # --------------------------------------------------------------------- build plans
+# KV cache access (plans/M4.md S5): "direct" = attention reads/writes K and V in
+# place (scratchpad or HBM through the coherent path), as llm-bm M4 does; tagged
+# "spd"/"hbmd": compute-path traffic, not DMA. "dma" = staged like weights (M1 D2).
+KV_PATH = "direct"
+
+
 def _tasks(items, frac: dict, kv_home: str, resident_path: str = "tcm"):
     """Turn ops into Tasks with DMA loads/stores according to placement.
 
@@ -248,10 +254,11 @@ def _tasks(items, frac: dict, kv_home: str, resident_path: str = "tcm"):
                 loads.append((op.weight_bytes * f, sp_tag))
             if f < 1:
                 loads.append((op.weight_bytes * (1 - f), "hbm"))
+        kv_tag = kv_home if KV_PATH == "dma" else {"sp": "spd", "hbm": "hbmd"}[kv_home]
         if op.kv_read:
-            loads.append((op.kv_read, kv_home))
+            loads.append((op.kv_read, kv_tag))
         if op.kv_write:
-            stores.append((op.kv_write, kv_home))
+            stores.append((op.kv_write, kv_tag))
         prog.append(Task(op, loads, stores))
     return prog
 
