@@ -32,6 +32,7 @@ record of pk_rb_bytes per block, records back to back, so any P consecutive row
 blocks (one staging chunk) are one contiguous byte range. A record is
       q[g][k][r]  int8, ng x 32 x 32  (W[rb*32 + r][g*32 + k])
       s[g][r]     fp32, ng x 32       (scale of row rb*32 + r, group g)
+      zeros       padding to a multiple of 256 B (so records stay 256 B aligned)
 with ng = cols / 32 and rows past the end zero. Requires group_size 32.
 fp32 vectors and tok_emb (the embedding lookup) keep the v1 form (pk_* = 0).
 """
@@ -62,7 +63,8 @@ def pack_q8(raw, qo, so, rows, cols, gs):
     sc[:rows] = np.frombuffer(raw, "<f4", rows * ng, so).reshape(rows, ng)
     qp = q.reshape(nb, RB, ng, gs).transpose(0, 2, 3, 1).reshape(nb, -1)      # [rb][g][k][r]
     sp = sc.reshape(nb, RB, ng).transpose(0, 2, 1).reshape(nb, -1).view(np.int8)  # [rb][g][r]
-    rec = np.concatenate([qp, sp], axis=1)
+    pad = (-sp.shape[1]) % 256             # scales padded to 256 B (blob.h BLOB_PK_RB_BYTES)
+    rec = np.concatenate([qp, sp, np.zeros((nb, pad), np.int8)], axis=1)
     return rec.tobytes(), rec.shape[1]
 
 

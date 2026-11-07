@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 #include "kernels.h"
+#include "blob.h"
 
 // In vector builds (KERNELS=rvv|vme) the reference kernels are weak, so the
 // fast kernels override them one at a time; the rest fall back to these.
@@ -45,7 +46,7 @@ KREF void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r
 // the reference's floating-point order (bit-exact with k_matmul_q8 above).
 KREF void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int rows, int B, int gs) {
     const int ng = n / gs;
-    const size_t rbb = (size_t)ng * (32 * 32 + 32 * sizeof(float));
+    const size_t rbb = BLOB_PK_RB_BYTES(ng);
     for (int i = 0; i < rows; i++) {
         const uint8_t *rec = (const uint8_t *)rbs + (size_t)(i / 32) * rbb;
         const int8_t *q = (const int8_t *)rec;

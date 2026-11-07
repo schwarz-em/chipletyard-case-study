@@ -3,7 +3,8 @@
 // back (so P consecutive blocks are one contiguous range, a staging chunk):
 //     q[g][k][r]  int8, ng x 32 x 32   (k-major: for VME directly the B operand)
 //     s[g][r]     fp32, ng x 32        (the block's row scales)
-// rb_bytes = ng * (32*32 + 32*4). Rows past d are zero. tools/pack_blob.py
+//     (pad)       scales padded to a multiple of 256 B (BLOB_PK_RB_BYTES)
+// Rows past d are zero. tools/pack_blob.py
 // --packed writes the same records (blob v2).
 #ifndef LLM_KERNELS_PACK_H
 #define LLM_KERNELS_PACK_H
@@ -16,7 +17,8 @@
 // operands (kernels_vme.c). Kept as a function so a layout change stays local.
 static inline int pack_k(int p) { return p; }
 
-#define PK_RB_BYTES(ng) ((size_t)(ng) * (RB * RB + RB * sizeof(float)))
+#include "blob.h"
+#define PK_RB_BYTES(ng) BLOB_PK_RB_BYTES(ng)
 
 typedef struct {
     const int8_t *orig_q;               // registry key (v1 blobs packed on target)

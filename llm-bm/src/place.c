@@ -1,11 +1,12 @@
 // Scratchpad placement (plans/M4.md S4). See include/place.h. Pure C (host-
 // buildable): tools/placement_check.py runs it through `llm -X 1` on the host.
 #include "place.h"
+#include "blob.h"
 
 void place_chunking(MatPlace *mp, int d, int n) {
     mp->d = d; mp->n = n;
     mp->nb = (d + 31) / 32;
-    mp->rb_bytes = (size_t)(n / 32) * (32 * 32 + 32 * 4);
+    mp->rb_bytes = BLOB_PK_RB_BYTES(n / 32);
     int P = (int)(CHUNK_MAX / mp->rb_bytes);
     if (P > CHUNK_P_MAX) P = CHUNK_P_MAX;
     if (P < 1) P = 1;

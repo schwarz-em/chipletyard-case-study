@@ -1,41 +1,41 @@
 stories15M  B=1 S= 256 C=        0 (  0.0%) resident=        0 kv=hbm (py hbm) PASS
-stories15M  B=1 S= 256 C=   854323 (  5.0%) resident=   829440 kv=hbm (py hbm) PASS
-stories15M  B=1 S= 256 C=  4271616 ( 25.0%) resident=  4271616 kv=hbm (py hbm) PASS
-stories15M  B=1 S= 256 C=  8543232 ( 50.0%) resident=  8543232 kv=hbm (py hbm) PASS
-stories15M  B=1 S= 256 C= 12814848 ( 75.0%) resident= 12814848 kv=hbm (py hbm) PASS
-stories15M  B=1 S= 256 C= 15377817 ( 90.0%) resident= 15355008 kv=hbm (py hbm) PASS
-stories15M  B=1 S= 256 C= 17086463 (100.0%) resident= 17076096 kv=hbm (py hbm) PASS
-stories15M  B=1 S= 256 C= 17086464 (100.0%) resident= 17086464 kv=hbm (py hbm) PASS
-stories15M  B=1 S= 256 C= 20625407 (120.7%) resident= 17086464 kv=hbm (py hbm) PASS
-stories15M  B=1 S= 256 C= 20625408 (120.7%) resident= 17086464 kv=sp  (py sp ) PASS
+stories15M  B=1 S= 256 C=   863948 (  5.0%) resident=   839680 kv=hbm (py hbm) PASS
+stories15M  B=1 S= 256 C=  4319744 ( 25.0%) resident=  4282368 kv=hbm (py hbm) PASS
+stories15M  B=1 S= 256 C=  8639488 ( 50.0%) resident=  8606720 kv=hbm (py hbm) PASS
+stories15M  B=1 S= 256 C= 12959232 ( 75.0%) resident= 12931072 kv=hbm (py hbm) PASS
+stories15M  B=1 S= 256 C= 15551078 ( 90.0%) resident= 15526144 kv=hbm (py hbm) PASS
+stories15M  B=1 S= 256 C= 17278975 (100.0%) resident= 17268480 kv=hbm (py hbm) PASS
+stories15M  B=1 S= 256 C= 17278976 (100.0%) resident= 17278976 kv=hbm (py hbm) PASS
+stories15M  B=1 S= 256 C= 20817919 (120.5%) resident= 17278976 kv=hbm (py hbm) PASS
+stories15M  B=1 S= 256 C= 20817920 (120.5%) resident= 17278976 kv=sp  (py sp ) PASS
 stories15M  B=4 S= 256 C=        0 (  0.0%) resident=        0 kv=hbm (py hbm) PASS
-stories15M  B=4 S= 256 C=   854323 (  5.0%) resident=   829440 kv=hbm (py hbm) PASS
-stories15M  B=4 S= 256 C=  4271616 ( 25.0%) resident=  4271616 kv=hbm (py hbm) PASS
-stories15M  B=4 S= 256 C=  8543232 ( 50.0%) resident=  8543232 kv=hbm (py hbm) PASS
-stories15M  B=4 S= 256 C= 12814848 ( 75.0%) resident= 12814848 kv=hbm (py hbm) PASS
-stories15M  B=4 S= 256 C= 15377817 ( 90.0%) resident= 15355008 kv=hbm (py hbm) PASS
-stories15M  B=4 S= 256 C= 17086463 (100.0%) resident= 17076096 kv=hbm (py hbm) PASS
-stories15M  B=4 S= 256 C= 17086464 (100.0%) resident= 17086464 kv=hbm (py hbm) PASS
-stories15M  B=4 S= 256 C= 31242239 (182.8%) resident= 17086464 kv=hbm (py hbm) PASS
-stories15M  B=4 S= 256 C= 31242240 (182.8%) resident= 17086464 kv=sp  (py sp ) PASS
+stories15M  B=4 S= 256 C=   863948 (  5.0%) resident=   839680 kv=hbm (py hbm) PASS
+stories15M  B=4 S= 256 C=  4319744 ( 25.0%) resident=  4282368 kv=hbm (py hbm) PASS
+stories15M  B=4 S= 256 C=  8639488 ( 50.0%) resident=  8606720 kv=hbm (py hbm) PASS
+stories15M  B=4 S= 256 C= 12959232 ( 75.0%) resident= 12931072 kv=hbm (py hbm) PASS
+stories15M  B=4 S= 256 C= 15551078 ( 90.0%) resident= 15526144 kv=hbm (py hbm) PASS
+stories15M  B=4 S= 256 C= 17278975 (100.0%) resident= 17268480 kv=hbm (py hbm) PASS
+stories15M  B=4 S= 256 C= 17278976 (100.0%) resident= 17278976 kv=hbm (py hbm) PASS
+stories15M  B=4 S= 256 C= 31434751 (181.9%) resident= 17278976 kv=hbm (py hbm) PASS
+stories15M  B=4 S= 256 C= 31434752 (181.9%) resident= 17278976 kv=sp  (py sp ) PASS
 stories42M  B=1 S= 256 C=        0 (  0.0%) resident=        0 kv=hbm (py hbm) PASS
-stories42M  B=1 S= 256 C=  2344550 (  5.0%) resident=  2322432 kv=hbm (py hbm) PASS
-stories42M  B=1 S= 256 C= 11722752 ( 25.0%) resident= 11722752 kv=hbm (py hbm) PASS
-stories42M  B=1 S= 256 C= 23445504 ( 50.0%) resident= 23445504 kv=hbm (py hbm) PASS
-stories42M  B=1 S= 256 C= 35168256 ( 75.0%) resident= 35149824 kv=hbm (py hbm) PASS
-stories42M  B=1 S= 256 C= 42201907 ( 90.0%) resident= 42172416 kv=hbm (py hbm) PASS
-stories42M  B=1 S= 256 C= 46891007 (100.0%) resident= 46854144 kv=hbm (py hbm) PASS
-stories42M  B=1 S= 256 C= 46891008 (100.0%) resident= 46891008 kv=hbm (py hbm) PASS
-stories42M  B=1 S= 256 C= 55279615 (117.9%) resident= 46891008 kv=hbm (py hbm) PASS
-stories42M  B=1 S= 256 C= 55279616 (117.9%) resident= 46891008 kv=sp  (py sp ) PASS
+stories42M  B=1 S= 256 C=  2345369 (  5.0%) resident=  2322432 kv=hbm (py hbm) PASS
+stories42M  B=1 S= 256 C= 11726848 ( 25.0%) resident= 11722752 kv=hbm (py hbm) PASS
+stories42M  B=1 S= 256 C= 23453696 ( 50.0%) resident= 23448064 kv=hbm (py hbm) PASS
+stories42M  B=1 S= 256 C= 35180544 ( 75.0%) resident= 35166208 kv=hbm (py hbm) PASS
+stories42M  B=1 S= 256 C= 42216652 ( 90.0%) resident= 42188800 kv=hbm (py hbm) PASS
+stories42M  B=1 S= 256 C= 46907391 (100.0%) resident= 46870528 kv=hbm (py hbm) PASS
+stories42M  B=1 S= 256 C= 46907392 (100.0%) resident= 46907392 kv=hbm (py hbm) PASS
+stories42M  B=1 S= 256 C= 55295999 (117.9%) resident= 46907392 kv=hbm (py hbm) PASS
+stories42M  B=1 S= 256 C= 55296000 (117.9%) resident= 46907392 kv=sp  (py sp ) PASS
 stories42M  B=4 S=1024 C=        0 (  0.0%) resident=        0 kv=hbm (py hbm) PASS
-stories42M  B=4 S=1024 C=  2344550 (  5.0%) resident=  2322432 kv=hbm (py hbm) PASS
-stories42M  B=4 S=1024 C= 11722752 ( 25.0%) resident= 11722752 kv=hbm (py hbm) PASS
-stories42M  B=4 S=1024 C= 23445504 ( 50.0%) resident= 23445504 kv=hbm (py hbm) PASS
-stories42M  B=4 S=1024 C= 35168256 ( 75.0%) resident= 35149824 kv=hbm (py hbm) PASS
-stories42M  B=4 S=1024 C= 42201907 ( 90.0%) resident= 42172416 kv=hbm (py hbm) PASS
-stories42M  B=4 S=1024 C= 46891007 (100.0%) resident= 46854144 kv=hbm (py hbm) PASS
-stories42M  B=4 S=1024 C= 46891008 (100.0%) resident= 46891008 kv=hbm (py hbm) PASS
-stories42M  B=4 S=1024 C=181108735 (386.2%) resident= 46891008 kv=hbm (py hbm) PASS
-stories42M  B=4 S=1024 C=181108736 (386.2%) resident= 46891008 kv=sp  (py sp ) PASS
+stories42M  B=4 S=1024 C=  2345369 (  5.0%) resident=  2322432 kv=hbm (py hbm) PASS
+stories42M  B=4 S=1024 C= 11726848 ( 25.0%) resident= 11722752 kv=hbm (py hbm) PASS
+stories42M  B=4 S=1024 C= 23453696 ( 50.0%) resident= 23448064 kv=hbm (py hbm) PASS
+stories42M  B=4 S=1024 C= 35180544 ( 75.0%) resident= 35166208 kv=hbm (py hbm) PASS
+stories42M  B=4 S=1024 C= 42216652 ( 90.0%) resident= 42188800 kv=hbm (py hbm) PASS
+stories42M  B=4 S=1024 C= 46907391 (100.0%) resident= 46870528 kv=hbm (py hbm) PASS
+stories42M  B=4 S=1024 C= 46907392 (100.0%) resident= 46907392 kv=hbm (py hbm) PASS
+stories42M  B=4 S=1024 C=181125119 (386.1%) resident= 46907392 kv=hbm (py hbm) PASS
+stories42M  B=4 S=1024 C=181125120 (386.1%) resident= 46907392 kv=sp  (py sp ) PASS
 placement_check: 40 cases, 0 failed: PASS

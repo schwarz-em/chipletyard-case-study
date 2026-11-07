@@ -37,6 +37,11 @@ typedef struct {
 // (pk_*; q_* and s_* are then 0): ceil(rows/32) records of pk_rb_bytes each,
 // back to back (layout: src/kernels_pack.h). Non-matmul tensors have pk_* = 0.
 // In v2 the classifier always has its own (packed) T_WCLS entry.
+// Record size for ng groups: ng KiB of int8, then ng*128 B of scales padded to
+// a multiple of 256 B, so every record (and each int8 block) starts 256-byte
+// aligned relative to the tensor (unaligned records cost B=1 VME 8.4 -> 5.9
+// MAC/cycle in RTL: plans/M4.md results).
+#define BLOB_PK_RB_BYTES(ng) ((size_t)(ng) * 1024 + (((size_t)(ng) * 128 + 255) & ~(size_t)255))
 typedef struct {
     uint64_t kind, layer, rows, cols, q_off, q_bytes, s_off, s_bytes;
     uint64_t pk_off, pk_bytes, pk_rb_bytes, reserved;

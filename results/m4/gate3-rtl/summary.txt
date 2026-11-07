@@ -1,0 +1,4 @@
+ref        PASS IDENTICAL recb=4 b07eba990d8c |  | TOTAL 820116 4 1
+C0         PASS IDENTICAL recb=4 b07eba990d8c | PLACE C=0 resident=0 spilled=156672 kv=hbm kv_bytes=4096 spad_used=0 weights=156672 chunks | TOTAL 803964 4 1
+C78336     PASS IDENTICAL recb=4 b07eba990d8c | PLACE C=78336 resident=78336 spilled=78336 kv=hbm kv_bytes=4096 spad_used=78336 weights=15 | TOTAL 802039 4 1
+Call       PASS IDENTICAL recb=4 b07eba990d8c | PLACE C=8388608 resident=156672 spilled=0 kv=sp kv_bytes=4096 spad_used=160768 weights=156 | TOTAL 799859 4 1

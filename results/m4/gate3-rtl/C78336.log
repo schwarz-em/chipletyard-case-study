@@ -1,0 +1,73 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1-1_Full64; Runtime version V-2023.12-SP1-1_Full64;  Nov  7 12:35 2026
+[UART] UART0 is here (stdin/stdout).
+PLACE_T 0 L0.wq 0/1 P=4 rb=2304 bytes=4608
+PLACE_T 1 L0.wk 0/1 P=4 rb=2304 bytes=4608
+PLACE_T 2 L0.wv 0/1 P=4 rb=2304 bytes=4608
+PLACE_T 3 L0.wo 0/1 P=4 rb=2304 bytes=4608
+PLACE_T 4 L0.w1 2/2 P=4 rb=2304 bytes=13824
+PLACE_T 5 L0.w3 2/2 P=4 rb=2304 bytes=13824
+PLACE_T 6 L0.w2 1/1 P=4 rb=6912 bytes=13824
+PLACE_T 7 L1.wq 0/1 P=4 rb=2304 bytes=4608
+PLACE_T 8 L1.wk 0/1 P=4 rb=2304 bytes=4608
+PLACE_T 9 L1.wv 0/1 P=4 rb=2304 bytes=4608
+PLACE_T 10 L1.wo 0/1 P=4 rb=2304 bytes=4608
+PLACE_T 11 L1.w1 0/2 P=4 rb=2304 bytes=13824
+PLACE_T 12 L1.w3 0/2 P=4 rb=2304 bytes=13824
+PLACE_T 13 L1.w2 0/1 P=4 rb=6912 bytes=13824
+PLACE_T 14 cls 4/4 P=4 rb=2304 bytes=36864
+PLACE C=78336 resident=78336 spilled=78336 kv=hbm kv_bytes=4096 spad_used=78336 weights=156672 chunks=22 slot=13824 depth=2
+llm-bm: dim=64 hidden=192 layers=2 heads=4/4 vocab=512 gs=32 B=1 steps=4 stride=4 arena=10560
+check: B=1 steps=4 teacher-forced
+CHK 0 0 5.960464e-08 5.233903e-01 474 474 2.134860e-03
+RECB 0 0 259 474 3f03b7dc 3b0bea00 f95dfc4d7ace799e
+STEP 0 171449
+FWD 0 51809
+DMA 14503 78336 78336
+CHK 0 1 1.192093e-07 1.184379e+00 259 259 8.083506e-01
+RECB 0 1 87 259 3f9799bb 3f4ef013 c5ccda72340a3cd7
+STEP 1 161388
+FWD 1 48823
+DMA 14380 78336 78336
+CHK 0 2 1.192093e-07 1.302018e+00 87 87 8.889941e-01
+RECB 0 2 114 87 3fa6a889 3f639520 54d882e310a115c4
+STEP 2 160892
+FWD 2 48845
+DMA 14383 78336 78336
+CHK 0 3 1.192093e-07 1.196121e+00 114 114 7.449982e-01
+RECB 0 3 112 114 3f991a7f 3f3eb834 40edf93f63afb1b0
+STEP 3 162700
+FWD 3 49216
+DMA 14366 78336 78336
+PHASE embed 941
+PHASE rmsnorm 6655
+PHASE quant 23456
+PHASE qkv 24804
+PHASE rope 14989
+PHASE attn 27133
+PHASE wo 8350
+PHASE w13 38310
+PHASE w2 15390
+PHASE eltwise 13041
+PHASE cls 21772
+WAIT embed 0
+WAIT rmsnorm 0
+WAIT quant 0
+WAIT qkv 0
+WAIT rope 0
+WAIT attn 0
+WAIT wo 0
+WAIT w13 2014
+WAIT w2 0
+WAIT eltwise 0
+WAIT cls 0
+TOTAL 802039 4 1
+$finish called from file "/scratch/schwarzem/chipyard-study-iris/sims/vcs/generated-src/chipyard.harness.TestHarness.IrisStudyRTLConfig/gen-collateral/TestDriver.v", line 158.
+$finish at simulation time           1655325500
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1655325500 ps
+CPU Time:    621.120 seconds;       Data structure size:   5.2Mb
+Sat Nov  7 12:45:21 2026

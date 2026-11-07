@@ -5,13 +5,15 @@ measured points to model points (plans/M4.md S6).
 
 Usage: m4_parse.py [--freq-hz 1e9] [--skip 1] [--label x] <log> [<log> ...] > points.csv
 
-Per log, one row. Steps: the mean over STEP lines after the first --skip (the
+Per log, one row. Steps: the mean over FWD lines (forward() only; STEP lines in
+logs without them) after the first --skip (the
 first step runs with cold caches and the copy engine starting). Columns:
   model, B, ctx (steps decoded), n (1), cap_per_chiplet (-C after clamping),
   ratio (weights / cap), mapping, kv_home, sram_used, sp_bytes, hbm_bytes (per
   step, from DMA), measured_cycles, measured_tok_s (B * freq / cycles),
   dma_util (copy-engine busy / step cycles), wait_util (hart-0 wait / step),
   ph_<phase> (cycles per step), wait_<phase> (cycles per step, whole run),
+  step_cycles (mean STEP, including sampling and --check work),
   steps_used, total_cycles, check (PASS/FAIL if a K1 check is in the log), log.
 PHASE and WAIT totals cover every step (including skipped ones), so their
 per-step values are total / steps.
@@ -37,6 +39,10 @@ def parse(path, freq, skip):
     pl = re.search(r"^PLACE (.*)$", txt, re.M)
     place = dict(kv.split("=") for kv in pl.group(1).split()) if pl else {}
     step = [int(c) for _, c in re.findall(r"^STEP (\d+) (\d+)", txt, re.M)]
+    fwd = [int(c) for _, c in re.findall(r"^FWD (\d+) (\d+)", txt, re.M)]
+    step_all = step
+    if fwd:                         # forward() only; STEP also counts --check work
+        step = fwd
     dma = [tuple(map(int, x)) for x in re.findall(r"^DMA (\d+) (\d+) (\d+)", txt, re.M)]
     ph = {k: int(v) for k, v in re.findall(r"^PHASE (\w+) (\d+)", txt, re.M)}
     wt = {k: int(v) for k, v in re.findall(r"^WAIT (\w+) (\d+)", txt, re.M)}
@@ -64,6 +70,7 @@ def parse(path, freq, skip):
         r[f"ph_{k}"] = round(v / n_steps)
     for k, v in wt.items():
         r[f"wait_{k}"] = round(v / n_steps)
+    r["step_cycles"] = round(sum(step_all[skip:] or step_all) / len(step_all[skip:] or step_all))
     r["steps_used"] = len(use)
     r["total_cycles"] = int(tot.group(1))
     chk = re.findall(r"^check: (PASS|FAIL)", txt, re.M)

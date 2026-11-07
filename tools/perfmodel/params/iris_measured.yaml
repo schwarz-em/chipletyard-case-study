@@ -12,13 +12,13 @@ dma_setup:          {value: 35, unit: "cycles per DMA job", source: "measured: R
 # F2-fit config. llm-bm b346708 (kernels_vme.c rev 4), bench/kernel_rates.c, operands in the TCM.
 # Logs: results/m3/gate4/. Rates are end-to-end kernel rates (loads, MACs, readout, epilogue).
 n_tiles:            {value: 1, unit: tiles, source: "study config d26f922d: 1 Shuttle (F2 fit)"}
-matmul_macs:        {value: {1: 8.59, 2: 10.37, 4: 13.07, 8: 15.06, 16: 16.26}, unit: "{batch: MAC/cycle/tile}", source: "measured: kernel_rates matmul_tcm_B*, 256x288 in TCM (results/m3/gate4)"}
+matmul_macs:        {value: {1: 8.49, 2: 9.62, 4: 12.59, 8: 14.66, 16: 16.00}, unit: "{batch: MAC/cycle/tile}", source: "measured: kernel_rates matmul_tcm_B*, 256x288 in TCM, M4 record layout (results/m4/rates; M3 rev 4: 8.59/10.37/13.07/15.06/16.26)"}
 fp_ops_per_mac:     {value: 1, unit: ops, source: "M3 K1: FMA allowed (vfmacc); used only if attn_head_step_cycles is unset"}
 epilogue_ops:       {value: 3, unit: "ops per (row, group, seq)", source: "M3 K2 fused epilogue (cvt, mul, fmacc); folded into matmul_macs"}
 exp_cycles:         {value: 4.05, unit: "cycles/element/tile", source: "measured: kernel_rates vexp_n768 (fp32 Cephes poly, results/m3/gate4)"}
 op_overhead:        {value: 230, unit: "cycles per op", source: "measured: kernel_rates ovh_rmsnorm_n32 / ovh_quantize_n32 (231 / 255)"}
 vec_elem_cycles:    {value: {quant: 4.7, rms: 2.25, res_: 0.7, swiglu: 7.9}, unit: "{op-name substring: cycles/element}", source: "measured: kernel_rates quantize n288/n768, rmsnorm n32/n288, residual n8/n288, swiglu n768 slopes (results/m3/gate4)"}
-attn_head_step_cycles: {value: 143, unit: "cycles per (seq, head, timestep)", source: "measured: kernel_rates attention_h6x48_T128 (head_size 48; per-timestep vfredusum dominates)"}
+attn_head_step_cycles: {value: 39, unit: "cycles per (seq, head, timestep)", source: "measured: kernel_rates attention_h6x48_T128, M4 S0 transposed-K kernel (results/m4/rates; M3: 143). bench/attn_bench at S=T=256: 58 (results/m4/s0)"}
 
 # ---- HBM stream (2026-11-07): FireSim VCS metasim, IrisStudy4MBFireSimConfig + FASED HBM2FRFCFS16GBDualPC,
 # 1 channel, hbm2-FRFCFS-2000-OP-REFSB-1ch.conf (+ newer registers at defaults). results/m3/metasim-hbm.

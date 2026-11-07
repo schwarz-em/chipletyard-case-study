@@ -13,7 +13,8 @@
 //
 // Output lines:
 //   RECB <b> <pos> <next> <top1> <top1 logit bits> <top1-top2 bits> <fnv1a64 of logits>
-//   STEP <pos> <cycles>
+//   STEP <pos> <cycles>       (forward plus sampling, RECB and --check work)
+//   FWD <pos> <cycles>        (forward() only)
 //   PHASE <name> <cycles>
 //   TOTAL <cycles> <steps> <B>
 // With a v2 (packed) blob, placement (plans/M4.md S4; -C <bytes> caps the
@@ -218,6 +219,7 @@ int main(int argc, char **argv) {
     while (pos < a.steps && n_active > 0) {
         uint64_t t0 = plat_cycles();
         forward(&m, &s, tokens, pos);
+        uint64_t t_fwd = plat_cycles() - t0;
         int nexts[MAX_B];
         for (int b = 0; b < a.B; b++) {
             if (!active[b]) continue;
@@ -240,6 +242,7 @@ int main(int argc, char **argv) {
             nexts[b] = next;
         }
         plat_printf("STEP %d %lu\n", pos, (unsigned long)(plat_cycles() - t0));
+        plat_printf("FWD %d %lu\n", pos, (unsigned long)t_fwd);
 #ifdef LLM_STAGE
         {
             uint64_t busy, bsp, bhbm;
