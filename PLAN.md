@@ -132,7 +132,12 @@ From `chipyard-chiplet/UCIE_BRIDGE_PLAN.md` and `UCIE_LINK_MODEL_RESULTS.md`:
 - **Latency knobs:** the `+d2d_latency` plusarg (wire/package latency, a runtime knob, so no rebuild) and `phyLatency` (a model param).
 - **Cross-FPGA links (F2, firesim-aws 2026-11-07):** the current Iris AGFIs (4/8/16 MiB, `study/iris-m2-f2pcim`) are multi-FPGA capable; no rebuild is needed.
   - **What's in them:** firesim PR #1921 (bidirectional FPGA-managed PCIM streams, `BaseF2PCIMConfig`), chipyard PR #2394's bridge-driver changes, and firesim-aws's port of the D2D link driver to that stream API (chipyard-iris `42a797cc`). Both PHY-less UCIe ports go through `WithD2DLinkBridge`.
-  - **Not upstream or pushed:** the D2D driver port, the F2 synth-script fix that reads `FireSim-generated.synthesis.xdc` (without it the URAM scratchpad lands in BRAM), and the HBM2 1-channel conf registers. All three live only on local branches on the AWS manager.
+  - **Pushed 2026-11-07 (from storev, schwarz-em forks only):**
+    - chipyard `study/iris-m2-f2pcim` @ `158010b7`: PR 2394 cherry-pick, D2D driver port, firesim bump.
+    - firesim `study/hbm-f2pcim` @ `3c481f48`: PR 1921 merge, HBM2 1-channel conf registers.
+    - chipyard `ucie-bridge-aws` @ `4c3a2225`: the 2-FPGA UCIe test branch.
+    - testchipip `ucie-bridge-aws` @ `5831f1a`. That chipyard branch's `.gitmodules` still points testchipip at ucb-bar; fetch from schwarz-em/testchipip before `submodule update`.
+  - **F2 synth-script fix:** `patches/aws-fpga-f2-read-synthesis-xdc.patch`, for aws-fpga-firesim-f2 `79128663`. Apply it **uncommitted** in `sims/firesim/platforms/f2/aws-fpga-firesim-f2`: the build host clones that repo at the local commit and rsyncs uncommitted files over. Without it, the URAM scratchpad lands in BRAM.
   - **How tokens travel:** FPGA -> host DMA -> named FIFO -> host DMA -> FPGA. It's cycle-exact at the bridge latency, but **all nodes must be on one host**: N=2 runs on an f2.12xlarge and N=3 on an f2.48xlarge (fits the 256-vCPU quota).
   - **Runtime setup:** `no_net_config`, one `default_hw_config`, and plusargs `+d2d_fifodir=/tmp +d2d_latency=83 +d2d_peer_<node>_<link>=<peer>:<link>`, with every unused link set to `=loopback`. The node id is the last octet of `+macaddr0` minus 2. Optional per-link latency: `+d2d_latency_<node>_<link>`.
     - N=2: `0_0=1:0 1_0=0:0`.
