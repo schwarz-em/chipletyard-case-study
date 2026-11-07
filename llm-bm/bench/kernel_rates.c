@@ -67,6 +67,14 @@ int main(void) {
                    (unsigned long)macs, (unsigned long)c, (unsigned long)(macs / c), (unsigned long)(100 * macs / c % 100));
         }
     }
+    // RVV GEMV directly (k_matmul_q8 uses VME for every B >= VME_MIN_B)
+    {
+        uint64_t c = TIME(3, k_matmul_q8_rvv(out, D, x, w_tcm, N, 0, D, 1, GS));
+        uint64_t macs = (uint64_t)D * N;
+        printf("RATE gemv_rvv_tcm_B1 %lu %lu %lu.%02lu MAC/cycle\n", (unsigned long)macs, (unsigned long)c,
+               (unsigned long)(macs / c), (unsigned long)(100 * macs / c % 100));
+    }
+#ifdef LLM_PAR
     // two-hart split (hart 1 takes the second half of the rows)
     for (int B = 1; B <= 4; B *= 4) {
         uint64_t c1 = TIME(3, k_matmul_q8(out, D, x, w_tcm, N, 0, D, B, GS));
@@ -80,6 +88,7 @@ int main(void) {
         uint64_t c2 = TIME(10, par_matmul(out, D, x, w_tcm, 32, 0, 64, 1, GS));
         printf("RATE par2_overhead_small 0 %lu (1 hart %lu)\n", (unsigned long)c2, (unsigned long)c1);
     }
+#endif
     // elementwise kernels
     QBuf q2 = { xq, xs };
     printf("RATE quantize_n288_B1 288 %lu cycles\n", (unsigned long)TIME(5, k_quantize_q8(q2, xf, 768, 288, 1, GS)));

@@ -1,8 +1,10 @@
 // L2-bypass and DMA-path check for the Iris study chiplet (plans/M2.md gate 1).
 // Runs on chipyard RTL sim (IrisStudyRTLConfig) and FireSim (IrisStudy*FireSimConfig).
 //
-// Hart 0 (Shuttle 0) runs the checks and prints. Hart 2 (Rocket + Saturn DMA)
-// runs vector copies when hart 0 asks. Hart 1 parks in wfi.
+// Hart 0 (Shuttle 0) runs the checks and prints. Hart DMA_HART (the Rocket tile:
+// 1 in the study config, 2 in the two-Shuttle Iris configs) runs the copies when
+// hart 0 asks, with mempress (default) or, with -DUSE_SATURN_DMA, a Saturn vector
+// copy. Other harts park.
 //
 // Checks:
 //   B1  write through the bypass alias, read it back through the alias
@@ -42,6 +44,9 @@
 #define EVICT_BYTES  (32 * 1024)                   // 4x the Shuttle L1 D$ (8 KiB), << L2
 
 #define ALIAS(a)     ((a) + BYPASS_BASE)
+#ifndef DMA_HART
+#define DMA_HART 1
+#endif
 
 static inline uint64_t rdcycle(void) {
     uint64_t c;
@@ -63,6 +68,7 @@ typedef struct {
 } mailbox_t;
 #define MB ((mailbox_t *)MAILBOX)
 
+#ifdef USE_SATURN_DMA
 static uint64_t vcopy(uint8_t *dst, const uint8_t *src, size_t n) {
     uint64_t t0 = rdcycle();
     for (size_t vl; n > 0; n -= vl, src += vl, dst += vl) {
@@ -72,6 +78,19 @@ static uint64_t vcopy(uint8_t *dst, const uint8_t *src, size_t n) {
     __asm__ volatile("fence" ::: "memory");
     return rdcycle() - t0;
 }
+#else
+// mempress memcopy (RoCC custom2): see dma_compare.c
+static uint64_t vcopy(uint8_t *dst, const uint8_t *src, size_t n) {
+    uint64_t one = 1, len = n, cyc, t0 = rdcycle();
+    __asm__ volatile("fence" ::: "memory");
+    __asm__ volatile(".insn r 0x5b, 3, 1, x0, %0, %1" :: "r"(one), "r"(len));
+    __asm__ volatile(".insn r 0x5b, 3, 2, x0, %0, %1" :: "r"(dst), "r"(src));
+    __asm__ volatile(".insn r 0x5b, 4, 3, %0, x0, x0" : "=r"(cyc));
+    __asm__ volatile("fence" ::: "memory");
+    (void)cyc;
+    return rdcycle() - t0;
+}
+#endif
 
 // Report traps instead of libgloss's silent _exit(mcause).
 void _exit(int) __attribute__((noreturn));
@@ -84,7 +103,7 @@ uintptr_t handle_trap(uintptr_t epc, uintptr_t cause, uintptr_t tval, uintptr_t 
 
 // Secondary harts. libgloss calls __main on every hart but 0.
 void __main(void) {
-    if (hartid() != 2) {
+    if (hartid() != DMA_HART) {
         for (;;) __asm__ volatile("wfi");
     }
     uint64_t seen = 0;

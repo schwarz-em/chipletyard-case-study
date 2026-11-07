@@ -27,12 +27,16 @@
 #define MAX_BYTES    (128 * 1024)
 
 #define ALIAS(a)     ((a) + BYPASS_BASE)
+#ifndef DMA_HART
+#define DMA_HART 1          // the Rocket tile: 1 in the study config, 2 in two-Shuttle Iris
+#endif
 
 static inline uint64_t rdcycle(void) { uint64_t c; __asm__ volatile("rdcycle %0" : "=r"(c)); return c; }
 static inline uint64_t hartid(void)  { uint64_t h; __asm__ volatile("csrr %0, mhartid" : "=r"(h)); return h; }
 #define FENCE() __asm__ volatile("fence" ::: "memory")
 
 // ---- engines (hart 2) --------------------------------------------------------
+#ifdef HAVE_SATURN_DMA
 static void saturn_copy(uint64_t dst, uint64_t src, size_t n) {
     uint8_t *d = (uint8_t *)dst; const uint8_t *s = (const uint8_t *)src;
     for (size_t vl; n > 0; n -= vl, s += vl, d += vl) {
@@ -41,6 +45,7 @@ static void saturn_copy(uint64_t dst, uint64_t src, size_t n) {
     }
     FENCE();
 }
+#endif
 
 #ifdef HAVE_MEMPRESS
 // RoCC custom2 (opcode 0x5b). funct7 selects the command; funct3 bits are
@@ -69,7 +74,7 @@ typedef struct {
 #define MB ((mailbox_t *)MAILBOX)
 
 void __main(void) {
-    if (hartid() != 2) for (;;) __asm__ volatile("wfi");
+    if (hartid() != DMA_HART) for (;;) __asm__ volatile("wfi");
     uint64_t seen = 0;
     for (;;) {
         uint64_t c = MB->cmd;
@@ -78,9 +83,11 @@ void __main(void) {
             FENCE();
             uint64_t s = MB->src, d = MB->dst, n = MB->n, ec = 0;
             uint64_t t0 = rdcycle();
+#ifdef HAVE_SATURN_DMA
             if (c == 1) saturn_copy(d, s, n);
+#endif
 #ifdef HAVE_MEMPRESS
-            else ec = mempress_copy(d, s, n);
+            if (c == 2) ec = mempress_copy(d, s, n);
 #endif
             MB->cycles = rdcycle() - t0;
             MB->engine_cycles = ec;
@@ -157,9 +164,12 @@ int main(void) {
     vfill(ALIAS(SRC_DRAM), 0x1111, MAX_BYTES);   // straight to DRAM, not the L2
     vfill(SPAD_BASE, 0x2222, MAX_BYTES);
 
-    int engines[] = {1,
+    int engines[] = {
+#ifdef HAVE_SATURN_DMA
+                     1,
+#endif
 #ifdef HAVE_MEMPRESS
-                     2
+                     2,
 #endif
     };
     const char *enames[] = {"", "saturn", "mempress"};

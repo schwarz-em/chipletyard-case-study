@@ -19,6 +19,9 @@
 #define TCM1         0x70020000UL
 #define MAILBOX      0x88400000UL
 #define N            (16 * 1024)
+#ifndef DMA_HART
+#define DMA_HART 1          // the Rocket tile: 1 in the study config, 2 in two-Shuttle Iris
+#endif
 
 static inline uint64_t rdcycle(void) { uint64_t c; __asm__ volatile("rdcycle %0" : "=r"(c)); return c; }
 static inline uint64_t hartid(void)  { uint64_t h; __asm__ volatile("csrr %0, mhartid" : "=r"(h)); return h; }
@@ -38,7 +41,7 @@ typedef struct { volatile uint64_t cmd, src, dst, n, cycles, done; } mailbox_t;
 #define MB ((mailbox_t *)MAILBOX)
 
 void __main(void) {
-    if (hartid() != 2) for (;;) __asm__ volatile("wfi");
+    if (hartid() != DMA_HART) for (;;) __asm__ volatile("wfi");
     uint64_t seen = 0;
     for (;;) {
         uint64_t c = MB->cmd;
@@ -104,7 +107,9 @@ int main(void) {
     MB->cmd = 0; MB->done = 0;
     FENCE();
     f += run("spad->tcm0", SPAD_A, 1, TCM0);
+#ifdef HAVE_TCM1
     f += run("spad->tcm1", SPAD_A, 2, TCM1);
+#endif
     f += run("tcm0->spad", TCM0, 3, SPAD_B);
     f += run("spad->dram", SPAD_A, 4, DRAM_B);
     f += run("dram->spad", DRAM_A, 5, SPAD_B);

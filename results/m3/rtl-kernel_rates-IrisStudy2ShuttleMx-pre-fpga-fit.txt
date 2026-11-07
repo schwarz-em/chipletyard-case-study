@@ -1,0 +1,22 @@
+kernel_rates: matmul 256x288, packed 83008 bytes
+RATE matmul_tcm_B1 73728 27258 2.70 MAC/cycle
+RATE matmul_tcm_B2 147456 45230 3.26 MAC/cycle
+RATE matmul_tcm_B4 294912 53989 5.46 MAC/cycle
+RATE matmul_tcm_B8 589824 73015 8.07 MAC/cycle
+RATE matmul_tcm_B16 1179648 110663 10.65 MAC/cycle
+RATE matmul_dram_B1 73728 27267 2.70 MAC/cycle
+RATE matmul_dram_B2 147456 44242 3.33 MAC/cycle
+RATE matmul_dram_B4 294912 53306 5.53 MAC/cycle
+RATE matmul_dram_B8 589824 72550 8.12 MAC/cycle
+RATE matmul_dram_B16 1179648 110391 10.68 MAC/cycle
+RATE par2_matmul_tcm_B1 73728 14516 speedup 1.87 (1 hart 27264 cycles)
+RATE par2_matmul_tcm_B4 294912 34249 speedup 1.56 (1 hart 53540 cycles)
+RATE par2_overhead_small 0 4307 (1 hart 6921)
+RATE quantize_n288_B1 288 9079 cycles
+RATE quantize_n768_B1 768 24248 cycles
+RATE rmsnorm_n288_B1 288 800 cycles
+RATE swiglu_n768_B1 768 26511 cycles
+RATE residual_n288_B1 288 226 cycles
+RATE argmax_n8192 8192 7150 cycles
+RATE attention_h6x48_T128 768 109787 cycles (142 per head-timestep)
+kernel_rates: done

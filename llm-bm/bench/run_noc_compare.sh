@@ -28,8 +28,10 @@ for cfg in $CONFIGS; do
   make -C "$CY/sims/vcs" CONFIG="$cfg" -j"$JOBS" > "$OUT/$cfg-build.log" 2>&1 \
     || { echo "build failed: $OUT/$cfg-build.log"; exit 1; }
   simv="$CY/sims/vcs/simv-chipyard.harness-$cfg"
-  for t in bypass_test dma_compare_mempress dma_paths; do
-    bin="$LLMBM/build/bench/$t.riscv"
+  # two-Shuttle Iris configs use the -iris2 builds (Rocket = hart 2, Saturn DMA, TCM1)
+  case $cfg in IrisStudyRTLConfig) suf= ;; *) suf=-iris2 ;; esac
+  for t in bypass_test dma_compare dma_paths; do
+    bin="$LLMBM/build/bench/$t$suf.riscv"
     echo "== run $cfg $t"
     "$simv" +permissive +max-cycles=100000000 +loadmem="$bin" +permissive-off "$bin" \
       </dev/null > "$OUT/$cfg-$t.log" 2>&1 || echo "   (simv exit $?, see $OUT/$cfg-$t.log)"

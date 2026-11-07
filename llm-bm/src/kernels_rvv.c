@@ -158,7 +158,8 @@ void k_quantize_q8(QBuf xq, const float *xin, int ldx, int n, int B, int gs) {
             float scale = wmax / 127.0f;
             s[g] = scale;
             if (wmax == 0.0f) { memset(q + g * gs, 0, gs); continue; }
-            vfloat32m8_t qf = __riscv_vfdiv_vf_f32m8(v, scale, vl);
+            // multiply by the reciprocal: one scalar divide per group, not a vector divide
+            vfloat32m8_t qf = __riscv_vfmul_vf_f32m8(v, 127.0f / wmax, vl);
             vint16m4_t qi = __riscv_vfncvt_x_f_w_i16m4(qf, vl);              // round to nearest even
             __riscv_vse8_v_i8m2(q + g * gs, __riscv_vncvt_x_x_w_i8m2(qi, vl), vl);
         }
@@ -294,7 +295,12 @@ void k_swiglu(float *hb_all, const float *hb2_all, int ld, int hidden_dim, int B
             size_t vl = __riscv_vsetvl_e32m8(hidden_dim - i);
             vfloat32m8_t v = __riscv_vle32_v_f32m8(hb + i, vl);
             vfloat32m8_t e = vexp_f32m8(__riscv_vfneg_v_f32m8(v, vl), vl);
-            vfloat32m8_t sg = __riscv_vfrdiv_vf_f32m8(__riscv_vfadd_vf_f32m8(e, 1.0f, vl), 1.0f, vl);
+            // sigmoid = 1 / (1 + e): 7-bit reciprocal estimate + two Newton steps
+            // (y <- y * (2 - d*y)), about 28 bits; avoids Saturn's slow vector divide.
+            vfloat32m8_t d = __riscv_vfadd_vf_f32m8(e, 1.0f, vl);
+            vfloat32m8_t sg = __riscv_vfrec7_v_f32m8(d, vl);
+            for (int it = 0; it < 2; it++)
+                sg = __riscv_vfmul_vv_f32m8(sg, __riscv_vfnmsac_vv_f32m8(__riscv_vfmv_v_f_f32m8(2.0f, vl), d, sg, vl), vl);
             v = __riscv_vfmul_vv_f32m8(__riscv_vfmul_vv_f32m8(v, sg, vl), __riscv_vle32_v_f32m8(hb2 + i, vl), vl);
             __riscv_vse32_v_f32m8(hb + i, v, vl);
             i += vl;

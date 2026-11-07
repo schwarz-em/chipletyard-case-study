@@ -50,6 +50,7 @@ $(error KERNELS must be ref, rvv or vme)
 endif
 KDEFS    := $(if $(KSRCS),-DKREF_WEAK,) $(if $(filter vme,$(KERNELS)),-DKVME,)
 # PAR=2: bare builds split matmul/attention across Shuttle harts 0 and 1 (plans/M3.md K4).
+# Only for two-Shuttle configs: the study config (1 Shuttle) has the Rocket tile as hart 1.
 PAR      ?= 1
 KDEFS    += $(if $(filter 2,$(PAR)),-DLLM_PAR,)
 # EXTRA: appended last (e.g. EXTRA=-ffp-contract=fast for the --check negative test).
@@ -95,20 +96,34 @@ $(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF).riscv: $(SRCS) src/platform_bare.c src/
 # htif.specs (full newlib), not htif_nano.specs: the shared toolchain's newlib-nano
 # faults in __call_exitprocs at exit (load at 0x200, mcause 5) on Spike and RTL alike.
 BENCH_FLAGS := -O2 -std=gnu11 -Wall -march=rv64gcv -mabi=lp64d -mcmodel=medany -specs=htif.specs
-bench: $(BUILD)/bench/bypass_test.riscv $(BUILD)/bench/dma_compare.riscv $(BUILD)/bench/dma_compare_mempress.riscv $(BUILD)/bench/dma_paths.riscv
-$(BUILD)/bench/dma_compare_mempress.riscv: bench/dma_compare.c
+# Two variants (the copy engine's hart and tile differ):
+#   <name>.riscv        study config: 1 Shuttle, Rocket = hart 1, mempress only, one TCM
+#   <name>-iris2.riscv  two-Shuttle Iris configs (IrisStudyNoCRTLConfig, IrisStudyXbar16RTLConfig):
+#                       Rocket = hart 2 with Saturn DMA and mempress, two TCMs
+BENCH_STUDY := -DDMA_HART=1 -DHAVE_MEMPRESS
+BENCH_IRIS2 := -DDMA_HART=2 -DHAVE_SATURN_DMA -DHAVE_TCM1
+bench: $(foreach t,bypass_test dma_compare dma_paths,$(BUILD)/bench/$(t).riscv $(BUILD)/bench/$(t)-iris2.riscv)
+$(BUILD)/bench/bypass_test.riscv: bench/bypass_test.c
 	@mkdir -p $(dir $@)
-	$(RVCC) $(BENCH_FLAGS) -DHAVE_MEMPRESS $< -o $@
+	$(RVCC) $(BENCH_FLAGS) $(BENCH_STUDY) $< -o $@
+$(BUILD)/bench/bypass_test-iris2.riscv: bench/bypass_test.c
+	@mkdir -p $(dir $@)
+	$(RVCC) $(BENCH_FLAGS) $(BENCH_IRIS2) -DUSE_SATURN_DMA $< -o $@
+$(BUILD)/bench/%-iris2.riscv: bench/%.c
+	@mkdir -p $(dir $@)
+	$(RVCC) $(BENCH_FLAGS) $(BENCH_IRIS2) -DHAVE_MEMPRESS $< -o $@
 $(BUILD)/bench/%.riscv: bench/%.c
 	@mkdir -p $(dir $@)
-	$(RVCC) $(BENCH_FLAGS) $< -o $@
+	$(RVCC) $(BENCH_FLAGS) $(BENCH_STUDY) $< -o $@
 
-# M3 gate 4 kernel rates (bare, VME + two harts), for RTL / FPGA:
+# M3 gate 4 kernel rates (bare, VME), for RTL / FPGA. KRATES_PAR=-DLLM_PAR adds the
+# two-hart split measurements (two-Shuttle Iris configs only: in the study config
+# hart 1 is the Rocket tile, which has no vector unit).
 KRATES_SRCS := bench/kernel_rates.c src/kernels_ref.c src/kernels_rvv.c src/kernels_vme.c src/par.c
 $(BUILD)/bench/kernel_rates.riscv: $(KRATES_SRCS) $(wildcard include/*.h)
 	@mkdir -p $(dir $@)
 	$(RVCC) -O2 -std=gnu11 -march=rv64gcv -mabi=lp64d -mcmodel=medany -specs=htif.specs \
-	  -DLLM_BARE -DKVME -DKREF_WEAK -DLLM_PAR -Iinclude -Isrc -I$(GEN) $(KRATES_SRCS) -lm -o $@
+	  -DLLM_BARE -DKVME -DKREF_WEAK $(KRATES_PAR) -Iinclude -Isrc -I$(GEN) $(KRATES_SRCS) -lm -o $@
 
 # Unit tests (plans/M3.md gate 1), run on upstream Spike with VME:
 #   make test SPIKE=/scratch/schwarzem/spike-vme/install/bin/spike

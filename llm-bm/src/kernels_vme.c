@@ -45,6 +45,28 @@ static inline void vme_cfg_mm(size_t tn, size_t tm) {
 }
 
 // One k-chunk of 4: rows k..k+3 of A (xT) and of B (packed block), then sf.mm.
+// Assumes matrix mode is already configured (vl = tn = TE, tm, tk = 4): loads
+// don't change the matrix config, so a full-width block needs no per-step
+// reconfiguration (as in Saturn's vme_gemm_2x2).
+static inline void vme_k4_cfgd(const int8_t *a, const int8_t *b) {
+    asm volatile(
+        "vle8.v v0,  (%0)\n"
+        "vle8.v v2,  (%1)\n"
+        "vle8.v v4,  (%2)\n"
+        "vle8.v v6,  (%3)\n"
+        "vle8.v v16, (%4)\n"
+        "vle8.v v18, (%5)\n"
+        "vle8.v v20, (%6)\n"
+        "vle8.v v22, (%7)\n"
+        :
+        : "r"(a), "r"(a + TE), "r"(a + 2 * TE), "r"(a + 3 * TE),
+          "r"(b), "r"(b + RB), "r"(b + 2 * RB), "r"(b + 3 * RB)
+        : "memory", "v0", "v2", "v4", "v6", "v16", "v18", "v20", "v22");
+    VME_MM_S_S(0, 0, 16);
+}
+
+// Partial block (tn < TE): the loads need vl = TE but sf.mm needs tn, so
+// reconfigure around each step (Saturn's vme_gemm_tiled does the same).
 static inline void vme_k4(const int8_t *a, const int8_t *b, size_t tn, size_t tm) {
     vme_vsettnt_e8w4_alt(TE);           // vl = TE for the row loads
     asm volatile(
@@ -66,7 +88,12 @@ static inline void vme_k4(const int8_t *a, const int8_t *b, size_t tn, size_t tm
 
 void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, int B, int gs) {
     const Packed *p = find_packed(w.q);
-    if (B < 2) { k_matmul_q8_rvv(out, ldo, x, w, n, r0, r1, B, gs); return; }
+    // VME_MIN_B: smallest batch that uses VME (default 1: VME for every batch;
+    // set 2 to keep the RVV GEMV for B == 1). kernel_rates measures both.
+#ifndef VME_MIN_B
+#define VME_MIN_B 1
+#endif
+    if (B < VME_MIN_B) { k_matmul_q8_rvv(out, ldo, x, w, n, r0, r1, B, gs); return; }
     if (!p || gs != RB || r0 % RB || B > MAX_BV || n > MAX_N) {
         matmul_scalar(out, ldo, x, w, n, r0, r1, B, gs);
         return;
@@ -90,7 +117,11 @@ void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, in
             const int8_t *xa = xT + (size_t)g * RB * TE;
             vme_cfg_mm(rows, B);
             VME_VTZERO(0);
-            for (int k = 0; k < RB; k += 4) vme_k4(xa + k * TE, wb + k * RB, rows, B);
+            if (rows == TE) {
+                for (int k = 0; k < RB; k += 4) vme_k4_cfgd(xa + k * TE, wb + k * RB);
+            } else {
+                for (int k = 0; k < RB; k += 4) vme_k4(xa + k * TE, wb + k * RB, rows, B);
+            }
             // read out C[b][0..rows) for each sequence
             vme_vsettnt_e32w1(rows);
             for (int b = 0; b < B; b++) {
