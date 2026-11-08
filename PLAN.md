@@ -246,6 +246,7 @@ Resolved (2026-11-03):
 - **Area:** out of scope.
 
 Still open:
+- **Deferred (software workaround), 2026-11-07:** RVV `vfmv.f.s` hangs hart 0 on the IrisStudy **FireSim** build (HBM metasim; VCS `IrisStudyRTLConfig` is fine), so the F2 bitstreams are probably affected. Found by study-M4. Repro: `llm-bm/build/m4/metasim/dbg/fs_micro1.riscv`. Workaround: `vmv.x.s` + `fmv.w.x` (`vfirst_f32` in `kernels_rvv.c`). Check every FireSim binary with `objdump -d | grep vfmv.f.s`. The df651e3 FPGA binaries with VME kernels (tiny-vme-B3, 15M-vme-B4, kernel_rates) are affected; bypass_test and 15M-ref-short are not. The RTL fix can wait (user).
 - **Deferred (not a blocker), 2026-11-06:** Saturn `vme` column-pattern tile reads (`sf.vtmv.v.t`, column) fail in RTL on `IrisStudyRTLConfig`. 6 checks in `benchmarks/vme-directed`; they pass on Spike, and int8/fp8 matmuls and row-pattern moves pass in RTL. Possibly exposed by the 32-B tile port/SBUS; to confirm, rerun on `VMEV256D128MxShuttleConfig`. M3 avoids column reads. Details: `plans/M3.md` Risks, logs in `results/m3/`.
 - ~~GEMM kernels~~: resolved. They're on `schwa/multichip-gemm-bump` (`opu-fp8`-lineage saturn, BME encodings). See 4.1.
 - ~~HBM model location~~: found (§4.2). Still open for M2: whether runtime timings can throttle per-channel bandwidth. Clock: 1 GHz, decided.
