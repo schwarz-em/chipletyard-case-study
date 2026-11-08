@@ -1,2 +1,3 @@
 vme-directed exit 0
 fs_mm7 exit 0
+vme-i8-gemm exit 0
