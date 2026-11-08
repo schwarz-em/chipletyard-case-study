@@ -1,0 +1,7 @@
+FireSim fingerprint: 0x46697265
+llm-bm: dim=64 hidden=192 layers=2 heads=4/4 vocab=512 gs=32 B=1 steps=4 stride=4 arena=168192
+check: B=1 steps=4 teacher-forced
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 15656111000 ps
+CPU Time:   1260.680 seconds;       Data structure size:  15.4Mb
+Sat Nov  7 15:49:46 2026

@@ -1,0 +1,46 @@
+FireSim fingerprint: 0x46697265
+PLACE C=4194304 resident=156672 spilled=0 kv=sp kv_bytes=3072 spad_used=159744 weights=156672 chunks=22 slot=13824 depth=2
+llm-bm: dim=64 hidden=192 layers=2 heads=4/4 vocab=512 gs=32 B=1 steps=3 stride=3 arena=9536
+check: B=1 steps=3 teacher-forced
+CHK 0 0 5.960464e-08 5.233903e-01 474 474 2.134860e-03
+RECB 0 0 259 474 3f03b7dc 3b0bea00 f95dfc4d7ace799e
+STEP 0 208134
+FWD 0 55410
+DMA 7304 156672 0
+CHK 0 1 1.192093e-07 1.184379e+00 259 259 8.083506e-01
+RECB 0 1 87 259 3f9799bb 3f4ef013 c5ccda72340a3cd7
+STEP 1 180317
+FWD 1 48535
+DMA 7241 156672 0
+CHK 0 2 1.192093e-07 1.302018e+00 87 87 8.889941e-01
+RECB 0 2 114 87 3fa6a889 3f639520 54d882e310a115c4
+STEP 2 180370
+FWD 2 48349
+DMA 7255 156672 0
+PHASE embed 889
+PHASE rmsnorm 5127
+PHASE quant 18232
+PHASE qkv 19563
+PHASE rope 12695
+PHASE attn 21716
+PHASE wo 6097
+PHASE w13 27773
+PHASE w2 11343
+PHASE eltwise 9685
+PHASE cls 16885
+WAIT embed 0
+WAIT rmsnorm 0
+WAIT quant 0
+WAIT qkv 0
+WAIT rope 0
+WAIT attn 0
+WAIT wo 0
+WAIT w13 0
+WAIT w2 0
+WAIT eltwise 0
+WAIT cls 0
+TOTAL 799730 3 1
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 10636389000 ps
+CPU Time:   1629.070 seconds;       Data structure size:  15.4Mb
+Sat Nov  7 16:31:14 2026

@@ -18,6 +18,17 @@
 #include "kernels_pack.h"
 #define MAX_PACKED 512
 
+// Element 0 of an f32 vector as a scalar float, via the integer move
+// (vmv.x.s) and fmv.w.x. vfmv.f.s hangs hart 0 on the IrisStudy FireSim build
+// (metasim, 2026-11-07: bench/fs_micro.c tests 1 and 6) while vmv.x.s works.
+// Same bits, so results are unchanged.
+static inline float vfirst_f32(vfloat32m1_t v) {
+    uint32_t u = __riscv_vmv_x_s_u32m1_u32(__riscv_vreinterpret_v_f32m1_u32m1(v));
+    float f;
+    __asm__("fmv.w.x %0, %1" : "=f"(f) : "r"(u));
+    return f;
+}
+
 static Packed packed[MAX_PACKED];
 static int n_packed;
 
@@ -170,7 +181,7 @@ void k_quantize_q8(QBuf xq, const float *xin, int ldx, int n, int B, int gs) {
             size_t vl = __riscv_vsetvl_e32m8(gs);
             vfloat32m8_t v = __riscv_vle32_v_f32m8(x + g * gs, vl);
             vfloat32m1_t z = __riscv_vfmv_s_f_f32m1(0.0f, 1);
-            float wmax = __riscv_vfmv_f_s_f32m1_f32(
+            float wmax = vfirst_f32(
                 __riscv_vfredmax_vs_f32m8_f32m1(__riscv_vfabs_v_f32m8(v, vl), z, vl));
             float scale = wmax / 127.0f;
             s[g] = scale;
@@ -201,7 +212,7 @@ static float vsum_sq(const float *x, int n) {
         acc = __riscv_vfredusum_vs_f32m8_f32m1(__riscv_vfmul_vv_f32m8(v, v, vl), acc, vl);
         j += vl;
     }
-    return __riscv_vfmv_f_s_f32m1_f32(acc);
+    return vfirst_f32(acc);
 }
 
 void k_rmsnorm(float *o_all, const float *x_all, const float *weight, int ld, int size, int B) {
@@ -306,7 +317,7 @@ void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
                 mx = __riscv_vfredmax_vs_f32m8_f32m1(__riscv_vle32_v_f32m8(att + t, vl), mx, vl);
                 t += vl;
             }
-            const float m = __riscv_vfmv_f_s_f32m1_f32(mx);
+            const float m = vfirst_f32(mx);
             vfloat32m1_t sum = __riscv_vfmv_s_f_f32m1(0.0f, 1);
             for (int t = 0; t < T;) {
                 size_t vl = __riscv_vsetvl_e32m8(T - t);
@@ -315,7 +326,7 @@ void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
                 sum = __riscv_vfredusum_vs_f32m8_f32m1(e, sum, vl);
                 t += vl;
             }
-            const float inv = 1.0f / __riscv_vfmv_f_s_f32m1_f32(sum);
+            const float inv = 1.0f / vfirst_f32(sum);
             // weighted sum of values: lanes = head dims
             size_t vh = __riscv_vsetvl_e32m8(head_size);
             vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vh);
@@ -367,7 +378,7 @@ int k_argmax(const float *x, int n) {
         mx = __riscv_vfredmax_vs_f32m8_f32m1(__riscv_vle32_v_f32m8(x + i, vl), mx, vl);
         i += vl;
     }
-    const float m = __riscv_vfmv_f_s_f32m1_f32(mx);
+    const float m = vfirst_f32(mx);
     for (int i = 0; i < n;) {   // first index equal to the max (upstream semantics)
         size_t vl = __riscv_vsetvl_e32m8(n - i);
         long f = __riscv_vfirst_m_b4(__riscv_vmfeq_vf_f32m8_b4(__riscv_vle32_v_f32m8(x + i, vl), m, vl), vl);

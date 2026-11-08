@@ -51,6 +51,9 @@ typedef struct { volatile uint64_t v; uint64_t pad[7]; } __attribute__((aligned(
 typedef struct { volatile uint64_t busy, bsp, bhbm, step; uint64_t pad[4]; } __attribute__((aligned(64))) Snap;
 #if LLM_STAGE != 3
 static Line produced, consumed, go, init_done;
+#ifdef STAGE_SERIAL
+static Line req;                    // debug: hart 0 requests chunk i, waits (no overlap)
+#endif
 static Snap snap[2];
 #endif
 uint64_t stage_wait_cycles[PH_N];
@@ -70,7 +73,11 @@ static void copy(uint64_t dst, uint64_t src, size_t n) {
     FENCE();
     (void)cyc;
 #else
-    memcpy((void *)dst, (const void *)src, n);
+    // Scalar word copy: GCC expands a memcpy call inline with RVV, and hart 1
+    // (Rocket) has no vector unit. Chunk sizes are multiples of 8.
+    volatile uint64_t *d = (volatile uint64_t *)dst;
+    const volatile uint64_t *s = (const volatile uint64_t *)src;
+    for (size_t k = 0; k < n / 8; k++) d[k] = s[k];
 #endif
 }
 
@@ -89,7 +96,11 @@ void __main(void) {
     uint64_t busy = 0, bsp = 0, bhbm = 0;
     for (uint64_t i = 0;; i++) {
         const Chunk *c = &sched[i % n_sched];
+#ifdef STAGE_SERIAL
+        while (req.v <= i) ;
+#else
         while (consumed.v + STAGE_DEPTH <= i) ;
+#endif
         FENCE();
         uint64_t t0 = cycles();
         copy((uint64_t)slot(i), c->src, c->bytes);
@@ -140,6 +151,9 @@ int stage_init(const Model *m, const Placement *pl) {
     for (int k = 0; k < n_init; k++) copy(init_dst[k], init_src[k], init_len[k]);
 #else
     produced.v = consumed.v = init_done.v = 0;
+#ifdef STAGE_SERIAL
+    req.v = 0;
+#endif
     FENCE();
     go.v = 1;
     while (!init_done.v) ;
@@ -175,6 +189,13 @@ void stage_matmul(const Model *m, int id, float *out, int ldo, QBuf x, int B) {
             s->busy = sync_busy; s->bsp = sync_bsp; s->bhbm = sync_bhbm; s->step = i / n_sched;
         }
 #else
+#ifdef STAGE_DEBUG
+        if (i < STAGE_DEBUG) plat_printf("SD %lu id=%d wait prod=%lu cyc=%lu\n", (unsigned long)i, id, (unsigned long)produced.v, (unsigned long)cycles());
+#endif
+#ifdef STAGE_SERIAL
+        FENCE();
+        req.v = i + 1;
+#endif
         if (produced.v <= i) {
             uint64_t t0 = cycles();
             while (produced.v <= i) ;
@@ -182,7 +203,13 @@ void stage_matmul(const Model *m, int id, float *out, int ldo, QBuf x, int B) {
         }
         FENCE();
 #endif
+#ifdef STAGE_DEBUG
+        if (i < STAGE_DEBUG) plat_printf("SD %lu got slot=%lx rows=%d n=%d B=%d cyc=%lu\n", (unsigned long)i, (unsigned long)slot(i), rows, w->n, B, (unsigned long)cycles());
+#endif
         k_matmul_q8_packed(out + row0, ldo, x, slot(i), w->n, rows, B, m->gs);
+#ifdef STAGE_DEBUG
+        if (i < STAGE_DEBUG) plat_printf("SD %lu done cyc=%lu\n", (unsigned long)i, (unsigned long)cycles());
+#endif
 #if LLM_STAGE != 3
         FENCE();
         consumed.v = i + 1;

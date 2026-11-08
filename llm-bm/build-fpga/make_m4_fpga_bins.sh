@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # M4 gate 5 binaries for the firesim-aws runs (F2 Iris AGFIs: 4, 8, 16 MiB scratchpad).
-# Output: build-fpga/m4/*.riscv plus build-fpga/m4/MANIFEST.txt (commit, args).
+# Output: build-fpga/m4/*.riscv plus build-fpga/m4/MANIFEST.txt (commit, args),
+# and kernel_rates.riscv. Fails if any binary has a live vfmv.f.s.
 #
 # All staged binaries: KERNELS=vme, blob v2, STAGE=mempress (hart 1 = Rocket copy
 # engine), stories15M, --check vs golden (K1, teacher-forced), RECB lines on.
@@ -42,5 +43,14 @@ done
 for c in 2 4 8 12; do
   one s16-15M-B1-n32-C${c}M 1 ",\"-C\",\"$((c * MiB))\"" BLOBV=2 STAGE=mempress SPAD_MIB=16
 done
+# kernel_rates (study config), rebuilt with the vfmv.f.s workaround (study-2's request)
+make -s -C "$H" BUILD="$O/tmp/bench" "$O/tmp/bench/bench/kernel_rates.riscv" 2>&1 | grep -v "RWX" || true
+cp "$O/tmp/bench/bench/kernel_rates.riscv" "$O/kernel_rates.riscv"
+echo "kernel_rates.riscv  bench/kernel_rates.c (study config: 1 Shuttle, Rocket = hart 1)" >> "$O/MANIFEST.txt"
 rm -rf "$O/tmp"
+# vfmv.f.s hangs hart 0 on the IrisStudy FireSim build (results/m4/gate4-metasim):
+# no live use allowed (tools/check_vfmv.py).
+bad=0
+$PY "$R/tools/check_vfmv.py" "$O"/*.riscv | tee -a "$O/MANIFEST.txt" || bad=1
 ls "$O"
+exit $bad

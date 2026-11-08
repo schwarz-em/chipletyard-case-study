@@ -1,0 +1,8 @@
+FireSim fingerprint: 0x46697265
+PLACE C=0 resident=0 spilled=156672 kv=hbm kv_bytes=3072 spad_used=0 weights=156672 chunks=22 slot=13824 depth=2
+llm-bm: dim=64 hidden=192 layers=2 heads=4/4 vocab=512 gs=32 B=1 steps=3 stride=3 arena=9536
+check: B=1 steps=3 teacher-forced
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 27714969000 ps
+CPU Time:   2870.910 seconds;       Data structure size:  15.4Mb
+Sat Nov  7 15:49:49 2026
