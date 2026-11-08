@@ -230,8 +230,8 @@ Experts flagged realism: stories15M and 42M are tiny. The worst distortion is th
 2. **M1:** Write the analytical model, then choose the model size and sweep points from it. Plan and results: `plans/M1.md` (**DONE 2026-11-03**; see Results finding 1 before the HW milestone).
 3. **M2:** Run on a single chiplet with the scalar path in FireSim, checking that the golden tokens match. Plan: `plans/M2.md` (**rev 2 draft for review 2026-11-06**, written to be handed off; includes the approved Iris FireSim config fixes and the 1 GHz clock).
 4. **M3:** Add Saturn GEMV and elementwise kernels, plus the matrix-unit path for batch > 1. Re-check correctness. Plan: `plans/M3.md` (**gates 0–4 pass 2026-11-07**; **gate 5 (F2) passes 2026-11-08** on the pass-through-gate AGFIs. B=1 matmul 8.6 MAC/cycle; measured HBM stream 4.4 B/cycle; M1 rerun shows a B=1 knee at weights/SRAM ≈ 1).
-5. **M4:** Add SRAM placement, the DMA double-buffered spill path, and the capacity knob.
-6. **M5:** Run multi-chiplet TP over UCIe: stories15M at N = 3 (its clean split), or stories42M at N = 2 if a 2-FPGA bring-up comes first (stories15M at N = 2 misaligns `wo`), after the maxInflight fix and link characterization.
+5. **M4:** Add SRAM placement, the DMA double-buffered spill path, and the capacity knob. Plan: `plans/M4.md` (**DONE 2026-11-08**: all gates pass, including the F2 B=1 capacity sweep on the 4/8/16 MiB pass-through-gate AGFIs).
+6. **M5:** Run multi-chiplet TP over UCIe: stories15M at N = 3 (its clean split), or stories42M at N = 2 if a 2-FPGA bring-up comes first (stories15M at N = 2 misaligns `wo`), after the maxInflight fix and link characterization. Plan: `plans/M5.md` (**draft for review 2026-11-08**: 15M at N = 3, direct-push all-reduce, per-chip blobs; D2D depth is measured, not rebuilt).
 7. **M6:** Run the sweeps and compare against the analytical model and the high-level simulators.
 
 ## 9. Open questions
