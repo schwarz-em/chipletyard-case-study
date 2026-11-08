@@ -106,10 +106,13 @@ def coll_parts(hw: HW, c: Coll):
     coll_push "core" (llm-bm/src/tp.c: hart 0 pushes with vector stores): the
     transfer occupies the core, not the copy engine, so it is returned as latency
     and the DMA-busy part is 0."""
-    xfer = c.step_bytes / hw.d2d_bw()
+    core = getattr(hw, "coll_push", "dma") == "core"
+    bw = (_measured(hw, "d2d_push_bw") or hw.d2d_bw()) if core else hw.d2d_bw()
+    xfer = c.step_bytes / bw
     lat = hw.d2d_one_way + hw.coll_sw_overhead
-    red = c.reduce_ops / (hw.fp32_ops * hw.n_tiles) / max(c.steps, 1)
-    if getattr(hw, "coll_push", "dma") == "core":
+    rate = _measured(hw, "coll_red_elem_cycles")
+    red = (c.reduce_ops * rate if rate else c.reduce_ops / (hw.fp32_ops * hw.n_tiles)) / max(c.steps, 1)
+    if core:
         return 0.0, lat + xfer, red
     return xfer, lat, red
 

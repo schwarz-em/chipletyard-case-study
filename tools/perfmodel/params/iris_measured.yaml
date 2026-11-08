@@ -31,3 +31,23 @@ hbm_rtt:            {value: 232, unit: cycles, source: "measured (effective): 32
 # n = 288 tensors, 1 x 27648 B for w2 (n = 768). Two TCM slots (double buffering).
 chunk_bytes:        {value: 41984, unit: "bytes/chunk", source: "M4 implementation: stories15M n=288 chunk (4 row blocks of 10496 B); w2 chunks are 27648 B"}
 staging_depth:      {value: 2, unit: buffers, source: "M4 implementation: STAGE_DEPTH=2"}
+
+# ---- M5 gate 0 (2026-11-08): D2D transport, llm-bm bench/d2d_bench.c, 2 chips ----
+# F2 (agfi-0533534a44fe98277, 8 MiB _cg, +d2d_latency=83, f2.12xlarge) and the 2-node FireSim
+# metasim agree to within a few cycles. results/m5/gate0/. Remote load RTT 192-203 cycles.
+# Pushes, in cycles (64 B / 1 KiB / 64 KiB):
+#   hart-0 vector stores: 257 / 854 / 49516 -> 1.32 B/cycle
+#   hart-1 mempress: 773 / 604 / 12306 -> 5.3 B/cycle, but ~550 cycles to start
+# All-reduce (N=2, push + flag + wait + rank-order sum), cycles. Columns are
+# 15M B=1 (1152 B) and B=4 (4608 B), each with hart 1 idle / streaming weights:
+#   vector:   1506 / 1503   and   5000 / 5031
+#   mempress: 1350 / 1974   and   3275 / 4595
+# Chosen (T2, "use the faster one"): vector stores. They win at B=1 whenever hart 1 is
+# staging weights. Mempress saves at most ~20k cycles per step at B=4 (under 1% of a
+# 15M step), and it would need the staging loop on hart 1 to take push jobs.
+coll_algo:          {value: "direct", unit: "ring | direct", source: "M5 implementation (llm-bm/src/tp.c)"}
+coll_push:          {value: "core", unit: "dma | core", source: "M5 gate 0: vector-store push chosen over mempress (see above)"}
+d2d_one_way:        {value: 97, unit: cycles, source: "measured: half the remote-load RTT (192-203), M5 gate 0 F2"}
+d2d_push_bw:        {value: 1.32, unit: "bytes/cycle", source: "measured: hart-0 vector push 16-64 KiB, M5 gate 0 F2"}
+coll_red_elem_cycles: {value: 0.7, unit: "cycles/fp32 element added", source: "measured: residual add slope (M3 gate 4 vec_elem_cycles res_)"}
+coll_sw_overhead:   {value: 334, unit: "cycles per collective", source: "fit: N=2 all-reduce of 1152 B = 1506 cycles on F2, minus one-way + push + reduce (B=4 4608 B: model 4728 vs 5000 measured)"}
