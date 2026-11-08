@@ -12,6 +12,7 @@
 #pragma GCC optimize("no-tree-vectorize")
 #include <string.h>
 #include "tp.h"
+#include "kernels.h"
 #include "platform.h"
 
 #define NMAX 4
@@ -209,8 +210,7 @@ void tp_argmax(const float *logits, int ld, int vl, int voff, int B, int *next) 
     Top1 mine[32];
     for (int b = 0; b < B; b++) {
         const float *l = logits + (long)b * ld;
-        int t = 0;
-        for (int i = 1; i < vl; i++) if (l[i] > l[t]) t = i;
+        int t = k_argmax(l, vl);                // first maximum (vector kernel)
         mine[b].v = l[t]; mine[b].i = t + voff;
     }
     uint64_t q = ++seq[FK_TOP1];
