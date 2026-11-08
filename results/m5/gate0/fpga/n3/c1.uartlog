@@ -1,0 +1,134 @@
+Script started on 2026-11-08 21:31:19+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0   +macaddr0=00:12:6D:00:00:02 +blkdev0=d2d-n3-c1-dummy.rootfs +niclog0=niclog0 +blkdev-log0=blkdev-log0  +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=d2d-n3-c1-d2d-n3-c1.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE  +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=2:1 +d2d_peer_0_1=1:0 +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_2_0=1:1 +d2d_peer_2_1=0:0 +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +slotid=0 +permissive-off +prog0=d2d-n3-c1-d2d-n3-c1.riscv   && stty intr ^c" TERM="screen" TTY="/dev/pts/6" COLUMNS="80" LINES="24"]
+AFI ID for Slot  0: agfi-0533534a44fe98277
+AFI PCI  Vendor ID: 0x1d0f, Device ID 0xf002
+Enabled PCIe bus mastering on 0000:9f:00.0 (COMMAND 0x0002 -> 0x0006).
+Attached to BAR0 (OCL)
+Attached to BAR4 (PCIS)
+Stream buffer: 262144 bytes at va 0x753c3e400000 -> pa 0x1c1400000
+Stream buffer: 262144 bytes at va 0x753c3e200000 -> pa 0x1ad800000
+Stream buffer: 393216 bytes at va 0x753c3e000000 -> pa 0x1ade00000
+Stream buffer: 393216 bytes at va 0x753c3de00000 -> pa 0x1ae200000
+widget_registry_t::add_widget(HostStreamEngine)
+cpu2fpga: 2, fpga2cpu: 2
+UART0 is here (stdin/stdout).
+[D2D node 0 link 0] 387-bit tokens, 1 per beat, latency 83 cycles (83 beats), peer node 2 link 1
+[D2D node 0 link 1] 387-bit tokens, 1 per beat, latency 83 cycles (83 beats), peer node 1 link 0
+command line for program 0. argc=70:
++permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0 +macaddr0=00:12:6D:00:00:02 +blkdev0=d2d-n3-c1-dummy.rootfs +niclog0=niclog0 +blkdev-log0=blkdev-log0 +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=d2d-n3-c1-d2d-n3-c1.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=2:1 +d2d_peer_0_1=1:0 +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_2_0=1:1 +d2d_peer_2_1=0:0 +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +slotid=0 +permissive-off d2d-n3-c1-d2d-n3-c1.riscv 
+entered simulation flow execution
+finished waiting
+FireSim fingerprint: 0x46697265
+PCIM Peer Base Addr: 0x1c1400000
+PCIM Peer Base Addr: 0x1ad800000
+[FASED] Model 0 accepted 41 explicit runtime settings; hardware defaults disabled
+Commencing simulation.
+[D2D node 0 link 0] waiting for peer to open /tmp/d2d_0_0_to_2_1
+[D2D node 0 link 0] connected: tx /tmp/d2d_0_0_to_2_1, rx /tmp/d2d_2_1_to_0_0
+[D2D node 0 link 1] connected: tx /tmp/d2d_0_1_to_1_0, rx /tmp/d2d_1_0_to_0_1
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+D2D chip 1 N 3 reps 200 rounds 10000
+HELLO 1209
+RRD dram 2 PASS
+RRD dram 3 PASS
+RRD spad 2 PASS
+RRD spad 3 PASS
+RRD tcm 2 PASS
+RRD tcm 3 PASS
+ACC dram 2 PASS
+ACC dram 3 PASS
+ACC spad 2 PASS
+ACC spad 3 PASS
+ACC tcm 2 PASS
+ACC tcm 3 PASS
+RTT dram 2 203
+RTT dram 3 204
+RTT spad 2 192
+RTT spad 3 192
+RTT tcm 2 194
+RTT tcm 3 194
+PUSH scalar spad 64 3358 3
+PUSH scalar spad 256 12610 4
+PUSH scalar spad 1024 50394 4
+PUSH scalar tcm 64 3169 4
+PUSH scalar tcm 256 12626 4
+PUSH scalar tcm 1024 50452 4
+PUSH vector spad 64 267 47
+PUSH vector spad 256 475 107
+PUSH vector spad 1024 1644 124
+PUSH vector spad 4096 6277 130
+PUSH vector spad 16384 24869 131
+PUSH vector spad 65536 99459 131
+PUSH vector tcm 64 257 49
+PUSH vector tcm 256 489 104
+PUSH vector tcm 1024 1654 123
+PUSH vector tcm 4096 6351 128
+PUSH mempress spad 64 1048 12
+PUSH mempress spad 256 1005 50
+PUSH mempress spad 1024 972 210
+PUSH mempress spad 4096 2092 391
+PUSH mempress spad 16384 6529 501
+PUSH mempress spad 65536 24246 540
+PUSH mempress tcm 64 832 15
+PUSH mempress tcm 256 869 58
+PUSH mempress tcm 1024 979 209
+PUSH mempress tcm 4096 2127 385
+ORDER 10000 0
+AR vector idle spad 64 1 1003 991 1176 PASS
+AR vector idle spad 64 4 2339 2314 2391 PASS
+AR vector idle spad 288 1 2623 2596 2790 PASS
+AR vector idle spad 288 4 9076 8957 9685 PASS
+AR vector idle spad 512 1 4259 4228 4519 PASS
+AR vector idle spad 512 4 15801 15651 16327 PASS
+AR vector idle tcm 64 1 993 993 1034 PASS
+AR vector idle tcm 64 4 2365 2326 2455 PASS
+AR vector idle tcm 288 1 2666 2609 2789 PASS
+AR vector idle tcm 288 4 9359 9031 9755 PASS
+AR vector idle tcm 512 1 4346 4248 4605 PASS
+AR vector idle tcm 512 4 SKIP
+AR vector stream spad 64 1 1012 992 1040 PASS
+AR vector stream spad 64 4 2391 2362 2535 PASS
+AR vector stream spad 288 1 2687 2653 2850 PASS
+AR vector stream spad 288 4 9317 9215 10034 PASS
+AR vector stream spad 512 1 4363 4326 4653 PASS
+AR vector stream spad 512 4 16230 16053 16816 PASS
+AR vector stream tcm 64 1 997 981 1067 PASS
+AR vector stream tcm 64 4 2380 2342 2499 PASS
+AR vector stream tcm 288 1 2683 2641 2780 PASS
+AR vector stream tcm 288 4 9384 9229 9951 PASS
+AR vector stream tcm 512 1 4364 4304 4596 PASS
+AR vector stream tcm 512 4 SKIP
+AR mempress idle spad 64 1 1577 1442 1698 PASS
+AR mempress idle spad 64 4 2009 1852 2102 PASS
+AR mempress idle spad 288 1 2251 2054 2351 PASS
+AR mempress idle spad 288 4 4942 4723 5543 PASS
+AR mempress idle spad 512 1 2831 2698 3040 PASS
+AR mempress idle spad 512 4 7743 7519 7864 PASS
+AR mempress idle tcm 64 1 1564 1418 1625 PASS
+AR mempress idle tcm 64 4 2000 1866 2068 PASS
+AR mempress idle tcm 288 1 2257 2058 2335 PASS
+AR mempress idle tcm 288 4 5048 4823 5464 PASS
+AR mempress idle tcm 512 1 2897 2696 3092 PASS
+AR mempress idle tcm 512 4 SKIP
+AR mempress stream spad 64 1 1985 1891 2681 PASS
+AR mempress stream spad 64 4 2977 1980 3455 PASS
+AR mempress stream spad 288 1 2699 2407 3485 PASS
+AR mempress stream spad 288 4 5806 5203 6874 PASS
+AR mempress stream spad 512 1 3416 3094 4224 PASS
+AR mempress stream spad 512 4 8861 8185 9384 PASS
+AR mempress stream tcm 64 1 1990 1863 2891 PASS
+AR mempress stream tcm 64 4 2903 1990 3453 PASS
+AR mempress stream tcm 288 1 2724 2412 3456 PASS
+AR mempress stream tcm 288 4 6012 5367 6996 PASS
+AR mempress stream tcm 512 1 3342 2939 4131 PASS
+AR mempress stream tcm 512 4 SKIP
+D2D done fails 0
+[D2D node 0 link 1] peer closed the link
+
+Script done on 2026-11-08 21:43:50+00:00 [COMMAND_EXIT_CODE="1"]
