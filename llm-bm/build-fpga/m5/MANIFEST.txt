@@ -1,6 +1,61 @@
-llm-bm M5 gate-0 FPGA binaries, 2026-11-08T13:03:46-08:00, study commit 2a9a187
-d2d-n2-c1.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 f693d02cb8d6
-d2d-n2-c2.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 61c9c72b9e6e
-d2d-n3-c1.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 305e8a718039
-d2d-n3-c2.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 1e5ca1390bce
-d2d-n3-c3.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 6e8d657c611d
+llm-bm M5 FPGA binaries, 2026-11-08T13:43:27-08:00, study commit 6ef0ea8
+d2d-n2-c1.riscv  bench/d2d_bench.c NCHIP=2 CHIP_ID=1 REPS=200 ROUNDS=10000
+d2d-n2-c2.riscv  bench/d2d_bench.c NCHIP=2 CHIP_ID=2 REPS=200 ROUNDS=10000
+d2d-n3-c1.riscv  bench/d2d_bench.c NCHIP=3 CHIP_ID=1 REPS=200 ROUNDS=10000
+d2d-n3-c2.riscv  bench/d2d_bench.c NCHIP=3 CHIP_ID=2 REPS=200 ROUNDS=10000
+d2d-n3-c3.riscv  bench/d2d_bench.c NCHIP=3 CHIP_ID=3 REPS=200 ROUNDS=10000
+tiny-tp2-n4-C0-c{1..2}.riscv  tiny TP=2 -n 4 -p 1 ,-C,0 SPAD_MIB=4
+tiny-tp2-n4-Cmax-c{1..2}.riscv  tiny TP=2 -n 4 -p 1 SPAD_MIB=4
+s8-15M-tp3-B1-n32-C0-c{1..3}.riscv  stories15M TP=3 -n 32 -p 1 ,-C,0 SPAD_MIB=8
+s8-15M-tp3-B1-n32-C3M-c{1..3}.riscv  stories15M TP=3 -n 32 -p 1 ,-C,3145728 SPAD_MIB=8
+s8-15M-tp3-B1-n32-Cmax-c{1..3}.riscv  stories15M TP=3 -n 32 -p 1 SPAD_MIB=8
+s8-15M-tp3-B4-n32-C0-c{1..3}.riscv  stories15M TP=3 -n 32 -p 0,1,2,3 ,-C,0 SPAD_MIB=8
+s8-15M-tp3-B4-n32-Cmax-c{1..3}.riscv  stories15M TP=3 -n 32 -p 0,1,2,3 SPAD_MIB=8
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/d2d-n2-c1.riscv: 0 live, 0 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/d2d-n2-c2.riscv: 0 live, 0 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/d2d-n3-c1.riscv: 0 live, 0 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/d2d-n3-c2.riscv: 0 live, 0 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/d2d-n3-c3.riscv: 0 live, 0 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B1-n32-C0-c1.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B1-n32-C0-c2.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B1-n32-C0-c3.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B1-n32-C3M-c1.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B1-n32-C3M-c2.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B1-n32-C3M-c3.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B1-n32-Cmax-c1.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B1-n32-Cmax-c2.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B1-n32-Cmax-c3.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B4-n32-C0-c1.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B4-n32-C0-c2.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B4-n32-C0-c3.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B4-n32-Cmax-c1.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B4-n32-Cmax-c2.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/s8-15M-tp3-B4-n32-Cmax-c3.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/tiny-tp2-n4-C0-c1.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/tiny-tp2-n4-C0-c2.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/tiny-tp2-n4-Cmax-c1.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5/tiny-tp2-n4-Cmax-c2.riscv: 0 live, 2 unreachable (no symbol)
+d2d-n2-c1.riscv f693d02cb8d6
+d2d-n2-c2.riscv 61c9c72b9e6e
+d2d-n3-c1.riscv 305e8a718039
+d2d-n3-c2.riscv 1e5ca1390bce
+d2d-n3-c3.riscv 6e8d657c611d
+s8-15M-tp3-B1-n32-C0-c1.riscv 9de305b0a70c
+s8-15M-tp3-B1-n32-C0-c2.riscv a1cd93759532
+s8-15M-tp3-B1-n32-C0-c3.riscv bbe47ba15435
+s8-15M-tp3-B1-n32-C3M-c1.riscv 445924013b20
+s8-15M-tp3-B1-n32-C3M-c2.riscv 8edfad41e48d
+s8-15M-tp3-B1-n32-C3M-c3.riscv d4fc406e186d
+s8-15M-tp3-B1-n32-Cmax-c1.riscv 1ecc0a47c506
+s8-15M-tp3-B1-n32-Cmax-c2.riscv e94c8433e584
+s8-15M-tp3-B1-n32-Cmax-c3.riscv 403eb97b6984
+s8-15M-tp3-B4-n32-C0-c1.riscv 7129a5df9b6a
+s8-15M-tp3-B4-n32-C0-c2.riscv 400f8c29b868
+s8-15M-tp3-B4-n32-C0-c3.riscv 6bc6de75ba77
+s8-15M-tp3-B4-n32-Cmax-c1.riscv 58a1888bebae
+s8-15M-tp3-B4-n32-Cmax-c2.riscv 56019c44a949
+s8-15M-tp3-B4-n32-Cmax-c3.riscv 2b30d84e20f2
+tiny-tp2-n4-C0-c1.riscv 6b35cb858d04
+tiny-tp2-n4-C0-c2.riscv 7f3486d1bbf7
+tiny-tp2-n4-Cmax-c1.riscv ec03ba3584d4
+tiny-tp2-n4-Cmax-c2.riscv c37280896358
