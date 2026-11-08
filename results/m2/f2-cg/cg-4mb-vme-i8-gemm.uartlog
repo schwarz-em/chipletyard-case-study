@@ -1,0 +1,449 @@
+Script started on 2026-11-08 08:11:24+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0   +macaddr0=00:12:6D:00:00:02 +blkdev0=iris-vme-i8-gemm-dummy.rootfs +niclog0=niclog0 +blkdev-log0=blkdev-log0  +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=iris-vme-i8-gemm-vme-i8-gemm.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE  +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_latency=3072 +fesvr-step-size=3072 +slotid=0 +permissive-off +prog0=iris-vme-i8-gemm-vme-i8-gemm.riscv   && stty intr ^c" TERM="screen" TTY="/dev/pts/6" COLUMNS="80" LINES="24"]
+AFI ID for Slot  0: agfi-0dc9c7dc28469ec92
+AFI PCI  Vendor ID: 0x1d0f, Device ID 0xf002
+Enabled PCIe bus mastering on 0000:34:00.0 (COMMAND 0x0002 -> 0x0006).
+Attached to BAR0 (OCL)
+Attached to BAR4 (PCIS)
+Stream buffer: 262144 bytes at va 0x7bd2b4a00000 -> pa 0x198400000
+Stream buffer: 262144 bytes at va 0x7bd2b4800000 -> pa 0x198e00000
+Stream buffer: 393216 bytes at va 0x7bd2b4600000 -> pa 0x199c00000
+Stream buffer: 393216 bytes at va 0x7bd2b4400000 -> pa 0x19b200000
+widget_registry_t::add_widget(HostStreamEngine)
+cpu2fpga: 2, fpga2cpu: 2
+UART0 is here (stdin/stdout).
+[D2D node 0 link 0] 387-bit tokens, 1 per beat, latency 3072 cycles (3072 beats), loopback
+[D2D node 0 link 1] 387-bit tokens, 1 per beat, latency 3072 cycles (3072 beats), loopback
+command line for program 0. argc=65:
++permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0 +macaddr0=00:12:6D:00:00:02 +blkdev0=iris-vme-i8-gemm-dummy.rootfs +niclog0=niclog0 +blkdev-log0=blkdev-log0 +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=iris-vme-i8-gemm-vme-i8-gemm.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_latency=3072 +fesvr-step-size=3072 +slotid=0 +permissive-off iris-vme-i8-gemm-vme-i8-gemm.riscv 
+entered simulation flow execution
+finished waiting
+FireSim fingerprint: 0x46697265
+PCIM Peer Base Addr: 0x198400000
+PCIM Peer Base Addr: 0x198e00000
+[FASED] Model 0 accepted 41 explicit runtime settings; hardware defaults disabled
+Commencing simulation.
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+== M=N=7 ==
+VME GEMM U8xU8->INT32: TE=32 M=7 N=7 K=8
+cycles=281 MACs=392 MACs/cycle=1.39
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=7 N=7 K=8
+cycles=270 MACs=392 MACs/cycle=1.45
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=7 N=7 K=8
+cycles=261 MACs=392 MACs/cycle=1.50
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=7 N=7 K=8
+cycles=266 MACs=392 MACs/cycle=1.47
+PASSED
+== M=N=8 ==
+VME GEMM U8xU8->INT32: TE=32 M=8 N=8 K=8
+cycles=296 MACs=512 MACs/cycle=1.72
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=8 N=8 K=8
+cycles=276 MACs=512 MACs/cycle=1.85
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=8 N=8 K=8
+cycles=275 MACs=512 MACs/cycle=1.86
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=8 N=8 K=8
+cycles=270 MACs=512 MACs/cycle=1.89
+PASSED
+== M=N=9 ==
+VME GEMM U8xU8->INT32: TE=32 M=9 N=9 K=8
+cycles=288 MACs=648 MACs/cycle=2.25
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=9 N=9 K=8
+cycles=283 MACs=648 MACs/cycle=2.28
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=9 N=9 K=8
+cycles=269 MACs=648 MACs/cycle=2.40
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=9 N=9 K=8
+cycles=273 MACs=648 MACs/cycle=2.37
+PASSED
+== M=N=15 ==
+VME GEMM U8xU8->INT32: TE=32 M=15 N=15 K=8
+cycles=334 MACs=1800 MACs/cycle=5.38
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=15 N=15 K=8
+cycles=331 MACs=1800 MACs/cycle=5.43
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=15 N=15 K=8
+cycles=312 MACs=1800 MACs/cycle=5.76
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=15 N=15 K=8
+cycles=314 MACs=1800 MACs/cycle=5.73
+PASSED
+== M=N=16 ==
+VME GEMM U8xU8->INT32: TE=32 M=16 N=16 K=8
+cycles=342 MACs=2048 MACs/cycle=5.98
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=16 N=16 K=8
+cycles=327 MACs=2048 MACs/cycle=6.26
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=16 N=16 K=8
+cycles=322 MACs=2048 MACs/cycle=6.36
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=16 N=16 K=8
+cycles=318 MACs=2048 MACs/cycle=6.44
+PASSED
+== M=N=17 ==
+VME GEMM U8xU8->INT32: TE=32 M=17 N=17 K=8
+cycles=346 MACs=2312 MACs/cycle=6.68
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=17 N=17 K=8
+cycles=325 MACs=2312 MACs/cycle=7.11
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=17 N=17 K=8
+cycles=329 MACs=2312 MACs/cycle=7.02
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=17 N=17 K=8
+cycles=325 MACs=2312 MACs/cycle=7.11
+PASSED
+== M=N=23 ==
+VME GEMM U8xU8->INT32: TE=32 M=23 N=23 K=8
+cycles=411 MACs=4232 MACs/cycle=10.29
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=23 N=23 K=8
+cycles=401 MACs=4232 MACs/cycle=10.55
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=23 N=23 K=8
+cycles=391 MACs=4232 MACs/cycle=10.82
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=23 N=23 K=8
+cycles=390 MACs=4232 MACs/cycle=10.85
+PASSED
+== M=N=24 ==
+VME GEMM U8xU8->INT32: TE=32 M=24 N=24 K=8
+cycles=400 MACs=4608 MACs/cycle=11.52
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=24 N=24 K=8
+cycles=405 MACs=4608 MACs/cycle=11.37
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=24 N=24 K=8
+cycles=393 MACs=4608 MACs/cycle=11.72
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=24 N=24 K=8
+cycles=388 MACs=4608 MACs/cycle=11.87
+PASSED
+== M=N=25 ==
+VME GEMM U8xU8->INT32: TE=32 M=25 N=25 K=8
+cycles=434 MACs=5000 MACs/cycle=11.52
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=25 N=25 K=8
+cycles=430 MACs=5000 MACs/cycle=11.62
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=25 N=25 K=8
+cycles=426 MACs=5000 MACs/cycle=11.73
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=25 N=25 K=8
+cycles=429 MACs=5000 MACs/cycle=11.65
+PASSED
+== M=N=31 ==
+VME GEMM U8xU8->INT32: TE=32 M=31 N=31 K=8
+cycles=552 MACs=7688 MACs/cycle=13.92
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=31 N=31 K=8
+cycles=537 MACs=7688 MACs/cycle=14.31
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=31 N=31 K=8
+cycles=535 MACs=7688 MACs/cycle=14.37
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=31 N=31 K=8
+cycles=530 MACs=7688 MACs/cycle=14.50
+PASSED
+== M=N=32 ==
+VME GEMM U8xU8->INT32: TE=32 M=32 N=32 K=8
+cycles=534 MACs=8192 MACs/cycle=15.34
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=32 N=32 K=8
+cycles=529 MACs=8192 MACs/cycle=15.48
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=32 N=32 K=8
+cycles=523 MACs=8192 MACs/cycle=15.66
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=32 N=32 K=8
+cycles=539 MACs=8192 MACs/cycle=15.19
+PASSED
+== M=N=33 ==
+VME GEMM U8xU8->INT32: TE=32 M=33 N=33 K=8
+cycles=1253 MACs=8712 MACs/cycle=6.95
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=33 N=33 K=8
+cycles=1261 MACs=8712 MACs/cycle=6.90
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=33 N=33 K=8
+cycles=1245 MACs=8712 MACs/cycle=6.99
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=33 N=33 K=8
+cycles=1237 MACs=8712 MACs/cycle=7.04
+PASSED
+== M=N=39 ==
+VME GEMM U8xU8->INT32: TE=32 M=39 N=39 K=8
+cycles=1320 MACs=12168 MACs/cycle=9.21
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=39 N=39 K=8
+cycles=1306 MACs=12168 MACs/cycle=9.31
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=39 N=39 K=8
+cycles=1308 MACs=12168 MACs/cycle=9.30
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=39 N=39 K=8
+cycles=1291 MACs=12168 MACs/cycle=9.42
+PASSED
+== M=N=40 ==
+VME GEMM U8xU8->INT32: TE=32 M=40 N=40 K=8
+cycles=1316 MACs=12800 MACs/cycle=9.72
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=40 N=40 K=8
+cycles=1325 MACs=12800 MACs/cycle=9.66
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=40 N=40 K=8
+cycles=1304 MACs=12800 MACs/cycle=9.81
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=40 N=40 K=8
+cycles=1293 MACs=12800 MACs/cycle=9.89
+PASSED
+== M=N=41 ==
+VME GEMM U8xU8->INT32: TE=32 M=41 N=41 K=8
+cycles=1364 MACs=13448 MACs/cycle=9.85
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=41 N=41 K=8
+cycles=1350 MACs=13448 MACs/cycle=9.96
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=41 N=41 K=8
+cycles=1350 MACs=13448 MACs/cycle=9.96
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=41 N=41 K=8
+cycles=1338 MACs=13448 MACs/cycle=10.05
+PASSED
+== M=N=47 ==
+VME GEMM U8xU8->INT32: TE=32 M=47 N=47 K=8
+cycles=1496 MACs=17672 MACs/cycle=11.81
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=47 N=47 K=8
+cycles=1493 MACs=17672 MACs/cycle=11.83
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=47 N=47 K=8
+cycles=1472 MACs=17672 MACs/cycle=12.00
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=47 N=47 K=8
+cycles=1474 MACs=17672 MACs/cycle=11.98
+PASSED
+== M=N=48 ==
+VME GEMM U8xU8->INT32: TE=32 M=48 N=48 K=8
+cycles=1475 MACs=18432 MACs/cycle=12.49
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=48 N=48 K=8
+cycles=1484 MACs=18432 MACs/cycle=12.42
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=48 N=48 K=8
+cycles=1456 MACs=18432 MACs/cycle=12.65
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=48 N=48 K=8
+cycles=1462 MACs=18432 MACs/cycle=12.60
+PASSED
+== M=N=49 ==
+VME GEMM U8xU8->INT32: TE=32 M=49 N=49 K=8
+cycles=1559 MACs=19208 MACs/cycle=12.32
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=49 N=49 K=8
+cycles=1542 MACs=19208 MACs/cycle=12.45
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=49 N=49 K=8
+cycles=1530 MACs=19208 MACs/cycle=12.55
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=49 N=49 K=8
+cycles=1533 MACs=19208 MACs/cycle=12.52
+PASSED
+== M=N=55 ==
+VME GEMM U8xU8->INT32: TE=32 M=55 N=55 K=8
+cycles=1728 MACs=24200 MACs/cycle=14.00
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=55 N=55 K=8
+cycles=1715 MACs=24200 MACs/cycle=14.11
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=55 N=55 K=8
+cycles=1705 MACs=24200 MACs/cycle=14.19
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=55 N=55 K=8
+cycles=1696 MACs=24200 MACs/cycle=14.26
+PASSED
+== M=N=56 ==
+VME GEMM U8xU8->INT32: TE=32 M=56 N=56 K=8
+cycles=1674 MACs=25088 MACs/cycle=14.98
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=56 N=56 K=8
+cycles=1651 MACs=25088 MACs/cycle=15.19
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=56 N=56 K=8
+cycles=1650 MACs=25088 MACs/cycle=15.20
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=56 N=56 K=8
+cycles=1645 MACs=25088 MACs/cycle=15.25
+PASSED
+== M=N=57 ==
+VME GEMM U8xU8->INT32: TE=32 M=57 N=57 K=8
+cycles=1788 MACs=25992 MACs/cycle=14.53
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=57 N=57 K=8
+cycles=1771 MACs=25992 MACs/cycle=14.67
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=57 N=57 K=8
+cycles=1779 MACs=25992 MACs/cycle=14.61
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=57 N=57 K=8
+cycles=1768 MACs=25992 MACs/cycle=14.70
+PASSED
+== M=N=63 ==
+VME GEMM U8xU8->INT32: TE=32 M=63 N=63 K=8
+cycles=2022 MACs=31752 MACs/cycle=15.70
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=63 N=63 K=8
+cycles=2012 MACs=31752 MACs/cycle=15.78
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=63 N=63 K=8
+cycles=1989 MACs=31752 MACs/cycle=15.96
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=63 N=63 K=8
+cycles=2001 MACs=31752 MACs/cycle=15.86
+PASSED
+== M=N=64 ==
+VME GEMM U8xU8->INT32: TE=32 M=64 N=64 K=8
+cycles=1909 MACs=32768 MACs/cycle=17.16
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=64 N=64 K=8
+cycles=1928 MACs=32768 MACs/cycle=16.99
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=64 N=64 K=8
+cycles=1898 MACs=32768 MACs/cycle=17.26
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=64 N=64 K=8
+cycles=1909 MACs=32768 MACs/cycle=17.16
+PASSED
+== K=1 ==
+VME GEMM U8xU8->INT32: TE=32 M=32 N=32 K=1
+cycles=470 MACs=1024 MACs/cycle=2.17
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=32 N=32 K=1
+cycles=465 MACs=1024 MACs/cycle=2.20
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=32 N=32 K=1
+cycles=467 MACs=1024 MACs/cycle=2.19
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=32 N=32 K=1
+cycles=466 MACs=1024 MACs/cycle=2.19
+PASSED
+== K=2 ==
+VME GEMM U8xU8->INT32: TE=32 M=32 N=32 K=2
+cycles=473 MACs=2048 MACs/cycle=4.32
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=32 N=32 K=2
+cycles=466 MACs=2048 MACs/cycle=4.39
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=32 N=32 K=2
+cycles=469 MACs=2048 MACs/cycle=4.36
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=32 N=32 K=2
+cycles=468 MACs=2048 MACs/cycle=4.37
+PASSED
+== K=3 ==
+VME GEMM U8xU8->INT32: TE=32 M=32 N=32 K=3
+cycles=483 MACs=3072 MACs/cycle=6.36
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=32 N=32 K=3
+cycles=477 MACs=3072 MACs/cycle=6.44
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=32 N=32 K=3
+cycles=471 MACs=3072 MACs/cycle=6.52
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=32 N=32 K=3
+cycles=463 MACs=3072 MACs/cycle=6.63
+PASSED
+== K=4 ==
+VME GEMM U8xU8->INT32: TE=32 M=32 N=32 K=4
+cycles=486 MACs=4096 MACs/cycle=8.42
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=32 N=32 K=4
+cycles=474 MACs=4096 MACs/cycle=8.64
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=32 N=32 K=4
+cycles=467 MACs=4096 MACs/cycle=8.77
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=32 N=32 K=4
+cycles=470 MACs=4096 MACs/cycle=8.71
+PASSED
+== K=5 ==
+VME GEMM U8xU8->INT32: TE=32 M=32 N=32 K=5
+cycles=540 MACs=5120 MACs/cycle=9.48
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=32 N=32 K=5
+cycles=529 MACs=5120 MACs/cycle=9.67
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=32 N=32 K=5
+cycles=538 MACs=5120 MACs/cycle=9.51
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=32 N=32 K=5
+cycles=528 MACs=5120 MACs/cycle=9.69
+PASSED
+== K=6 ==
+VME GEMM U8xU8->INT32: TE=32 M=32 N=32 K=6
+cycles=545 MACs=6144 MACs/cycle=11.27
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=32 N=32 K=6
+cycles=534 MACs=6144 MACs/cycle=11.50
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=32 N=32 K=6
+cycles=531 MACs=6144 MACs/cycle=11.57
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=32 N=32 K=6
+cycles=523 MACs=6144 MACs/cycle=11.74
+PASSED
+== K=7 ==
+VME GEMM U8xU8->INT32: TE=32 M=32 N=32 K=7
+cycles=542 MACs=7168 MACs/cycle=13.22
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=32 N=32 K=7
+cycles=536 MACs=7168 MACs/cycle=13.37
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=32 N=32 K=7
+cycles=525 MACs=7168 MACs/cycle=13.65
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=32 N=32 K=7
+cycles=521 MACs=7168 MACs/cycle=13.75
+PASSED
+== K=8 ==
+VME GEMM U8xU8->INT32: TE=32 M=32 N=32 K=8
+cycles=534 MACs=8192 MACs/cycle=15.34
+PASSED
+VME GEMM S8xU8->INT32: TE=32 M=32 N=32 K=8
+cycles=533 MACs=8192 MACs/cycle=15.36
+PASSED
+VME GEMM U8xS8->INT32: TE=32 M=32 N=32 K=8
+cycles=538 MACs=8192 MACs/cycle=15.22
+PASSED
+VME GEMM S8xS8->INT32: TE=32 M=32 N=32 K=8
+cycles=530 MACs=8192 MACs/cycle=15.45
+PASSED
+
+Simulation complete.
+*** PASSED *** after 213135362 cycles
+
+Emulation Performance Summary
+------------------------------
+Wallclock Time Elapsed: 18.0 s
+Host Frequency: 40.000 MHz
+Target Cycles Emulated: 213135362
+Effective Target Frequency: 11.853 MHz
+FMR: 3.37
+Note: The latter three figures are based on the fastest target clock.
+
+Script done on 2026-11-08 08:11:44+00:00 [COMMAND_EXIT_CODE="0"]
