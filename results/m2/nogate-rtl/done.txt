@@ -1,0 +1,2 @@
+vme-directed exit 0
+fs_mm7 exit 0
