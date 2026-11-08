@@ -11,6 +11,8 @@
 # and 16 MiB AGFIs):
 #   s8-15M-tp3-B1-n32-C{0,3M,max}-c{1,2,3}
 #   s8-15M-tp3-B4-n32-C{0,max}-c{1,2,3}
+# Gate 7 (stories42M, N=2, 32 steps, B=1, 16 MiB scratchpad; run last):
+#   s16-42M-tp2-B1-n32-C{0,max}-c{1,2}      built only with:  make_m5_fpga_bins.sh gate7
 # Runtime: +d2d_latency=83 (the real link), N=3 wiring (PLAN.md 4.3b).
 # Expected per chip: PLACE, tp: rank, then (deferred, at the end) FWD/STEP/XH/COLL/DMA
 # per step, PHASE/WAIT/TOTAL; chip 1 also CHK lines and RECB. Parse with
@@ -20,11 +22,18 @@ H="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; R="$(dirname "$H")"; O="$H
 source /scratch/schwarzem/chipyard-study-iris/env.sh >/dev/null 2>&1 || true
 set -u
 PY="$R/.venv/bin/python -I"; NAMES=(bos short short2 long)
+if [ "${1:-}" = gate7 ]; then O="$H/build-fpga/m5-gate7"; fi
 mkdir -p "$O/tmp"
 echo "llm-bm M5 FPGA binaries, $(date -Iseconds), study commit $(git -C "$R" rev-parse --short HEAD)$(git -C "$R" diff --quiet -- llm-bm || echo '+dirty')" > "$O/MANIFEST.txt"
 
+if [ "${1:-}" = gate7 ]; then
+  GATE7=1
+else
+  GATE7=
+fi
+
 # ---- gate 0
-for n in 2 3; do
+[ -z "$GATE7" ] && for n in 2 3; do
   for ((c = 1; c <= n; c++)); do
     make -s -C "$H" BUILD="$O/tmp/d2d" D2D_EXTRA="-DREPS=200 -DROUNDS=10000" "$O/tmp/d2d/bench/d2d_bench-n$n-c$c.riscv" 2>&1 | grep -v RWX || true
     cp "$O/tmp/d2d/bench/d2d_bench-n$n-c$c.riscv" "$O/d2d-n$n-c$c.riscv"
@@ -47,6 +56,10 @@ one() {  # <out name> <model> <tag> <N> <steps> <prompt ids> <extra ARGS> <make 
   echo "$name-c{1..$n}.riscv  $model TP=$n -n $steps -p $ids${cargs:+ ${cargs//\"/}} $*" >> "$O/MANIFEST.txt"
 }
 
+if [ -n "$GATE7" ]; then
+  one s16-42M-tp2-B1-n32-C0 stories42M stories42M_q80 2 32 1 ',"-C","0"' SPAD_MIB=16
+  one s16-42M-tp2-B1-n32-Cmax stories42M stories42M_q80 2 32 1 '' SPAD_MIB=16
+else
 # ---- smoke: tiny N=2
 one tiny-tp2-n4-C0 tiny tiny_q80 2 4 1 ',"-C","0"' SPAD_MIB=4
 one tiny-tp2-n4-Cmax tiny tiny_q80 2 4 1 '' SPAD_MIB=4
@@ -58,8 +71,10 @@ for B in 1 4; do
   [ $B = 1 ] && one s8-15M-tp3-B$B-n32-C3M stories15M stories15M_q80 3 32 $ids ',"-C","3145728"' SPAD_MIB=8
   one s8-15M-tp3-B$B-n32-Cmax stories15M stories15M_q80 3 32 $ids '' SPAD_MIB=8
 done
+fi
 rm -rf "$O/tmp"
 bad=0
 $PY "$R/tools/check_vfmv.py" "$O"/*.riscv | tee -a "$O/MANIFEST.txt" || bad=1
+for f in "$O"/*.riscv; do echo "$(basename "$f") $(sha256sum "$f" | cut -c1-12)"; done >> "$O/MANIFEST.txt"
 ls "$O"
 exit $bad

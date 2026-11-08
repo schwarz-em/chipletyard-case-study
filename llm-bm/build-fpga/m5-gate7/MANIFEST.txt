@@ -1,0 +1,11 @@
+llm-bm M5 FPGA binaries, 2026-11-08T13:48:49-08:00, study commit 5479918+dirty
+s16-42M-tp2-B1-n32-C0-c{1..2}.riscv  stories42M TP=2 -n 32 -p 1 ,-C,0 SPAD_MIB=16
+s16-42M-tp2-B1-n32-Cmax-c{1..2}.riscv  stories42M TP=2 -n 32 -p 1 SPAD_MIB=16
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5-gate7/s16-42M-tp2-B1-n32-C0-c1.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5-gate7/s16-42M-tp2-B1-n32-C0-c2.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5-gate7/s16-42M-tp2-B1-n32-Cmax-c1.riscv: 0 live, 2 unreachable (no symbol)
+/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m5-gate7/s16-42M-tp2-B1-n32-Cmax-c2.riscv: 0 live, 2 unreachable (no symbol)
+s16-42M-tp2-B1-n32-C0-c1.riscv 57d72bab0391
+s16-42M-tp2-B1-n32-C0-c2.riscv 1cd22ba96767
+s16-42M-tp2-B1-n32-Cmax-c1.riscv 5e5ebc11ffa8
+s16-42M-tp2-B1-n32-Cmax-c2.riscv 2bd0de45775b

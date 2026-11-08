@@ -178,7 +178,7 @@ int tp_init(int n, int rank, size_t slot_floats, int max_b, const char *shm_path
 
 void tp_reset_stats(void) {
     volatile uint64_t *p = (volatile uint64_t *)tp_coll;
-    for (size_t i = 0; i < sizeof tp_coll / sizeof(uint64_t); i++) p[i] = 0;
+    for (size_t i = 0; i < sizeof tp_coll / (sizeof(uint64_t)); i++) p[i] = 0;
 }
 
 // ------------------------------------------------------------------ collectives
