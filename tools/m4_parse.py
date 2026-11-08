@@ -17,6 +17,11 @@ first step runs with cold caches and the copy engine starting). Columns:
   steps_used, total_cycles, check (PASS/FAIL if a K1 check is in the log), log.
 PHASE and WAIT totals cover every step (including skipped ones), so their
 per-step values are total / steps.
+On the F2 AGFIs each HTIF printf costs ~0.5M-341M target cycles (FESVR step
+size), so step_cycles and total_cycles (STEP/TOTAL bracket printfs) are not
+meaningful there. measured_cycles (FWD), PHASE, WAIT and DMA have no prints
+inside. While hart 0 prints between steps, hart 1 fills both TCM slots, so each
+step's first two chunks are staged early, on every platform.
 """
 import argparse
 import csv
