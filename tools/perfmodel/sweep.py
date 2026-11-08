@@ -50,6 +50,7 @@ def weights_total(wl: Workload, include_cls: bool) -> int:
 
 
 def run(wl, hw, B, ctx, n, cap, **kw):
+    kw.setdefault("coll_algo", getattr(hw, "coll_algo", "ring"))
     plan = mapping.build(wl, B, ctx - 1, n, cap, **kw)
     est = timing.estimate(hw, plan, B)
     row = dict(B=B, ctx=ctx, n=n, cap_per_chiplet=cap, mapping=plan.mapping,

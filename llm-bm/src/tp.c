@@ -7,6 +7,9 @@
 //   TP_BAR_OFF + 64 * r    barrier / handshake slot written by rank r
 //   TP_TOP1_OFF + ...      top-1 payload lines: set s, slot j (8 B per sequence)
 // slot j of a sender = (sender - receiver - 1) mod N, so N - 1 slots per set.
+// All vector work here is inline asm (include/d2d.h), per the M3 rule; keep GCC from
+// adding its own (it vectorizes loops and expands memcpy with vle8/vse8).
+#pragma GCC optimize("no-tree-vectorize")
 #include <string.h>
 #include "tp.h"
 #include "platform.h"
@@ -167,12 +170,15 @@ int tp_init(int n, int rank, size_t slot_floats, int max_b, const char *shm_path
     }
     if ((size_t)max_b * 8 > TP_TOP1_LINE) { plat_printf("tp: B=%d too large for the top-1 exchange\n", max_b); return 1; }
     if (backend_init(n, rank, shm_path)) return 1;
-    for (int k = 0; k < FK_N; k++) seq[k] = 0;
+    for (int k = 0; k < FK_N; k++) ((volatile uint64_t *)seq)[k] = 0;
     hello();
     return 0;
 }
 
-void tp_reset_stats(void) { memset(tp_coll, 0, sizeof tp_coll); }
+void tp_reset_stats(void) {
+    volatile uint64_t *p = (volatile uint64_t *)tp_coll;
+    for (size_t i = 0; i < sizeof tp_coll / sizeof(uint64_t); i++) p[i] = 0;
+}
 
 // ------------------------------------------------------------------ collectives
 void tp_allreduce_add(int which, float *x, const float *part, size_t count) {
@@ -241,7 +247,7 @@ float *tp_gather(const float *logits, int ld, int vl, int voff, int V, int B) {
     uintptr_t g = gather_of();
     if (tp_rank == 0) {
         float *full = (float *)g;
-        for (int b = 0; b < B; b++) memcpy(full + (long)b * V + voff, logits + (long)b * ld, (size_t)vl * sizeof(float));
+        for (int b = 0; b < B; b++) put((uintptr_t)(full + (long)b * V + voff), logits + (long)b * ld, (size_t)vl * sizeof(float));
     } else {
         for (int b = 0; b < B; b++)
             put(g + ((uintptr_t)b * V + (uintptr_t)voff) * sizeof(float), logits + (long)b * ld, (size_t)vl * sizeof(float));

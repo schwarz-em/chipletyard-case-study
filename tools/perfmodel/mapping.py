@@ -60,6 +60,18 @@ def ring_allreduce(name, payload, n):
                 reduce_ops=(n - 1) * math.ceil(payload / 4 / n))
 
 
+def direct_allreduce(name, payload, n):
+    # M5 implementation (llm-bm/src/tp.c): every chiplet pushes its partial to every
+    # peer in one round (N <= 3: every pair has a link), then sums in rank order.
+    return Coll(name, "allreduce", payload, n, 1, (n - 1) * payload,
+                reduce_ops=(n - 1) * math.ceil(payload / 4))
+
+
+def direct_reduce(name, payload, n):
+    # (value, index) top-1 exchange, all-to-all in one round (tp.c tp_argmax)
+    return Coll(name, "reduce", payload, n, 1, (n - 1) * payload)
+
+
 def ring_allgather(name, payload, n):
     return Coll(name, "allgather", payload, n, n - 1, math.ceil(payload / n))
 
@@ -92,11 +104,15 @@ def _scale(op: Op, f: float, **kw) -> Op:
                    act_bytes=round(op.act_bytes * f), **kw)
 
 
-def tp_ops(wl: Workload, B: int, pos: int, n: int, scheme: str = "megatron"):
+def tp_ops(wl: Workload, B: int, pos: int, n: int, scheme: str = "megatron", coll_algo: str = "ring"):
     """Ops for the largest-share chiplet under TP, with collectives inserted.
 
+    coll_algo: "ring" (ring all-reduce, n-1 hop argmax) or "direct" (one-round push
+    to every peer, as llm-bm/src/tp.c implements for N <= 3).
     Returns (items, notes, imbalance). items is a list of Op | Coll.
     """
+    allreduce = direct_allreduce if coll_algo == "direct" else ring_allreduce
+    argmax_reduce = direct_reduce if coll_algo == "direct" else small_reduce
     c = wl.cfg
     d, h, hs, gs, V = c.dim, c.hidden, c.head_size, c.gs, c.vocab
     notes = []
@@ -107,7 +123,8 @@ def tp_ops(wl: Workload, B: int, pos: int, n: int, scheme: str = "megatron"):
     fh, fkv = hp / c.heads, kvp / c.kv_heads
     hid_p = _ceil_to(math.ceil(h / n), gs)            # GS-aligned hidden slice
     fhid = hid_p / h
-    vp = math.ceil(V / n)
+    # classifier rows split in 32-row blocks (tools/pack_blob.py --tp): largest share
+    vp = min(math.ceil(math.ceil(V / 32) / n) * 32, V)
     fv = vp / V
     imb = max(fh * n, fhid * n, fv * n)
     if hp * n != c.heads:
@@ -131,7 +148,7 @@ def tp_ops(wl: Workload, B: int, pos: int, n: int, scheme: str = "megatron"):
             elif t == "wo":
                 if scheme == "megatron":
                     out.append(_scale(op, fatt, cols=att_cols))
-                    out.append(ring_allreduce(op.name + ".ar", d * 4 * B, n))
+                    out.append(allreduce(op.name + ".ar", d * 4 * B, n))
                 else:
                     out.append(_scale(op, math.ceil(d / n) / d, rows=math.ceil(d / n)))
                     out.append(ring_allgather(op.name + ".ag_out", d * 4 * B, n))
@@ -140,13 +157,13 @@ def tp_ops(wl: Workload, B: int, pos: int, n: int, scheme: str = "megatron"):
             elif t == "w2":
                 if scheme == "megatron":
                     out.append(_scale(op, fhid, cols=hid_p))
-                    out.append(ring_allreduce(op.name + ".ar", d * 4 * B, n))
+                    out.append(allreduce(op.name + ".ar", d * 4 * B, n))
                 else:
                     out.append(_scale(op, math.ceil(d / n) / d, rows=math.ceil(d / n)))
                     out.append(ring_allgather(op.name + ".ag_out", d * 4 * B, n))
             elif op.name == "cls":
                 out.append(_scale(op, fv, rows=vp))
-                out.append(small_reduce("cls.argmax", 8 * B, n))
+                out.append(argmax_reduce("cls.argmax", 8 * B, n))
             else:
                 raise AssertionError(op.name)
         elif op.kind == "attn":
@@ -283,12 +300,13 @@ def kv_footprint(wl: Workload, B: int, ctx: int, kv_frac: float = 1.0, layers=No
 
 def build(wl: Workload, B: int, pos: int, n: int, capacity: float, mapping: str = "tp",
           scheme: str = "megatron", policy: str = "uniform", kv_policy: str = "after_weights",
-          cls_mode: str = "split", include_cls: bool = True, resident_path: str = "tcm") -> Plan:
+          cls_mode: str = "split", include_cls: bool = True, resident_path: str = "tcm",
+          coll_algo: str = "ring") -> Plan:
     """capacity: SRAM bytes per chiplet available for weights (+KV)."""
     c = wl.cfg
     ctx = pos + 1
     if mapping == "tp":
-        items, notes, imb = tp_ops(wl, B, pos, n, scheme)
+        items, notes, imb = tp_ops(wl, B, pos, n, scheme, coll_algo)
         if not include_cls:
             items = [it for it in items if not (isinstance(it, Op) and it.name == "cls")
                      and not (isinstance(it, Coll) and it.name == "cls.argmax")]

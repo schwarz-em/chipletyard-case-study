@@ -101,10 +101,16 @@ def dma_cycles(hw: HW, nbytes: float, src: str) -> float:
 
 
 def coll_parts(hw: HW, c: Coll):
-    """(DMA-busy cycles per step, latency cycles per step, local reduce cycles)."""
+    """(DMA-busy cycles per step, latency cycles per step, local reduce cycles).
+
+    coll_push "core" (llm-bm/src/tp.c: hart 0 pushes with vector stores): the
+    transfer occupies the core, not the copy engine, so it is returned as latency
+    and the DMA-busy part is 0."""
     xfer = c.step_bytes / hw.d2d_bw()
     lat = hw.d2d_one_way + hw.coll_sw_overhead
     red = c.reduce_ops / (hw.fp32_ops * hw.n_tiles) / max(c.steps, 1)
+    if getattr(hw, "coll_push", "dma") == "core":
+        return 0.0, lat + xfer, red
     return xfer, lat, red
 
 

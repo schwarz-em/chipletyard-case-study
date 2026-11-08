@@ -60,3 +60,5 @@ d2d_one_way:        {value: 83, unit: cycles, source: "measured: 83 cycles at 1 
 d2d_rtt:            {value: 175, unit: cycles, source: "measured: ~175 cycles at 1 GHz"}
 d2d_outstanding:    {value: 32, unit: requests, source: "measured: Saturn DMA ~32 in flight"}
 coll_sw_overhead:   {value: 200, unit: "cycles per collective step", source: "assumed: flag write + poll"}
+coll_algo:          {value: "ring", unit: "ring | direct", source: "M1 D1: ring all-reduce (M5 implements direct for N <= 3)"}
+coll_push:          {value: "dma", unit: "dma | core", source: "M1: the copy engine moves collective data"}
