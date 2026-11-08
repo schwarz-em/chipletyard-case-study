@@ -1,0 +1,6 @@
+llm-bm M5 gate-0 FPGA binaries, 2026-11-08T13:03:46-08:00, study commit 2a9a187
+d2d-n2-c1.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 f693d02cb8d6
+d2d-n2-c2.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 61c9c72b9e6e
+d2d-n3-c1.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 305e8a718039
+d2d-n3-c2.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 1e5ca1390bce
+d2d-n3-c3.riscv bench/d2d_bench.c REPS=200 ROUNDS=10000 6e8d657c611d
