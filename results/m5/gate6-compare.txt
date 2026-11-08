@@ -1,0 +1,76 @@
+M5 gate 6: measured (F2, s8, chip 1, mean of steps 1..31) vs predicted (results/m5/predict-fpga.csv), cycles/step
+
+s8-15M-tp3-B1-C0: step measured 1,438,098 predicted 1,364,919 (-5.1%)  fwd_spread 287  coll_wait_max 91300
+  phase      measured  predicted   err
+  qkv          98,983    118,569  +19.8%
+  attn         47,750     25,248  -47.1%
+  wo           27,378     21,264  -22.3%
+  w13         212,753    219,919   +3.4%
+  w2           89,859     53,485  -40.5%
+  cls         827,917    784,117   -5.3%
+  comm         50,400     31,376  -37.7%
+  quant        40,385     53,126  +31.5%
+  rmsnorm      15,656     11,515  -26.4%
+  eltwise      12,440     42,962 +245.4%
+  rope         11,833      3,108  -73.7%
+  collectives (chip 1, per step): ar_att push 14547 wait 713 red 2556, ar_ffn push 14086 wait 732 red 2180, top1 push 12741 wait 533 red 403
+
+s8-15M-tp3-B1-C3M: step measured 1,057,183 predicted 980,869 (-7.2%)  fwd_spread 232  coll_wait_max 94880
+  phase      measured  predicted   err
+  qkv          98,884    118,569  +19.9%
+  attn         48,037     25,248  -47.4%
+  wo           27,441     21,264  -22.5%
+  w13         211,576    219,919   +3.9%
+  w2           90,029     53,485  -40.6%
+  cls         448,074    400,067  -10.7%
+  comm         51,472     31,376  -39.0%
+  quant        39,771     53,126  +33.6%
+  rmsnorm      15,522     11,515  -25.8%
+  eltwise      12,396     42,962 +246.6%
+  rope         11,927      3,108  -73.9%
+  collectives (chip 1, per step): ar_att push 14522 wait 652 red 2542, ar_ffn push 14058 wait 747 red 2168, top1 push 12954 wait 159 red 370
+
+s8-15M-tp3-B1-Cmax: step measured 817,598 predicted 774,386 (-5.3%)  fwd_spread 234  coll_wait_max 15072
+  phase      measured  predicted   err
+  qkv          70,066     62,758  -10.4%
+  attn         21,271     25,248  +18.7%
+  wo           27,058     20,919  -22.7%
+  w13         113,907    106,969   -6.1%
+  w2           59,254     53,485   -9.7%
+  cls         405,211    362,791  -10.5%
+  comm         48,872     31,376  -35.8%
+  quant        35,621     53,126  +49.1%
+  rmsnorm      12,234     11,414   -6.7%
+  eltwise      11,966     42,962 +259.0%
+  rope         10,274      3,108  -69.7%
+  collectives (chip 1, per step): ar_att push 14175 wait 724 red 2323, ar_ffn push 14030 wait 716 red 2130, top1 push 12443 wait 673 red 271
+
+s8-15M-tp3-B4-C0: step measured 2,380,685 predicted 2,225,883 (-6.5%)  fwd_spread 241  coll_wait_max 100905
+  phase      measured  predicted   err
+  qkv         168,650    162,254   -3.8%
+  attn        199,957     96,852  -51.6%
+  wo           60,652     54,085  -10.8%
+  w13         290,892    283,852   -2.4%
+  w2          142,078    141,926   -0.1%
+  cls       1,086,009    978,195   -9.9%
+  comm        180,192    108,727  -39.7%
+  quant       122,235    195,254  +59.7%
+  rmsnorm      57,295     36,787  -35.8%
+  eltwise      50,652    159,430 +214.8%
+  rope         17,970      8,292  -53.9%
+  collectives (chip 1, per step): ar_att push 46994 wait 1589 red 15081, ar_ffn push 45747 wait 1383 red 9289, top1 push 55978 wait 96 red 764
+
+s8-15M-tp3-B4-Cmax: step measured 2,145,880 predicted 2,225,782 (+3.7%)  fwd_spread 347  coll_wait_max 22428
+  phase      measured  predicted   err
+  qkv         167,098    162,254   -2.9%
+  attn         76,905     96,852  +25.9%
+  wo           58,366     54,085   -7.3%
+  w13         288,728    283,852   -1.7%
+  w2          142,966    141,926   -0.7%
+  cls         997,014    978,195   -1.9%
+  comm        174,030    108,727  -37.5%
+  quant       121,319    195,254  +60.9%
+  rmsnorm      48,890     36,686  -25.0%
+  eltwise      50,137    159,430 +218.0%
+  rope         15,831      8,292  -47.6%
+  collectives (chip 1, per step): ar_att push 45953 wait 684 red 9191, ar_ffn push 45644 wait 606 red 9020, top1 push 52340 wait 7832 red 737

@@ -1,0 +1,376 @@
+Script started on 2026-11-08 23:04:47+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0   +macaddr0=00:12:6D:00:00:04 +blkdev0=B1-n32-C0-c3-dummy.rootfs +niclog0=niclog0 +blkdev-log0=blkdev-log0  +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=B1-n32-C0-c3-s8-15M-tp3-B1-n32-C0-c3.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE  +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=2:1 +d2d_peer_0_1=1:0 +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_2_0=1:1 +d2d_peer_2_1=0:0 +d2d_peer_3_0=5:1 +d2d_peer_3_1=4:0 +d2d_peer_4_0=3:1 +d2d_peer_4_1=5:0 +d2d_peer_5_0=4:1 +d2d_peer_5_1=3:0 +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +slotid=2 +permissive-off +prog0=B1-n32-C0-c3-s8-15M-tp3-B1-n32-C0-c3.riscv   && stty intr ^c" TERM="screen" TTY="/dev/pts/12" COLUMNS="80" LINES="24"]
+AFI ID for Slot  2: agfi-0a4deb5e608cce3ac
+AFI PCI  Vendor ID: 0x1d0f, Device ID 0xf002
+Enabled PCIe bus mastering on 0000:a3:00.0 (COMMAND 0x0002 -> 0x0006).
+Attached to BAR0 (OCL)
+Attached to BAR4 (PCIS)
+Stream buffer: 262144 bytes at va 0x776bed800000 -> pa 0x104d7e00000
+Stream buffer: 262144 bytes at va 0x776bed600000 -> pa 0x104d8000000
+Stream buffer: 393216 bytes at va 0x776bed400000 -> pa 0x104d8200000
+Stream buffer: 393216 bytes at va 0x776bed200000 -> pa 0x104d8400000
+widget_registry_t::add_widget(HostStreamEngine)
+cpu2fpga: 2, fpga2cpu: 2
+UART0 is here (stdin/stdout).
+[D2D node 2 link 0] 387-bit tokens, 1 per beat, latency 83 cycles (83 beats), peer node 1 link 1
+[D2D node 2 link 1] 387-bit tokens, 1 per beat, latency 83 cycles (83 beats), peer node 0 link 0
+command line for program 0. argc=76:
++permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0 +macaddr0=00:12:6D:00:00:04 +blkdev0=B1-n32-C0-c3-dummy.rootfs +niclog0=niclog0 +blkdev-log0=blkdev-log0 +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=B1-n32-C0-c3-s8-15M-tp3-B1-n32-C0-c3.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=2:1 +d2d_peer_0_1=1:0 +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_2_0=1:1 +d2d_peer_2_1=0:0 +d2d_peer_3_0=5:1 +d2d_peer_3_1=4:0 +d2d_peer_4_0=3:1 +d2d_peer_4_1=5:0 +d2d_peer_5_0=4:1 +d2d_peer_5_1=3:0 +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +slotid=2 +permissive-off B1-n32-C0-c3-s8-15M-tp3-B1-n32-C0-c3.riscv 
+entered simulation flow execution
+finished waiting
+FireSim fingerprint: 0x46697265
+PCIM Peer Base Addr: 0x104d7e00000
+PCIM Peer Base Addr: 0x104d8000000
+[FASED] Model 0 accepted 41 explicit runtime settings; hardware defaults disabled
+Commencing simulation.
+[D2D node 2 link 0] connected: tx /tmp/d2d_2_0_to_1_1, rx /tmp/d2d_1_1_to_2_0
+[D2D node 2 link 1] connected: tx /tmp/d2d_2_1_to_0_0, rx /tmp/d2d_0_0_to_2_1
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+PLACE_T 0 L0.wq 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 1 L0.wk 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 2 L0.wv 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 3 L0.wo 0/3 P=4 rb=3584 bytes=32256
+PLACE_T 4 L0.w1 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 5 L0.w3 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 6 L0.w2 0/3 P=4 rb=9216 bytes=82944
+PLACE_T 7 L1.wq 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 8 L1.wk 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 9 L1.wv 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 10 L1.wo 0/3 P=4 rb=3584 bytes=32256
+PLACE_T 11 L1.w1 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 12 L1.w3 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 13 L1.w2 0/3 P=4 rb=9216 bytes=82944
+PLACE_T 14 L2.wq 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 15 L2.wk 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 16 L2.wv 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 17 L2.wo 0/3 P=4 rb=3584 bytes=32256
+PLACE_T 18 L2.w1 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 19 L2.w3 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 20 L2.w2 0/3 P=4 rb=9216 bytes=82944
+PLACE_T 21 L3.wq 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 22 L3.wk 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 23 L3.wv 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 24 L3.wo 0/3 P=4 rb=3584 bytes=32256
+PLACE_T 25 L3.w1 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 26 L3.w3 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 27 L3.w2 0/3 P=4 rb=9216 bytes=82944
+PLACE_T 28 L4.wq 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 29 L4.wk 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 30 L4.wv 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 31 L4.wo 0/3 P=4 rb=3584 bytes=32256
+PLACE_T 32 L4.w1 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 33 L4.w3 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 34 L4.w2 0/3 P=4 rb=9216 bytes=82944
+PLACE_T 35 L5.wq 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 36 L5.wk 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 37 L5.wv 0/1 P=4 rb=10496 bytes=31488
+PLACE_T 38 L5.wo 0/3 P=4 rb=3584 bytes=32256
+PLACE_T 39 L5.w1 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 40 L5.w3 0/2 P=4 rb=10496 bytes=83968
+PLACE_T 41 L5.w2 0/3 P=4 rb=9216 bytes=82944
+PLACE_T 42 cls 0/84 P=4 rb=10496 bytes=3495168
+PLACE C=0 resident=0 spilled=5760768 kv=hbm kv_bytes=147456 spad_used=0 weights=5760768 chunks=162 slot=41984 depth=2
+llm-bm: dim=288 hidden=256 layers=6 heads=2/2 vocab=10656 gs=32 B=1 steps=32 stride=32 arena=200192
+tp: rank 2 of 3, heads 2, hidden 256, vocab rows 10656 at 21344
+check: B=1 steps=32 teacher-forced
+STEP 0 1516599
+FWD 0 1456356
+XH 0 68111006
+COLL 0 ar_att 14440 1335 2583
+COLL 0 ar_ffn 13986 1064 2197
+COLL 0 top1 16870 3118 363
+COLL 0 gather 59243 4 0
+DMA 1326101 0 5760768
+STEP 1 1460266
+FWD 1 1420843
+XH 1 0ccb8668
+COLL 1 ar_att 13968 38730 2367
+COLL 1 ar_ffn 13927 27142 2237
+COLL 1 top1 12543 2047 180
+COLL 1 gather 38901 4 0
+DMA 1314792 0 5760768
+STEP 2 1458006
+FWD 2 1419307
+XH 2 25e1eac9
+COLL 2 ar_att 14082 35301 2187
+COLL 2 ar_ffn 13986 23433 2180
+COLL 2 top1 10802 6650 179
+COLL 2 gather 38121 4 0
+DMA 1325393 0 5760768
+STEP 3 1465735
+FWD 3 1427078
+XH 3 d8ebe586
+COLL 3 ar_att 14061 37016 2232
+COLL 3 ar_ffn 13986 27330 2211
+COLL 3 top1 13051 8277 180
+COLL 3 gather 38187 4 0
+DMA 1324979 0 5760768
+STEP 4 1461658
+FWD 4 1422963
+XH 4 31c414f6
+COLL 4 ar_att 14019 36298 2201
+COLL 4 ar_ffn 13933 23483 2209
+COLL 4 top1 19492 115 180
+COLL 4 gather 38144 4 0
+DMA 1327293 0 5760768
+STEP 5 1468600
+FWD 5 1429670
+XH 5 eb6a4609
+COLL 5 ar_att 14019 38922 2227
+COLL 5 ar_ffn 13980 27307 2181
+COLL 5 top1 15802 9322 180
+COLL 5 gather 38405 4 0
+DMA 1324573 0 5760768
+STEP 6 1461457
+FWD 6 1423179
+XH 6 0f5bd061
+COLL 6 ar_att 14063 35150 2237
+COLL 6 ar_ffn 14028 23431 2194
+COLL 6 top1 19452 103 147
+COLL 6 gather 37782 4 0
+DMA 1327196 0 5760768
+STEP 7 1459774
+FWD 7 1421278
+XH 7 5bf36303
+COLL 7 ar_att 14048 34896 2196
+COLL 7 ar_ffn 13965 23721 2182
+COLL 7 top1 18153 99 167
+COLL 7 gather 37972 4 0
+DMA 1325905 0 5760768
+STEP 8 1467667
+FWD 8 1428741
+XH 8 6c6ac176
+COLL 8 ar_att 14038 37329 2223
+COLL 8 ar_ffn 13922 27471 2191
+COLL 8 top1 12557 9178 190
+COLL 8 gather 38437 4 0
+DMA 1326756 0 5760768
+STEP 9 1461781
+FWD 9 1422996
+XH 9 28547037
+COLL 9 ar_att 13967 36754 2231
+COLL 9 ar_ffn 13961 27224 2202
+COLL 9 top1 15948 422 174
+COLL 9 gather 38265 4 0
+DMA 1325267 0 5760768
+STEP 10 1460220
+FWD 10 1421017
+XH 10 28b2612b
+COLL 10 ar_att 13934 37354 2204
+COLL 10 ar_ffn 14019 23169 2223
+COLL 10 top1 14121 3932 179
+COLL 10 gather 38680 4 0
+DMA 1326473 0 5760768
+STEP 11 1464629
+FWD 11 1426062
+XH 11 55decc17
+COLL 11 ar_att 14014 40792 2236
+COLL 11 ar_ffn 13999 27324 2243
+COLL 11 top1 18975 100 179
+COLL 11 gather 38030 4 0
+DMA 1325695 0 5760768
+STEP 12 1464542
+FWD 12 1425576
+XH 12 48824d84
+COLL 12 ar_att 13970 44447 2193
+COLL 12 ar_ffn 13980 31029 2194
+COLL 12 top1 15920 1046 156
+COLL 12 gather 38436 4 0
+DMA 1322897 0 5760768
+STEP 13 1471449
+FWD 13 1432542
+XH 13 32a6baca
+COLL 13 ar_att 13917 44414 2199
+COLL 13 ar_ffn 13927 35034 2192
+COLL 13 top1 19430 118 180
+COLL 13 gather 38393 4 0
+DMA 1323294 0 5760768
+STEP 14 1466390
+FWD 14 1427652
+XH 14 542c9bad
+COLL 14 ar_att 13948 44117 2207
+COLL 14 ar_ffn 13918 31194 2217
+COLL 14 top1 19432 98 167
+COLL 14 gather 38206 4 0
+DMA 1321424 0 5760768
+STEP 15 1477531
+FWD 15 1438049
+XH 15 ea6c9a7c
+COLL 15 ar_att 14066 42050 2215
+COLL 15 ar_ffn 14022 38966 2218
+COLL 15 top1 18935 109 197
+COLL 15 gather 38883 4 0
+DMA 1325917 0 5760768
+STEP 16 1485753
+FWD 16 1446186
+XH 16 5e02c714
+COLL 16 ar_att 14084 27556 2227
+COLL 16 ar_ffn 13954 23375 2194
+COLL 16 top1 19550 105 180
+COLL 16 gather 39008 4 0
+DMA 1321482 0 5760768
+STEP 17 1478220
+FWD 17 1439165
+XH 17 0bc731a4
+COLL 17 ar_att 14049 46776 2358
+COLL 17 ar_ffn 13984 43291 2184
+COLL 17 top1 19457 1452 224
+COLL 17 gather 38541 4 0
+DMA 1316937 0 5760768
+STEP 18 1479834
+FWD 18 1440924
+XH 18 ab4319da
+COLL 18 ar_att 14010 49095 2414
+COLL 18 ar_ffn 13986 42749 2242
+COLL 18 top1 12587 9417 198
+COLL 18 gather 38397 4 0
+DMA 1319797 0 5760768
+STEP 19 1482819
+FWD 19 1443205
+XH 19 d34ff8af
+COLL 19 ar_att 14045 52239 2210
+COLL 19 ar_ffn 13985 46682 2194
+COLL 19 top1 15877 5194 178
+COLL 19 gather 39065 4 0
+DMA 1318354 0 5760768
+STEP 20 1483855
+FWD 20 1444532
+XH 20 ff43d1c6
+COLL 20 ar_att 14002 52499 2347
+COLL 20 ar_ffn 13893 46876 2196
+COLL 20 top1 19408 3011 173
+COLL 20 gather 38704 4 0
+DMA 1315568 0 5760768
+STEP 21 1484451
+FWD 21 1445752
+XH 21 1bff5923
+COLL 21 ar_att 13974 58136 2222
+COLL 21 ar_ffn 13825 46638 2212
+COLL 21 top1 19456 1658 179
+COLL 21 gather 38196 4 0
+DMA 1313880 0 5760768
+STEP 22 1482389
+FWD 22 1443354
+XH 22 0e162030
+COLL 22 ar_att 14043 55291 2197
+COLL 22 ar_ffn 13906 46881 2185
+COLL 22 top1 19405 1557 179
+COLL 22 gather 38529 4 0
+DMA 1314558 0 5760768
+STEP 23 1492022
+FWD 23 1452958
+XH 23 59a2f2d4
+COLL 23 ar_att 13976 60916 2222
+COLL 23 ar_ffn 13888 50788 2199
+COLL 23 top1 16494 8653 175
+COLL 23 gather 38551 4 0
+DMA 1310228 0 5760768
+STEP 24 1486337
+FWD 24 1447164
+XH 24 48cf5b92
+COLL 24 ar_att 14036 59550 2203
+COLL 24 ar_ffn 13927 50586 2217
+COLL 24 top1 19415 1721 167
+COLL 24 gather 38673 4 0
+DMA 1308834 0 5760768
+STEP 25 1490607
+FWD 25 1450604
+XH 25 586e6cc0
+COLL 25 ar_att 13971 58072 2218
+COLL 25 ar_ffn 13964 50524 2185
+COLL 25 top1 18569 6044 184
+COLL 25 gather 39488 4 0
+DMA 1310522 0 5760768
+STEP 26 1491505
+FWD 26 1452312
+XH 26 dfa123ae
+COLL 26 ar_att 13998 62529 2198
+COLL 26 ar_ffn 14029 54663 2180
+COLL 26 top1 19378 1550 180
+COLL 26 gather 38708 4 0
+DMA 1306924 0 5760768
+STEP 27 1491344
+FWD 27 1451863
+XH 27 b9ef7f33
+COLL 27 ar_att 13992 57615 2214
+COLL 27 ar_ffn 13958 54591 2205
+COLL 27 top1 19457 1819 171
+COLL 27 gather 38968 4 0
+DMA 1309222 0 5760768
+STEP 28 1489163
+FWD 28 1449726
+XH 28 fbe708ee
+COLL 28 ar_att 13922 62033 2189
+COLL 28 ar_ffn 14000 50249 2184
+COLL 28 top1 15843 5653 180
+COLL 28 gather 38899 4 0
+DMA 1305693 0 5760768
+STEP 29 1493511
+FWD 29 1454256
+XH 29 49580744
+COLL 29 ar_att 14040 60834 2231
+COLL 29 ar_ffn 13991 58492 2222
+COLL 29 top1 12511 8709 159
+COLL 29 gather 38686 4 0
+DMA 1304415 0 5760768
+STEP 30 1498539
+FWD 30 1458597
+XH 30 744fd115
+COLL 30 ar_att 13946 64827 2204
+COLL 30 ar_ffn 13950 58147 2184
+COLL 30 top1 11693 9224 179
+COLL 30 gather 39335 4 0
+DMA 1304501 0 5760768
+STEP 31 1507414
+FWD 31 1467555
+XH 31 3326c839
+COLL 31 ar_att 14019 62159 2200
+COLL 31 ar_ffn 14040 62112 2174
+COLL 31 top1 14123 16186 179
+COLL 31 gather 39297 4 0
+DMA 1302564 0 5760768
+PHASE embed 17238
+PHASE rmsnorm 345901
+PHASE quant 1084962
+PHASE qkv 2703273
+PHASE rope 314289
+PHASE attn 808181
+PHASE wo 865530
+PHASE w13 5785754
+PHASE w2 2903591
+PHASE eltwise 383459
+PHASE cls 26304439
+PHASE comm 4425805
+WAIT embed 0
+WAIT rmsnorm 0
+WAIT quant 0
+WAIT qkv 471315
+WAIT rope 0
+WAIT attn 0
+WAIT wo 0
+WAIT w13 2240915
+WAIT w2 1003070
+WAIT eltwise 0
+WAIT cls 14129695
+WAIT comm 0
+TOTAL 195536075 32 1
+
+Simulation complete.
+*** PASSED *** after 388945922 cycles
+
+Emulation Performance Summary
+------------------------------
+Wallclock Time Elapsed: 429.7 s
+Host Frequency: 35.000 MHz
+Target Cycles Emulated: 388945922
+Effective Target Frequency: 905.189 KHz
+FMR: 38.67
+Note: The latter three figures are based on the fastest target clock.
+
+Script done on 2026-11-08 23:11:58+00:00 [COMMAND_EXIT_CODE="0"]
