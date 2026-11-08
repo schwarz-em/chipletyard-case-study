@@ -17,6 +17,12 @@ extern CollStat tp_coll[TC_N];
 extern const char *const tp_coll_names[TC_N];
 extern int tp_n, tp_rank;
 
+// Bare multi-chip builds: program this chip's D2D router (chip id register and
+// routes) first thing in main. A peer's remote write that arrives before our chip id
+// is set is not translated (testchipip OffchipRouter trimTag) and fails, wedging the
+// sender, so the window between end-of-load and router init must be as short as
+// possible (plans/M5.md results log, gate 7). No-op elsewhere.
+void tp_early_init(void);
 // slot_floats: the largest all-reduce payload (B * dim); max_b: batch (top-1 payload).
 // shm_path: hosted backend only. Runs the startup handshake. 0 on success.
 int tp_init(int n, int rank, size_t slot_floats, int max_b, const char *shm_path);

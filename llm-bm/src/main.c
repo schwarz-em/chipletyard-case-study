@@ -156,6 +156,9 @@ int main(int argc, char **argv) {
     argc = (int)(sizeof(bare_argv) / sizeof(bare_argv[0])) - 1;
     argv = bare_argv;
 #endif
+#ifdef TP_D2D
+    tp_early_init();                   // before anything else (include/tp.h)
+#endif
     parse_args(&a, argc, argv);
 #ifndef LLM_BARE
     if (!a.blob_path) { plat_printf("usage: llm <blob> [-n steps] [-p i,j,..] [-s stride] [-e 0|1] [-q]\n"); return 1; }

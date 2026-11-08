@@ -47,18 +47,39 @@ static void put(uintptr_t dst, const void *src, size_t n) { d2d_vcopy(dst, (uint
 static void fence(void) { D2D_FENCE(); }
 static void wflag(uintptr_t a, uint64_t v) { *(volatile uint64_t *)a = v; }
 static uint64_t rflag(uintptr_t a) { return *(volatile uint64_t *)a; }
+// Startup (see tp_early_init): chips finish loading at slightly different target
+// cycles. Shards are padded to one size (Makefile tpblobs) so loads end together,
+// and hello() waits TP_HELLO_DELAY cycles after router init before its first remote
+// write, so a peer up to that much later still has its router set when it arrives.
+#ifndef TP_HELLO_DELAY
+#define TP_HELLO_DELAY 1000000UL
+#endif
+static uint64_t t_router;
+static int router_done;
+static uint64_t now(void) { uint64_t c; __asm__ volatile("rdcycle %0" : "=r"(c)); return c; }
+void tp_early_init(void) {
+#ifdef TP_SKEW_CYCLES       // test only: chip 2 programs its router this much later
+    if (CHIP_ID == 2) { uint64_t t = now(); while (now() - t < TP_SKEW_CYCLES) ; }
+#endif
+    d2d_router_init();
+    t_router = now();
+    router_done = 1;
+}
+static void hello_delay(void) { while (now() - t_router < TP_HELLO_DELAY) ; }
 static int backend_init(int n, int rank, const char *shm) {
     (void)shm;
     if (n != NCHIP || rank != CHIP_ID - 1) {
         plat_printf("tp: built for chip %d of %d, asked for rank %d of %d\n", CHIP_ID, NCHIP, rank, n);
         return 1;
     }
-    d2d_router_init();
+    if (!router_done) tp_early_init();
     return 0;
 }
 static void sum_into(float *x, const float *const *p, int nr, size_t count) { d2d_vsum_into(x, p, nr, count); }
 uintptr_t tp_gather_addr(void) { return TP_GATHER; }
 #else
+void tp_early_init(void) {}
+static void hello_delay(void) {}
 static uintptr_t rx_of(int r) { (void)r; return 0; }
 static uintptr_t gather_of(void) { return 0; }
 static void put(uintptr_t d, const void *s, size_t n) { (void)d; (void)s; (void)n; }
@@ -74,6 +95,8 @@ static void sum_into(float *x, const float *const *p, int nr, size_t count) { (v
 uintptr_t tp_gather_addr(void) { return 0; }
 #endif
 #else   // hosted: processes sharing a file mapping
+void tp_early_init(void) {}
+static void hello_delay(void) {}
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <unistd.h>
@@ -134,6 +157,7 @@ static void hello(void) {
     uintptr_t me = rx_of(tp_rank);
     for (uintptr_t o = TP_FLAGS_OFF; o < TP_RX_BYTES; o += 8) wflag(me + o, 0);
     fence();
+    hello_delay();
     for (;;) {
         for (int p = 0; p < tp_n; p++) if (p != tp_rank) wflag(rx_of(p) + bar_off(tp_rank), 1);
         fence();

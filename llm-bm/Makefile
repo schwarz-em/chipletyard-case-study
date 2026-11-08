@@ -96,7 +96,10 @@ Q8_tiny       := $(ROOT)/models/q8/tiny_q80.bin
 Q8_stories15M := $(ROOT)/models/q8/stories15M_q80.bin
 Q8_stories42M := $(ROOT)/models/q8/stories42M_q80_gs32.bin
 TPRANKS  := $(if $(TP),$(wordlist 1,$(TP),0 1 2 3),)
+# Shards are zero-padded to one size so every chip's ELF loads in the same time
+# (src/tp.c: a peer must have programmed its router before our first remote write).
 tpblobs: $(foreach r,$(TPRANKS),$(ROOT)/models/blob/$(MODEL)-tp$(TP)-r$(r).$(BLOBX))
+	@m=$$(stat -c %s $^ | sort -n | tail -1); for f in $^; do truncate -s $$m $$f; done
 $(ROOT)/models/blob/$(MODEL)-tp$(TP)-r%.$(BLOBX): $(ROOT)/tools/pack_blob.py $(Q8_$(MODEL))
 	$(PY) $< $(if $(filter 2,$(BLOBV)),--packed,) --tp $(TP) --rank $* $(Q8_$(MODEL)) $@
 
