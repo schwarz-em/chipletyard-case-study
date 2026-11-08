@@ -21,11 +21,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from perfmodel.mapping import place  # noqa: E402
 
-CASES = [  # (model, B prompts, steps = S)
+CASES = [  # (blob, B prompts, steps = S)
     ("stories15M", "0", 256),
     ("stories15M", "0,1,2,3", 256),
     ("stories42M", "0", 256),
     ("stories42M", "0,1,2,3", 1024),
+    # M5 gate 2: per-chip TP shards (make -C llm-bm tpblobs MODEL=<m> TP=<N> BLOBV=2)
+    ("stories15M-tp3-r0", "0", 256),
+    ("stories15M-tp3-r1", "0,1,2,3", 256),
+    ("stories15M-tp3-r2", "0", 256),
+    ("stories42M-tp2-r0", "0", 256),
+    ("stories42M-tp2-r1", "0,1,2,3", 1024),
 ]
 
 
@@ -82,7 +88,7 @@ def main():
             ok = not bad and kv_ok and res_ok
             n += 1
             fails += not ok
-            lines.append(f"{model:11s} B={len(prompts.split(',')):d} S={steps:4d} C={cap:9d} ({cap / W:6.1%}) "
+            lines.append(f"{model:17s} B={len(prompts.split(',')):d} S={steps:4d} C={cap:9d} ({cap / W:6.1%}) "
                          f"resident={summ['resident']:>9s} kv={summ['kv']:3s} (py {kv_home:3s}) "
                          f"{'PASS' if ok else 'FAIL ' + ','.join(bad[:5])}")
     lines.append(f"placement_check: {n} cases, {fails} failed: {'PASS' if not fails else 'FAIL'}")
