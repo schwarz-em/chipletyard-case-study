@@ -5,6 +5,7 @@
 #include "par.h"
 #include "phase.h"
 #include "stage.h"
+#include "tp.h"
 
 // FWD_DEBUG (debug builds only): at pos < FWD_DEBUG, print an FNV-1a checksum and
 // the first value's bits after every kernel, to find where a run diverges from Spike.
@@ -28,6 +29,7 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
     const int B = s->B, S = s->seq_stride, gs = m->gs;
     const int dim = p->dim, hidden_dim = p->hidden_dim, kv_dim = m->kv_dim;
     const int head_size = m->head_size;
+    const int q_dim = m->q_dim;    // dim, or this chip's heads under TP (plans/M5.md T1)
 
     // copy the token embedding into x
     PHASE_BEGIN(PH_EMBED);
@@ -50,8 +52,8 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         DBG("q8_att", s->xq.q, (long)B * dim); DBG("q8s_att", s->xq.s, 4L * B * dim / gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_QKV);
-        stage_matmul(m, MAT_ID(l, M_WQ), s->q, dim, s->xq, B);
-        DBG("wq", s->q, 4L * B * dim);
+        stage_matmul(m, MAT_ID(l, M_WQ), s->q, q_dim, s->xq, B);
+        DBG("wq", s->q, 4L * B * q_dim);
         stage_matmul(m, MAT_ID(l, M_WK), s->k, kv_dim, s->xq, B);
         DBG("wk", s->k, 4L * B * kv_dim);
         stage_matmul(m, MAT_ID(l, M_WV), s->v, kv_dim, s->xq, B);
@@ -60,8 +62,8 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
 
         // RoPE relative positional encoding
         PHASE_BEGIN(PH_ROPE);
-        k_rope(s->q, dim, s->k, kv_dim, dim, kv_dim, head_size, pos, B);
-        DBG("rope_q", s->q, 4L * B * dim); DBG("rope_k", s->k, 4L * B * kv_dim);
+        k_rope(s->q, q_dim, s->k, kv_dim, q_dim, kv_dim, head_size, pos, B);
+        DBG("rope_q", s->q, 4L * B * q_dim); DBG("rope_k", s->k, 4L * B * kv_dim);
         PHASE_END(PH_ROPE);
 
         // save key,value at this time step (pos) to our kv cache
@@ -71,25 +73,31 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         k_kv_store(kc, vc, s->k, s->v, pos, S, kv_dim, B);
 
         // multihead attention over all heads
-        par_attention(s->xb, dim, s->q, dim, kc, vc, S, s->att, pos,
+        par_attention(s->xb, q_dim, s->q, q_dim, kc, vc, S, s->att, pos,
                     p->n_heads, m->kv_mul, head_size, kv_dim, 0, p->n_heads, B);
-        DBG("attn", s->xb, 4L * B * dim);
+        DBG("attn", s->xb, 4L * B * q_dim);
         PHASE_END(PH_ATTN);
 
         // final matmul to get the output of the attention
         PHASE_BEGIN(PH_QUANT);
-        k_quantize_q8(s->xq, s->xb, dim, dim, B, gs);
+        k_quantize_q8(s->xq, s->xb, q_dim, q_dim, B, gs);
         PHASE_END(PH_QUANT);
         PHASE_BEGIN(PH_WO);
         stage_matmul(m, MAT_ID(l, M_WO), s->xb2, dim, s->xq, B);
         DBG("wo", s->xb2, 4L * B * dim);
         PHASE_END(PH_WO);
 
-        // residual connection back into x
-        PHASE_BEGIN(PH_ELTWISE);
-        k_residual_add(s->x, s->xb2, dim, dim, B);
+        // residual connection back into x (under TP: all-reduce of the wo partials)
+        if (m->tp_n > 1) {
+            PHASE_BEGIN(PH_COMM);
+            tp_allreduce_add(TC_AR_ATT, s->x, s->xb2, (size_t)B * dim);
+            PHASE_END(PH_COMM);
+        } else {
+            PHASE_BEGIN(PH_ELTWISE);
+            k_residual_add(s->x, s->xb2, dim, dim, B);
+            PHASE_END(PH_ELTWISE);
+        }
         DBG("res1", s->x, 4L * B * dim);
-        PHASE_END(PH_ELTWISE);
 
         // ffn rmsnorm
         PHASE_BEGIN(PH_RMSNORM);
@@ -124,11 +132,17 @@ void forward(const Model *m, State *s, const int *tokens, int pos) {
         DBG("w2", s->xb, 4L * B * dim);
         PHASE_END(PH_W2);
 
-        // residual connection
-        PHASE_BEGIN(PH_ELTWISE);
-        k_residual_add(s->x, s->xb, dim, dim, B);
+        // residual connection (under TP: all-reduce of the w2 partials)
+        if (m->tp_n > 1) {
+            PHASE_BEGIN(PH_COMM);
+            tp_allreduce_add(TC_AR_FFN, s->x, s->xb, (size_t)B * dim);
+            PHASE_END(PH_COMM);
+        } else {
+            PHASE_BEGIN(PH_ELTWISE);
+            k_residual_add(s->x, s->xb, dim, dim, B);
+            PHASE_END(PH_ELTWISE);
+        }
         DBG("res2", s->x, 4L * B * dim);
-        PHASE_END(PH_ELTWISE);
     }
 
     // final rmsnorm (in place, as upstream)

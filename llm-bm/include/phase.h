@@ -7,7 +7,7 @@
 
 typedef enum {
     PH_EMBED, PH_RMSNORM, PH_QUANT, PH_QKV, PH_ROPE, PH_ATTN, PH_WO,
-    PH_W13, PH_W2, PH_ELTWISE, PH_CLS, PH_N
+    PH_W13, PH_W2, PH_ELTWISE, PH_CLS, PH_COMM, PH_N
 } Phase;
 
 extern const char *const phase_names[PH_N];

@@ -119,7 +119,12 @@ void __main(void) {
 int stage_init(const Model *m, const Placement *pl) {
     n_sched = 0; n_init = 0;
     slot_bytes = pl->chunk_max_bytes;
-    if (STAGE_DEPTH * slot_bytes > TCM_BYTES) {
+#ifdef TP_D2D
+    const size_t tcm_limit = 96u * 1024u;      // tp.c's RX area starts at TCM + 96 KiB
+#else
+    const size_t tcm_limit = TCM_BYTES;
+#endif
+    if (STAGE_DEPTH * slot_bytes > tcm_limit) {
         plat_printf("stage: %d slots of %lu bytes do not fit the TCM\n", STAGE_DEPTH, (unsigned long)slot_bytes);
         return 1;
     }

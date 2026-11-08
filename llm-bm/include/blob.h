@@ -47,4 +47,15 @@ typedef struct {
     uint64_t pk_off, pk_bytes, pk_rb_bytes, reserved;
 } BlobTensor2;
 
+// TP block (plans/M5.md T1): the last sizeof(BlobTP) bytes of the header. magic is
+// BLOB_TP_MAGIC in a tools/pack_blob.py --tp shard, 0 otherwise. The header config
+// then holds the LOCAL n_heads, n_kv_heads, hidden_dim and vocab_size (classifier rows).
+#define BLOB_TP_MAGIC 0x31305054u   // 'TP01'
+typedef struct {
+    uint32_t magic;
+    int32_t n_chips, rank, head_size, n_heads, n_kv_heads, hidden_dim, vocab_size;
+    int32_t hidden_off, vocab_off, q_off;
+} BlobTP;
+#define BLOB_TP(blob) ((const BlobTP *)((const uint8_t *)(blob) + BLOB_HDR_BYTES - sizeof(BlobTP)))
+
 #endif

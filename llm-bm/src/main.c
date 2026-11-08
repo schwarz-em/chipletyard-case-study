@@ -27,8 +27,19 @@
 //   WAIT <phase> <cycles hart 0 waited for staged chunks>
 // Float values are printed as raw IEEE-754 bits in hex (newlib-nano's printf
 // has no %a); tools/golden/compare.py converts golden %a values to bits.
+//
+// Tensor parallelism (plans/M5.md): a TP shard blob (tools/pack_blob.py --tp) runs as
+// one chip of N. Bare: TP=<N> CHIP=<k> builds; hosted: -T <N> -R <rank> -M <shared file>.
+// Every step starts with a barrier (outside FWD); FWD includes the top-1 exchange.
+// Rank 0 gathers the full logits after FWD for RECB and --check. Extra lines:
+//   XH <pos> <fnv1a32 of x after the final rmsnorm>     (every chip: must agree)
+//   COLL <pos> <ar_att|ar_ffn|top1|gather> <push> <wait> <reduce> cycles, summed over the step
+// -D 1 defers all per-step output to the end of the run (default for TP runs; plans/M5.md T4).
+#include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "tp.h"
 #include "llm.h"
 #include "phase.h"
 #include "prompts.h"
@@ -37,7 +48,7 @@
 #include "stage.h"
 
 const char *const phase_names[PH_N] = {
-    "embed", "rmsnorm", "quant", "qkv", "rope", "attn", "wo", "w13", "w2", "eltwise", "cls"
+    "embed", "rmsnorm", "quant", "qkv", "rope", "attn", "wo", "w13", "w2", "eltwise", "cls", "comm"
 };
 uint64_t phase_cycles[PH_N];
 uint64_t phase_t0;
@@ -46,6 +57,23 @@ int phase_cur;
 #define MAX_B 64
 
 static uint32_t fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+
+// Output, optionally deferred into a buffer (-D 1) and printed by out_flush().
+static int out_defer;
+static char out_buf[1 << 20];
+static size_t out_len;
+static void out_flush(void) {
+    if (out_len) { out_buf[out_len] = 0; plat_printf("%s", out_buf); out_len = 0; }
+}
+static void outf(const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    if (!out_defer) { vprintf(fmt, ap); va_end(ap); return; }
+    if (out_len + 512 > sizeof out_buf) out_flush();     // only if the buffer fills
+    int n = vsnprintf(out_buf + out_len, sizeof out_buf - out_len, fmt, ap);
+    va_end(ap);
+    if (n > 0) out_len += (size_t)n;
+}
 
 static void record(int b, const float *logits, int n, int pos, int next) {
     // Same statistics as the golden hook (tools/golden/make_rec.py).
@@ -57,7 +85,7 @@ static void record(int b, const float *logits, int n, int pos, int next) {
     const unsigned char *p = (const unsigned char *)logits;
     for (size_t i = 0; i < (size_t)n * sizeof(float); i++) { h ^= p[i]; h *= 1099511628211ULL; }
     float margin = logits[t1] - logits[t2];
-    plat_printf("RECB %d %d %d %d %08lx %08lx %08lx%08lx\n", b, pos, next, t1,
+    outf("RECB %d %d %d %d %08lx %08lx %08lx%08lx\n", b, pos, next, t1,
                 (unsigned long)fbits(logits[t1]), (unsigned long)fbits(margin),
                 (unsigned long)(h >> 32), (unsigned long)(h & 0xffffffffu));
 }
@@ -67,6 +95,8 @@ typedef struct {
     int steps, seq_stride, stop_on_bos, quiet, B, free_run, place_only;
     long long cap;                  // -C: scratchpad bytes for placement (-1: all)
     int prompts[MAX_B];
+    int tp_n, tp_rank, defer;       // -T, -R, -D (plans/M5.md)
+    const char *tp_shm;             // -M (hosted TP emulation)
 } Args;
 
 static int parse_list(const char *s, int *out) {
@@ -82,6 +112,12 @@ static int parse_list(const char *s, int *out) {
 static void parse_args(Args *a, int argc, char **argv) {
     a->blob_path = NULL; a->check_path = NULL; a->free_run = 0; a->steps = 256; a->seq_stride = 0; a->stop_on_bos = 1; a->quiet = 0;
     a->B = 1; a->prompts[0] = 0; a->cap = -1; a->place_only = 0;
+#ifdef TP_D2D
+    a->tp_n = NCHIP; a->tp_rank = CHIP_ID - 1; a->defer = 1;
+#else
+    a->tp_n = 1; a->tp_rank = 0; a->defer = -1;    // -1: on for TP runs
+#endif
+    a->tp_shm = NULL;
     int i = 1;
     if (i < argc && argv[i][0] != '-') a->blob_path = argv[i++];
     for (; i < argc; i++) {
@@ -98,6 +134,10 @@ static void parse_args(Args *a, int argc, char **argv) {
             case 'f': a->free_run = atoi(v); break;
             case 'C': a->cap = atoll(v); break;
             case 'X': a->place_only = atoi(v); break;
+            case 'T': a->tp_n = atoi(v); break;
+            case 'R': a->tp_rank = atoi(v); break;
+            case 'M': a->tp_shm = v; break;
+            case 'D': a->defer = atoi(v); break;
             default: plat_printf("unknown option %s\n", opt); plat_exit(1);
         }
     }
@@ -196,6 +236,26 @@ int main(int argc, char **argv) {
                 m.c.dim, m.c.hidden_dim, m.c.n_layers, m.c.n_heads, m.c.n_kv_heads, m.c.vocab_size,
                 m.gs, a.B, a.steps, S, (unsigned long)arena.used);
 
+    // Tensor parallelism (plans/M5.md): the blob's shard must match the run's rank.
+    const int V = m.vocab_global, tp = m.tp_n > 1;
+    if (m.tp_n != a.tp_n || m.tp_rank != a.tp_rank) {
+        plat_printf("tp: blob is shard %d of %d, run is rank %d of %d\n", m.tp_rank, m.tp_n, a.tp_rank, a.tp_n);
+        return 1;
+    }
+    if (tp) {
+        if (a.B > 32) { plat_printf("tp: B <= 32\n"); return 1; }
+#ifdef LLM_BARE
+        if (m.tp_rank == 0 && (uintptr_t)arena.base + arena.size > tp_gather_addr()) {
+            plat_printf("tp: arena ends past the gather buffer at %lx\n", (unsigned long)tp_gather_addr());
+            return 1;
+        }
+#endif
+        if (tp_init(m.tp_n, m.tp_rank, (size_t)a.B * m.c.dim, a.B, a.tp_shm)) return 1;
+        plat_printf("tp: rank %d of %d, heads %d, hidden %d, vocab rows %d at %d\n", m.tp_rank, m.tp_n,
+                    m.c.n_heads, m.c.hidden_dim, m.c.vocab_size, m.vocab_off);
+    }
+    out_defer = a.defer < 0 ? tp : a.defer;
+
     CheckData chk;
     int checking = 0;
 #ifdef LLM_BARE
@@ -205,7 +265,7 @@ int main(int argc, char **argv) {
     const void *cblob = a.check_path ? plat_load_blob(a.check_path) : NULL;
 #endif
     if (cblob) {
-        if (check_bind(&chk, cblob, a.B, m.c.vocab_size)) return 1;
+        if (check_bind(&chk, cblob, a.B, V)) return 1;
         checking = 1;
         plat_printf("check: B=%d steps=%d %s\n", chk.B, chk.steps, a.free_run ? "free-running" : "teacher-forced");
     }
@@ -217,37 +277,58 @@ int main(int argc, char **argv) {
     uint64_t t_start = plat_cycles();
     int pos = 0;
     while (pos < a.steps && n_active > 0) {
+        if (tp) tp_barrier();          // every chip starts the step together (untimed)
         uint64_t t0 = plat_cycles();
         forward(&m, &s, tokens, pos);
+        int top[MAX_B];
+        if (tp) {                      // global argmax: part of the step (plans/M5.md T3)
+            PHASE_BEGIN(PH_COMM);
+            tp_argmax(s.logits, m.c.vocab_size, m.c.vocab_size, m.vocab_off, a.B, top);
+            PHASE_END(PH_COMM);
+        }
         uint64_t t_fwd = plat_cycles() - t0;
+        // Full logits for RECB and --check: rank 0 gathers them (untimed)
+        const float *full = s.logits;
+        if (tp) full = tp_gather(s.logits, m.c.vocab_size, m.c.vocab_size, m.vocab_off, V, a.B);
+        const int lead = m.tp_rank == 0;
         int nexts[MAX_B];
         for (int b = 0; b < a.B; b++) {
             if (!active[b]) continue;
             const int pb = a.prompts[b];
-            const float *logits = s.logits + (long)b * m.c.vocab_size;
+            const float *logits = lead ? full + (long)b * V : NULL;
             int next = (pos < prompt_len[pb] - 1) ? prompt_tokens[pb][pos + 1]
-                                                   : k_argmax(logits, m.c.vocab_size);
-            if (checking && !diverged[b]) {
-                check_step(&chk, b, pos, logits);
+                                                   : tp ? top[b] : k_argmax(logits, V);
+            if (checking && !diverged[b] && (lead || !a.free_run)) {
+                if (lead) check_step(&chk, b, pos, logits);
                 int g = check_next(&chk, b, pos);
                 if (!a.free_run) {
                     if (g < 0) { active[b] = 0; n_active--; continue; }  // golden ended
                     next = g;
                 } else if (g >= 0 && next != g) {
-                    plat_printf("DIVERGE %d %d %d %d\n", b, pos, next, g);
+                    outf("DIVERGE %d %d %d %d\n", b, pos, next, g);
                     diverged[b] = 1;
                 }
             }
-            if (!a.quiet) record(b, logits, m.c.vocab_size, pos, next);
+            if (!a.quiet && lead) record(b, logits, V, pos, next);
             nexts[b] = next;
         }
-        plat_printf("STEP %d %lu\n", pos, (unsigned long)(plat_cycles() - t0));
-        plat_printf("FWD %d %lu\n", pos, (unsigned long)t_fwd);
+        outf("STEP %d %lu\n", pos, (unsigned long)(plat_cycles() - t0));
+        outf("FWD %d %lu\n", pos, (unsigned long)t_fwd);
+        if (tp) {
+            const uint8_t *xb = (const uint8_t *)s.x;
+            uint32_t h = 2166136261u;
+            for (size_t i = 0; i < (size_t)a.B * m.c.dim * sizeof(float); i++) h = (h ^ xb[i]) * 16777619u;
+            outf("XH %d %08lx\n", pos, (unsigned long)h);
+            for (int k = 0; k < TC_N; k++)
+                outf("COLL %d %s %lu %lu %lu\n", pos, tp_coll_names[k], (unsigned long)tp_coll[k].push,
+                     (unsigned long)tp_coll[k].wait, (unsigned long)tp_coll[k].red);
+            tp_reset_stats();
+        }
 #ifdef LLM_STAGE
         {
             uint64_t busy, bsp, bhbm;
             stage_step_dma(pos, &busy, &bsp, &bhbm);
-            plat_printf("DMA %lu %lu %lu\n", (unsigned long)busy, (unsigned long)bsp, (unsigned long)bhbm);
+            outf("DMA %lu %lu %lu\n", (unsigned long)busy, (unsigned long)bsp, (unsigned long)bhbm);
         }
 #endif
         pos++;
@@ -261,11 +342,15 @@ int main(int argc, char **argv) {
     }
     uint64_t total = plat_cycles() - t_start;
     for (int p = 0; p < PH_N; p++)
-        plat_printf("PHASE %s %lu\n", phase_names[p], (unsigned long)phase_cycles[p]);
+        outf("PHASE %s %lu\n", phase_names[p], (unsigned long)phase_cycles[p]);
 #ifdef LLM_STAGE
     for (int p = 0; p < PH_N; p++)
-        plat_printf("WAIT %s %lu\n", phase_names[p], (unsigned long)stage_wait_cycles[p]);
+        outf("WAIT %s %lu\n", phase_names[p], (unsigned long)stage_wait_cycles[p]);
 #endif
-    plat_printf("TOTAL %lu %d %d\n", (unsigned long)total, pos, a.B);
+    outf("TOTAL %lu %d %d\n", (unsigned long)total, pos, a.B);
+    out_flush();
+    // Print before the final barrier: when the first FireSim node exits, its peers'
+    // D2D drivers abort ("peer closed the link").
+    if (tp) tp_barrier();
     return 0;
 }

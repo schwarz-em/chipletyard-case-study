@@ -29,6 +29,9 @@ typedef struct {
 typedef struct {
     Config c;
     int gs, head_size, kv_dim, kv_mul;
+    int q_dim;                 // n_heads * head_size: dim, or this chip's heads under TP
+    int tp_n, tp_rank;         // tensor parallelism (plans/M5.md): 1, 0 without
+    int vocab_global, vocab_off;   // tok_emb rows; first classifier row of this chip
     const uint8_t *blob;
     const BlobHeader *hdr;
     const void *table;         // BlobTensor (v1) or BlobTensor2 (v2) entries

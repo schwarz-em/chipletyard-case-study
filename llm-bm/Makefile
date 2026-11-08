@@ -60,21 +60,45 @@ STAGE_ID := $(if $(filter memcpy,$(STAGE)),1,$(if $(filter mempress,$(STAGE)),2,
 KDEFS    += $(if $(STAGE_ID),-DLLM_STAGE=$(STAGE_ID),) $(if $(SPAD_MIB),'-DSPAD_BYTES=($(SPAD_MIB)u<<20)',)
 # EXTRA: appended last (e.g. EXTRA=-ffp-contract=fast for the --check negative test).
 RVFLAGS  := $(COMMON) -march=$(KARCH) -mabi=lp64d $(KDEFS) $(EXTRA)
-SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c src/par.c src/stage.c src/place.c
+SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c src/par.c src/stage.c src/place.c src/tp.c
 HDRS     := $(wildcard include/*.h) $(GEN)/prompts.h
 
 # BLOBV=2: blob v2 (tools/pack_blob.py --packed, models/blob/<model>.lbm2): matmul
 # weights pre-packed for the RVV/VME kernels (plans/M4.md S1); bare ELFs get -v2.
 BLOBV    ?= 1
-BLOB     := $(ROOT)/models/blob/$(MODEL).lbm$(if $(filter 2,$(BLOBV)),2,)
-BSUF     := $(if $(filter 2,$(BLOBV)),-v2,)$(if $(STAGE),-$(STAGE),)
+# TP=<N> CHIP=<k> (plans/M5.md): bare ELF for chip k (1..N) of an N-way split: its own
+# shard blob (models/blob/<model>-tp<N>-r<k-1>.lbm[2], tools/pack_blob.py --tp) and the
+# UCIe backend of src/tp.c. Hosted builds take -T/-R/-M at run time instead.
+TP       ?=
+CHIP     ?= 1
+BLOBX    := lbm$(if $(filter 2,$(BLOBV)),2,)
+RANK     := $(word $(CHIP),0 1 2 3)
+ifeq ($(TP),)
+BLOB     := $(ROOT)/models/blob/$(MODEL).$(BLOBX)
+TSUF     :=
+else
+BLOB     := $(ROOT)/models/blob/$(MODEL)-tp$(TP)-r$(RANK).$(BLOBX)
+TSUF     := -tp$(TP)c$(CHIP)
+RVFLAGS  +=-DTP_D2D -DNCHIP=$(TP) -DCHIP_ID=$(CHIP)
+endif
+BSUF     := $(if $(filter 2,$(BLOBV)),-v2,)$(if $(STAGE),-$(STAGE),)$(TSUF)
 ARGS     ?= "-n","16","-p","1"
 # CHECK=<check blob> links tools/golden/pack_check.py output into the bare build (--check).
 CHECK    ?=
 CHECKDEF := $(if $(CHECK),'-DCHECK_PATH="$(abspath $(CHECK))"',)
 
-.PHONY: all pk host bare bench clean
+.PHONY: all pk host bare bench d2d clean tpblobs
 all: pk host
+
+# TP shard blobs: make tpblobs MODEL=<m> TP=<N> [BLOBV=2]
+PY       ?= /scratch/schwarzem/chipyard/.conda-env/bin/python3
+Q8_tiny       := $(ROOT)/models/q8/tiny_q80.bin
+Q8_stories15M := $(ROOT)/models/q8/stories15M_q80.bin
+Q8_stories42M := $(ROOT)/models/q8/stories42M_q80_gs32.bin
+TPRANKS  := $(if $(TP),$(wordlist 1,$(TP),0 1 2 3),)
+tpblobs: $(foreach r,$(TPRANKS),$(ROOT)/models/blob/$(MODEL)-tp$(TP)-r$(r).$(BLOBX))
+$(ROOT)/models/blob/$(MODEL)-tp$(TP)-r%.$(BLOBX): $(ROOT)/tools/pack_blob.py $(Q8_$(MODEL))
+	$(PY) $< $(if $(filter 2,$(BLOBV)),--packed,) --tp $(TP) --rank $* $(Q8_$(MODEL)) $@
 
 $(BUILD)/encode_prompts: $(ROOT)/tools/encode_prompts.c $(UP)/runq.c
 	@mkdir -p $(dir $@)
@@ -124,6 +148,13 @@ $(BUILD)/bench/%-iris2.riscv: bench/%.c
 $(BUILD)/bench/%.riscv: bench/%.c
 	@mkdir -p $(dir $@)
 	$(RVCC) $(BENCH_FLAGS) $(BENCH_STUDY) $< -o $@
+
+# M5 gate 0: d2d_bench-n<N>-c<chip>.riscv (one ELF per chip). D2D_EXTRA=-DREPS=200 -DROUNDS=10000 for FPGA.
+$(BUILD)/bench/d2d_bench-n%.riscv: bench/d2d_bench.c include/d2d.h
+	@mkdir -p $(dir $@)
+	$(RVCC) $(BENCH_FLAGS) -ffp-contract=off -Iinclude $(BENCH_STUDY) $(D2D_EXTRA) \
+	  -DNCHIP=$(word 1,$(subst -c, ,$*)) -DCHIP_ID=$(word 2,$(subst -c, ,$*)) $< -o $@
+d2d: $(foreach n,2 3,$(foreach c,$(shell seq 1 $(n)),$(BUILD)/bench/d2d_bench-n$(n)-c$(c).riscv))
 
 # M3 gate 4 kernel rates (bare, VME), for RTL / FPGA. KRATES_PAR=-DLLM_PAR adds the
 # two-hart split measurements (two-Shuttle Iris configs only: in the study config

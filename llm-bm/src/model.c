@@ -84,11 +84,21 @@ int model_bind(Model *m, const void *blob, Arena *a) {
     m->c = m->hdr->config;
     m->gs = m->hdr->group_size;
     const Config *c = &m->c;
-    m->head_size = c->dim / c->n_heads;
-    m->kv_dim = (c->dim * c->n_kv_heads) / c->n_heads;
+    const BlobTP *tp = BLOB_TP(blob);
+    if (tp->magic == BLOB_TP_MAGIC) {      // a TP shard (plans/M5.md T1)
+        m->tp_n = tp->n_chips; m->tp_rank = tp->rank;
+        m->head_size = tp->head_size;
+        m->vocab_global = tp->vocab_size; m->vocab_off = tp->vocab_off;
+    } else {
+        m->tp_n = 1; m->tp_rank = 0;
+        m->head_size = c->dim / c->n_heads;
+        m->vocab_global = c->vocab_size; m->vocab_off = 0;
+    }
+    m->q_dim = c->n_heads * m->head_size;
+    m->kv_dim = c->n_kv_heads * m->head_size;
     m->kv_mul = c->n_heads / c->n_kv_heads;
     // Every matmul input dimension must be whole groups (see tools/pack_blob.py).
-    if (c->dim % m->gs || c->hidden_dim % m->gs) {
+    if (c->dim % m->gs || c->hidden_dim % m->gs || m->q_dim % m->gs) {
         plat_printf("blob: dim/hidden_dim not a multiple of group size %d\n", m->gs);
         return 1;
     }
@@ -103,16 +113,16 @@ int model_bind(Model *m, const void *blob, Arena *a) {
         MatW *M = &m->mats[MAT_ID(l, 0)];
         err |= bind_vec(m, T_RMS_ATT, l, c->dim, &L->rms_att);
         err |= bind_vec(m, T_RMS_FFN, l, c->dim, &L->rms_ffn);
-        err |= bind_mat(m, T_WQ, l, c->dim, c->dim, &M[M_WQ], &L->wq);
+        err |= bind_mat(m, T_WQ, l, m->q_dim, c->dim, &M[M_WQ], &L->wq);
         err |= bind_mat(m, T_WK, l, m->kv_dim, c->dim, &M[M_WK], &L->wk);
         err |= bind_mat(m, T_WV, l, m->kv_dim, c->dim, &M[M_WV], &L->wv);
-        err |= bind_mat(m, T_WO, l, c->dim, c->dim, &M[M_WO], &L->wo);
+        err |= bind_mat(m, T_WO, l, c->dim, m->q_dim, &M[M_WO], &L->wo);
         err |= bind_mat(m, T_W1, l, c->hidden_dim, c->dim, &M[M_W1], &L->w1);
         err |= bind_mat(m, T_W3, l, c->hidden_dim, c->dim, &M[M_W3], &L->w3);
         err |= bind_mat(m, T_W2, l, c->dim, c->hidden_dim, &M[M_W2], &L->w2);
     }
     err |= bind_vec(m, T_RMS_FINAL, 0, c->dim, &m->rms_final);
-    err |= bind_q(m, T_TOK_EMB, 0, c->vocab_size, c->dim, &m->tok_emb);
+    err |= bind_q(m, T_TOK_EMB, 0, m->vocab_global, c->dim, &m->tok_emb);
     MatW *cls = &m->mats[MAT_ID(c->n_layers, 0)];
     if (m->packed) err |= bind_mat(m, T_WCLS, 0, c->vocab_size, c->dim, cls, NULL);
     else if (m->hdr->shared_classifier) { cls->w = m->tok_emb; cls->d = c->vocab_size; cls->n = c->dim; }
@@ -129,7 +139,7 @@ size_t state_bytes(const Model *m, int B, int S) {
     n += 2 * ((size_t)B * c->hidden_dim * f + pad);                  // hb, hb2
     n += (size_t)B * c->dim + pad + (size_t)B * (c->dim / m->gs) * f + pad;          // xq
     n += (size_t)B * c->hidden_dim + pad + (size_t)B * (c->hidden_dim / m->gs) * f + pad; // hq
-    n += (size_t)B * c->dim * f + pad + 2 * ((size_t)B * m->kv_dim * f + pad); // q, k, v
+    n += (size_t)B * m->q_dim * f + pad + 2 * ((size_t)B * m->kv_dim * f + pad); // q, k, v
     n += (size_t)B * c->n_heads * S * f + pad;                      // att
     n += (size_t)B * c->vocab_size * f + pad;                       // logits
     n += 2 * ((size_t)c->n_layers * B * S * m->kv_dim * f + pad);   // kv caches
@@ -150,7 +160,7 @@ int state_init(State *s, const Model *m, Arena *a, int B, int S) {
     s->xq.s = arena_alloc(a, (size_t)B * (c->dim / m->gs) * sizeof(float));
     s->hq.q = arena_alloc(a, (size_t)B * c->hidden_dim);
     s->hq.s = arena_alloc(a, (size_t)B * (c->hidden_dim / m->gs) * sizeof(float));
-    s->q = arena_alloc(a, (size_t)B * c->dim * sizeof(float));
+    s->q = arena_alloc(a, (size_t)B * m->q_dim * sizeof(float));
     s->k = arena_alloc(a, (size_t)B * m->kv_dim * sizeof(float));
     s->v = arena_alloc(a, (size_t)B * m->kv_dim * sizeof(float));
     s->att = arena_alloc(a, (size_t)B * c->n_heads * S * sizeof(float));

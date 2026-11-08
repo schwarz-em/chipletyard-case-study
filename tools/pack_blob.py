@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack an upstream llama2.c v2 (Q8_0) checkpoint into an llm-bm weight blob.
 
-Usage: pack_blob.py [--packed] <in v2 .bin> <out blob .bin>
+Usage: pack_blob.py [--packed] [--tp N --rank r] <in v2 .bin> <out blob .bin>
 
 Blob layout (all little-endian; must match llm-bm/include/blob.h):
 
@@ -35,6 +35,21 @@ blocks (one staging chunk) are one contiguous byte range. A record is
       zeros       padding to a multiple of 256 B (so records stay 256 B aligned)
 with ng = cols / 32 and rows past the end zero. Requires group_size 32.
 fp32 vectors and tok_emb (the embedding lookup) keep the v1 form (pk_* = 0).
+
+--tp N --rank r (plans/M5.md T1) writes rank r's shard of an N-way Megatron split,
+in v1 or (with --packed) v2 form:
+  wq wk wv: output rows of rank r's heads (n_heads/N heads, n_kv_heads/N kv heads)
+  wo:       all dim rows, input columns of rank r's heads
+  w1 w3:    output rows of rank r's hidden row blocks (32-row blocks, the first
+            nb % N ranks get one more block)
+  w2:       all dim rows, input columns of those hidden rows
+  wcls:     output rows of rank r's vocab row blocks (same block split); always its
+            own entry (shared_classifier = 0)
+  rms_*, tok_emb: full, replicated
+The header config holds the LOCAL n_heads, n_kv_heads, hidden_dim and vocab_size (the
+classifier rows); the last 64 bytes of the header hold the TP block (blob.h BlobTP):
+  u32 magic 'TP01', i32 n_chips, rank, head_size, n_heads, n_kv_heads, hidden_dim,
+  vocab_size (global), hidden_off, vocab_off, q_off (first q row = rank's first head)
 """
 import struct
 import sys
@@ -50,17 +65,44 @@ ENTRY = struct.Struct("<8Q")
 ENTRY2 = struct.Struct("<12Q")
 MATMUL = ("wq", "wk", "wv", "wo", "w1", "w3", "w2", "wcls")
 RB = 32
+TP_MAGIC = 0x31305054  # 'TP01'
+TP_FMT = struct.Struct("<I10i")
 
 
-def pack_q8(raw, qo, so, rows, cols, gs):
+def split_blocks(n, N, r):
+    """Rank r's [start, end) of n items split as evenly as possible (first n % N get one more)."""
+    base, extra = divmod(n, N)
+    start = r * base + min(r, extra)
+    return start, start + base + (1 if r < extra else 0)
+
+
+def q8_arrays(raw, qo, so, rows, cols, gs, sl=None):
+    """(int8 rows x cols, fp32 rows x cols/gs) of a Q8_0 matrix, optionally sliced:
+    sl = ("rows", r0, r1) or ("cols", c0, c1) (c0, c1 multiples of gs)."""
+    import numpy as np
+    ng = cols // gs
+    q = np.frombuffer(raw, np.int8, rows * cols, qo).reshape(rows, cols)
+    sc = np.frombuffer(raw, "<f4", rows * ng, so).reshape(rows, ng)
+    if sl is not None:
+        how, a, b = sl
+        if how == "rows":
+            q, sc = q[a:b], sc[a:b]
+        else:
+            assert a % gs == 0 and b % gs == 0, (a, b, gs)
+            q, sc = q[:, a:b], sc[:, a // gs:b // gs]
+    return np.ascontiguousarray(q), np.ascontiguousarray(sc)
+
+
+def pack_q8(q_in, sc_in, gs):
     """Packed record bytes for one Q8_0 matrix (see the module docstring)."""
     import numpy as np
     assert gs == RB, "packed layout needs group_size 32"
+    rows, cols = q_in.shape
     ng, nb = cols // gs, (rows + RB - 1) // RB
     q = np.zeros((nb * RB, cols), np.int8)
-    q[:rows] = np.frombuffer(raw, np.int8, rows * cols, qo).reshape(rows, cols)
+    q[:rows] = q_in
     sc = np.zeros((nb * RB, ng), np.float32)
-    sc[:rows] = np.frombuffer(raw, "<f4", rows * ng, so).reshape(rows, ng)
+    sc[:rows] = sc_in
     qp = q.reshape(nb, RB, ng, gs).transpose(0, 2, 3, 1).reshape(nb, -1)      # [rb][g][k][r]
     sp = sc.reshape(nb, RB, ng).transpose(0, 2, 1).reshape(nb, -1).view(np.int8)  # [rb][g][r]
     pad = (-sp.shape[1]) % 256             # scales padded to 256 B (blob.h BLOB_PK_RB_BYTES)
@@ -72,6 +114,11 @@ def main():
     args = sys.argv[1:]
     packed = "--packed" in args
     args = [a for a in args if a != "--packed"]
+    N, rank = 1, 0
+    if "--tp" in args:
+        i = args.index("--tp"); N = int(args[i + 1]); del args[i:i + 2]
+        i = args.index("--rank"); rank = int(args[i + 1]); del args[i:i + 2]
+        assert 0 <= rank < N
     src_path, out_path = args[0], args[1]
     raw = open(src_path, "rb").read()
     magic, version = struct.unpack_from("<Ii", raw, 0)
@@ -115,24 +162,42 @@ def main():
     if off != len(raw):
         sys.exit(f"layout mismatch: parsed {off} bytes, file has {len(raw)}")
 
-    # Compute-order tensor list: (kind, layer, rows, cols, segments)
+    # Compute-order tensor list: (kind, layer, rows, cols, segments, slice)
+    # TP shard bounds (plans/M5.md T1); N = 1 is the whole model.
+    tp = N > 1
+    if tp:
+        if H % N or KV % N:
+            sys.exit(f"--tp {N}: heads {H}/{KV} don't split evenly")
+        Hl, KVl = H // N, KV // N
+        q0, q1 = rank * Hl * hs, (rank + 1) * Hl * hs
+        k0, k1 = rank * KVl * hs, (rank + 1) * KVl * hs
+        if (q1 - q0) % gs:
+            sys.exit(f"--tp {N}: wo slice {q1 - q0} is not whole groups of {gs}")
+        b0, b1 = split_blocks(hidden // RB, N, rank)
+        h0, h1 = b0 * RB, min(b1 * RB, hidden)
+        v0b, v1b = split_blocks((V + RB - 1) // RB, N, rank)
+        v0, v1 = v0b * RB, min(v1b * RB, V)
+    else:
+        Hl, KVl, q0, q1, k0, k1, h0, h1, v0, v1 = H, KV, 0, dim, 0, kv_dim, 0, hidden, 0, V
+    rows_sl = lambda a, b, full: None if (a, b) == (0, full) else ("rows", a, b)
+    cols_sl = lambda a, b, full: None if (a, b) == (0, full) else ("cols", a, b)
     tensors = []
     for l in range(L):
-        tensors.append(("rms_att", l, 1, dim, (rms_att[l], dim * 4, None, 0)))
-        tensors.append(("wq", l, dim, dim, wq[l]))
-        tensors.append(("wk", l, kv_dim, dim, wk[l]))
-        tensors.append(("wv", l, kv_dim, dim, wv[l]))
-        tensors.append(("wo", l, dim, dim, wo[l]))
-        tensors.append(("rms_ffn", l, 1, dim, (rms_ffn[l], dim * 4, None, 0)))
-        tensors.append(("w1", l, hidden, dim, w1[l]))
-        tensors.append(("w3", l, hidden, dim, w3[l]))
-        tensors.append(("w2", l, dim, hidden, w2[l]))
-    tensors.append(("rms_final", 0, 1, dim, (rms_final, dim * 4, None, 0)))
-    tensors.append(("tok_emb", 0, V, dim, tok))
+        tensors.append(("rms_att", l, 1, dim, (rms_att[l], dim * 4, None, 0), None))
+        tensors.append(("wq", l, dim, dim, wq[l], rows_sl(q0, q1, dim)))
+        tensors.append(("wk", l, kv_dim, dim, wk[l], rows_sl(k0, k1, kv_dim)))
+        tensors.append(("wv", l, kv_dim, dim, wv[l], rows_sl(k0, k1, kv_dim)))
+        tensors.append(("wo", l, dim, dim, wo[l], cols_sl(q0, q1, dim)))
+        tensors.append(("rms_ffn", l, 1, dim, (rms_ffn[l], dim * 4, None, 0), None))
+        tensors.append(("w1", l, hidden, dim, w1[l], rows_sl(h0, h1, hidden)))
+        tensors.append(("w3", l, hidden, dim, w3[l], rows_sl(h0, h1, hidden)))
+        tensors.append(("w2", l, dim, hidden, w2[l], cols_sl(h0, h1, hidden)))
+    tensors.append(("rms_final", 0, 1, dim, (rms_final, dim * 4, None, 0), None))
+    tensors.append(("tok_emb", 0, V, dim, tok, None))
     if wcls is not None:
-        tensors.append(("wcls", 0, V, dim, wcls))
-    elif packed:
-        tensors.append(("wcls", 0, V, dim, tok))   # packed copy of the shared classifier
+        tensors.append(("wcls", 0, V, dim, wcls, rows_sl(v0, v1, V)))
+    elif packed or tp:
+        tensors.append(("wcls", 0, V, dim, tok, rows_sl(v0, v1, V)))   # own copy of the shared classifier
     if packed and gs != RB:
         sys.exit(f"--packed needs group_size {RB}, got {gs}")
 
@@ -148,26 +213,38 @@ def main():
         o = HDR_BYTES + len(body)
         body.extend(data)
         return o
-    for kind, layer, rows, cols, (qo, qb, so, sb) in tensors:
-        if packed and kind in MATMUL:
-            rec, rb_bytes = pack_q8(raw, qo, so, rows, cols, gs)
-            entries.append(ENTRY2.pack(KIND[kind], layer, rows, cols, 0, 0, 0, 0,
-                                       place(rec), len(rec), rb_bytes, 0))
+    for kind, layer, rows, cols, (qo, qb, so, sb), sl in tensors:
+        if kind in MATMUL and (packed or sl is not None):
+            q, sc = q8_arrays(raw, qo, so, rows, cols, gs, sl)
+            rows, cols = q.shape
+            if packed:
+                rec, rb_bytes = pack_q8(q, sc, gs)
+                entries.append(ENTRY2.pack(KIND[kind], layer, rows, cols, 0, 0, 0, 0,
+                                           place(rec), len(rec), rb_bytes, 0))
+                continue
+            qb, sb = q.nbytes, sc.nbytes
+            q_off = place(q.tobytes())
+            s_off = place(sc.astype("<f4").tobytes())
+            entries.append(ENTRY.pack(KIND[kind], layer, rows, cols, q_off, qb, s_off, sb))
             continue
         q_off = place(raw[qo:qo + qb])
         s_off = place(raw[so:so + sb]) if so is not None else 0
         e = (KIND[kind], layer, rows, cols, q_off, qb, s_off, sb)
         entries.append(ENTRY2.pack(*e, 0, 0, 0, 0) if packed else ENTRY.pack(*e))
 
-    hdr = struct.pack("<II7iiii", BLOB_MAGIC, 2 if packed else BLOB_VERSION, dim, hidden, L, H, KV, V, S,
-                      gs, len(tensors), shared)
+    hdr = struct.pack("<II7iiii", BLOB_MAGIC, 2 if packed else BLOB_VERSION, dim, h1 - h0, L, Hl, KVl,
+                      v1 - v0, S, gs, len(tensors), 0 if tp else shared)
     hdr += b"".join(entries)
-    hdr += b"\0" * (HDR_BYTES - len(hdr))
+    if len(hdr) > HDR_BYTES - TP_FMT.size:
+        sys.exit("header too small for tensor table and TP block")
+    hdr += b"\0" * (HDR_BYTES - TP_FMT.size - len(hdr))
+    hdr += TP_FMT.pack(TP_MAGIC, N, rank, hs, H, KV, hidden, V, h0, v0, q0) if tp else b"\0" * TP_FMT.size
     with open(out_path, "wb") as f:
         f.write(hdr)
         f.write(body)
         f.write(b"\0" * ((-len(body)) % ALIGN))
-    print(f"{out_path}: v{2 if packed else 1} dim={dim} hidden={hidden} layers={L} heads={H}/{KV} vocab={V} "
+    tpinfo = f" tp={rank}/{N} heads={Hl}/{KVl} hidden=[{h0},{h1}) vocab=[{v0},{v1}) q=[{q0},{q1})" if tp else ""
+    print(f"{out_path}: v{2 if packed else 1} dim={dim} hidden={hidden} layers={L} heads={H}/{KV} vocab={V}{tpinfo} "
           f"seq_len={S} gs={gs} shared={shared} tensors={len(tensors)} "
           f"bytes={HDR_BYTES + len(body)}")
 
