@@ -2,7 +2,7 @@
 //
 // Each rank owns an RX area of TP_RX_BYTES (layout below). Peers write into it;
 // the owner only reads it (and clears its flags at startup).
-//   [0, TP_DATA_BYTES)     all-reduce data: set s (0/1), slot j: (s * (NMAX-1) + j) * slot_bytes
+//   [0, TP_DATA_BYTES)     all-reduce data: set s (0/1), slot j: (s * (N-1) + j) * slot_bytes
 //   TP_FLAGS_OFF + ...     flag lines (64 B): kind k, set s, slot j
 //   TP_BAR_OFF + 64 * r    barrier / handshake slot written by rank r
 //   TP_TOP1_OFF + ...      top-1 payload lines: set s, slot j (8 B per sequence)
@@ -108,7 +108,7 @@ uintptr_t tp_gather_addr(void) { return gather_of(); }
 
 // ------------------------------------------------------------------ layout
 static int slot_of(int sender, int receiver) { return (sender - receiver - 1 + 2 * tp_n) % tp_n; }
-static uintptr_t data_off(int set, int j) { return ((uintptr_t)set * (NMAX - 1) + (uintptr_t)j) * slot_bytes; }
+static uintptr_t data_off(int set, int j) { return ((uintptr_t)set * (uintptr_t)(tp_n - 1) + (uintptr_t)j) * slot_bytes; }
 static uintptr_t flag_off(int kind, int set, int j) { return TP_FLAGS_OFF + (((uintptr_t)kind * 2 + (uintptr_t)set) * (NMAX - 1) + (uintptr_t)j) * 64; }
 static uintptr_t top1_off(int set, int j) { return TP_TOP1_OFF + ((uintptr_t)set * (NMAX - 1) + (uintptr_t)j) * TP_TOP1_LINE; }
 static uintptr_t bar_off(int r) { return TP_BAR_OFF + 64 * (uintptr_t)r; }
@@ -164,7 +164,7 @@ int tp_init(int n, int rank, size_t slot_floats, int max_b, const char *shm_path
     if (n == 1) return 0;
     if (n < 2 || n > NMAX - 1 + 1 || rank < 0 || rank >= n) { plat_printf("tp: bad N=%d rank=%d\n", n, rank); return 1; }
     slot_bytes = (slot_floats * sizeof(float) + 63) & ~(size_t)63;
-    if (2 * (size_t)(NMAX - 1) * slot_bytes > TP_DATA_BYTES) {
+    if (2 * (size_t)(n - 1) * slot_bytes > TP_DATA_BYTES) {
         plat_printf("tp: all-reduce payload %lu B too large for the RX area\n", (unsigned long)slot_bytes);
         return 1;
     }
