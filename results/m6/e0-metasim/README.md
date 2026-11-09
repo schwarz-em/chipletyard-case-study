@@ -13,6 +13,8 @@ in midas FASEDTargetConfigs.scala). Bench: `bench/dma_paths.c -DDRAM_ONLY -DN=26
 | C | 32 | 32 | 4 (quad model, 1 KiB interleave) | 33710 | 7.77 |
 | D | 32 | 32 | 1, HBM queue/window 32 (built 8 elsewhere) | 33921 | 7.72 |
 | E | 128 | 128 | 1, HBM queue/window 32 | 33190 | 7.89 |
+| F | 32 | 32 | 4, queue/window 32 | 33450 | 7.83 |
+| G | 128 | 128 | 4, queue/window 32 | 32903 | 7.96 |
 
 A equals the baseline and C equals B, cycle for cycle: outstanding depth 32 -> 128 changes
 nothing; the single-channel HBM model is the cap. B.conf = A.conf with chAddr at bit 10
@@ -27,3 +29,11 @@ HBM timing under this address map (hypothesis, not tested). The bank field start
 so a sequential stream issues 1 KiB of 32-B column reads to one bank group, and tCCDL = 4
 cycles allows at most 32 B / 4 = 8 B/cycle. The map is runtime-programmable (mm_bankAddr_*),
 so a finer bank-group interleave can be tested on the D or E binary without a rebuild.
+
+F and G (4 channels + queue 32, FG.conf) do not go past 8 B/cycle either, so the bank-group
+hypothesis above is not the cap. The cap is the target's memory port: the chiplet's
+AXI4 memory port is 64 bits (FireSim-generated.sv: `mem_axi4_0_w_bits_data [63:0]`;
+rocket-chip WithDefaultMemPort uses MemoryBusKey.beatBytes = 8), i.e. at most 8 B/cycle at
+1 GHz. Every variant past the 8-deep FASED queue sits at 7.7-8.0 B/cycle = 96-99% of it.
+Summary of the stream's limits: FASED HBM queue depth 8 -> 4.4 B/cycle; memory port width
+8 B -> 8 B/cycle; mempress outstanding depth and HBM channel count matter only through those.
