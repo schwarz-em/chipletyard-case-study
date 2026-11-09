@@ -9,6 +9,7 @@ case $1 in
   A) GEN=$G/corigine_mimicturbo_gt-firesim-FireSim-IrisStudy4MBMP128FireSimConfig-WithFuncModelLimits128_HBM2FRFCFS16GBDualPC_BaseCorigineMimicTurboGTConfig;;
   C) GEN=$G/corigine_mimicturbo_gt-firesim-FireSim-IrisStudy4MBFireSimConfig-WithHBMQuadChannel_HBM2FRFCFS16GBDualPC_BaseCorigineMimicTurboGTConfig;;
   D) GEN=$G/corigine_mimicturbo_gt-firesim-FireSim-IrisStudy4MBFireSimConfig-WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseCorigineMimicTurboGTConfig;;
+  E) GEN=$G/corigine_mimicturbo_gt-firesim-FireSim-IrisStudy4MBMP128FireSimConfig-WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseCorigineMimicTurboGTConfig;;
   B) GEN=$G/corigine_mimicturbo_gt-firesim-FireSim-IrisStudy4MBMP128FireSimConfig-WithFuncModelLimits128_WithHBMQuadChannel_HBM2FRFCFS16GBDualPC_BaseCorigineMimicTurboGTConfig;;
 esac
 ELF=$(readlink -f "$2"); CONF=$(readlink -f "$3"); MAXC=${4:-200000000}
