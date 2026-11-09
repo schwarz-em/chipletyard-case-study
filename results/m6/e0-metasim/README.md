@@ -47,3 +47,11 @@ the outstanding limit binds now) and writes 13.4. With 128 outstanding, reads an
 both reach ~13.7 B/cycle. The next cap (~13.7) is not identified; candidates are the
 32-entry HBM queue, HBM timing under the address map, and the bypass path. Not tested: the
 32-B port with the 8-deep FASED queue of the F2 images.
+
+Functional check of the wide-port config (variant I metasim; tiny, B=1, 4 steps, KERNELS=vme,
+STAGE=mempress, built for a 4 MiB scratchpad): C=0 (all 156,672 B of weights streamed from HBM
+each step) and Cmax (all resident) both pass K1. RECB is identical across C and identical to
+the M5 gate-4 metasim (md5 b07eba99). Step DMA busy at C=0 is about 14.6k cycles for 156,672 B
+(about 10.7 B/cycle while decoding). This configuration is what the f2_iris_study_{16,8}mb_m6
+builds use (chipyard-iris-cg study/iris-m6-widemem 96a3730b, firesim study/hbm-f2pcim-m6
+beee22d1, on firesim-aws's manager).
