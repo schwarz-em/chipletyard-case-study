@@ -33,10 +33,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=32)
     ap.add_argument("--hbm-bytes", type=float, default=None, help="override hbm_bytes (B/cycle)")
+    ap.add_argument("--params", action="append", default=[],
+                    help="extra params YAML in tools/perfmodel/params, loaded last (e.g. iris_m6.yaml)")
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "m4", "predict-fpga.csv"))
     a = ap.parse_args()
     pdir = os.path.join(ROOT, "tools", "perfmodel", "params")
-    hw = HW.load(os.path.join(pdir, "iris_nominal.yaml"), os.path.join(pdir, "iris_measured.yaml"))
+    hw = HW.load(os.path.join(pdir, "iris_nominal.yaml"), os.path.join(pdir, "iris_measured.yaml"),
+                 *[os.path.join(pdir, x) for x in a.params])
     if a.hbm_bytes:
         hw = hw.with_(hbm_bytes=a.hbm_bytes)
     wl = Workload.from_blob(os.path.join(ROOT, "models", "blob", "stories15M.lbm"))

@@ -1,0 +1,8 @@
+# The "m6" F2 images (results/m6/e0-metasim, plans/M6-first-tests.md): 32-B memory port,
+# FASED HBM queue/window 32, mempress and FASED at 128 outstanding. Load after iris_measured.yaml.
+# The stream cap here is set by the measured rate, not by Little's law: the old
+# hbm_rtt = 232 was a fit to a queue-depth cap (FASED queue 8), not a real round trip.
+# Values are metasim (variant I); replace with F2 numbers after M6 test 1.
+hbm_bytes:          {value: 13.7, unit: B/cycle, source: "metasim variant I: 256 KiB dram->spad 13.69, spad->dram 13.75 (results/m6/e0-metasim)"}
+hbm_rtt:            {value: 96, unit: cycles, source: "metasim variant H: 32 req x 32 B / 10.70 B/cycle (32 outstanding, 32-B port, queue 32)"}
+dma_outstanding:    {value: 128, unit: requests, source: "m6 build: WithMemPressOutstanding(128)"}
