@@ -15,7 +15,7 @@
 # Expected per run: PLACE line, FWD/DMA per step, WAIT per phase, TOTAL; all runs
 # of one B must have identical RECB lines (tools: m4_parse.py, golden/check.py).
 set -eo pipefail
-H="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; R="$(dirname "$H")"; O="$H/build-fpga/m4"
+H="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; R="$(dirname "$H")"; O="${OUT:-$H/build-fpga/m4}"   # OUT=<dir> to build elsewhere (M6 reuses this script)
 source /scratch/schwarzem/chipyard-study-iris/env.sh >/dev/null 2>&1 || true
 set -u
 PY="$R/.venv/bin/python -I"; NAMES=(bos short short2 long); STEPS=32
