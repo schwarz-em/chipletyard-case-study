@@ -55,3 +55,19 @@ the M5 gate-4 metasim (md5 b07eba99). Step DMA busy at C=0 is about 14.6k cycles
 (about 10.7 B/cycle while decoding). This configuration is what the f2_iris_study_{16,8}mb_m6
 builds use (chipyard-iris-cg study/iris-m6-widemem 96a3730b, firesim study/hbm-f2pcim-m6
 beee22d1, on firesim-aws's manager).
+
+F2 images built from this configuration by firesim-aws (2026-11-09). Both meet timing; AWS
+registration was pending at the time of writing.
+
+| Image | AGFI | Clock | WNS | WHS | URAM | LUT |
+|---|---|---|---|---|---|---|
+| f2_iris_study_16mb_m6 | agfi-029f42fd1d83d4985 | 35 MHz | +0.032 | +0.010 | 512 (53%) | 52.8% |
+| f2_iris_study_8mb_m6 | agfi-0ab77748328b27ec7 | 40 MHz | +0.038 | +0.009 | 256 | 52.8% |
+
+- Source: chipyard-iris-cg study/iris-m6-widemem 96a3730b with firesim study/hbm-f2pcim-m6
+  beee22d1, both local on the manager. That is the _cg base plus the D2D ring-fix driver.
+- Platform config: WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig.
+- Runtime conf: hbm2-FRFCFS-2000-OP-REFSB-1ch-q32.conf, the 1ch conf with window and
+  queue set to 32.
+- The _cg images (M3-M5) are unchanged and remain the reference for the 4.4 B/cycle
+  configuration.
