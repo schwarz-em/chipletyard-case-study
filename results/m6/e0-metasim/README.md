@@ -15,6 +15,8 @@ in midas FASEDTargetConfigs.scala). Bench: `bench/dma_paths.c -DDRAM_ONLY -DN=26
 | E | 128 | 128 | 1, HBM queue/window 32 | 33190 | 7.89 |
 | F | 32 | 32 | 4, queue/window 32 | 33450 | 7.83 |
 | G | 128 | 128 | 4, queue/window 32 | 32903 | 7.96 |
+| H | 32 | 32 | 1, queue/window 32, 32-B memory port | 24490 (write 19531) | 10.70 (write 13.42) |
+| I | 128 | 128 | 1, queue/window 32, 32-B memory port | 19142 (write 19057) | 13.69 (write 13.75) |
 
 A equals the baseline and C equals B, cycle for cycle: outstanding depth 32 -> 128 changes
 nothing; the single-channel HBM model is the cap. B.conf = A.conf with chAddr at bit 10
@@ -37,3 +39,11 @@ rocket-chip WithDefaultMemPort uses MemoryBusKey.beatBytes = 8), i.e. at most 8 
 1 GHz. Every variant past the 8-deep FASED queue sits at 7.7-8.0 B/cycle = 96-99% of it.
 Summary of the stream's limits: FASED HBM queue depth 8 -> 4.4 B/cycle; memory port width
 8 B -> 8 B/cycle; mempress outstanding depth and HBM channel count matter only through those.
+
+H and I (`IrisStudy4MBWideMem[MP128]FireSimConfig` = WithEdgeDataBits(256): mbus and AXI4
+memory port 32 B, confirmed `mem_axi4_0_w_bits_data [255:0]`; D.conf) widen the port.
+With 32 outstanding, reads reach 10.7 B/cycle (32 x 32 B / 10.7 = ~96-cycle round trip:
+the outstanding limit binds now) and writes 13.4. With 128 outstanding, reads and writes
+both reach ~13.7 B/cycle. The next cap (~13.7) is not identified; candidates are the
+32-entry HBM queue, HBM timing under the address map, and the bypass path. Not tested: the
+32-B port with the 8-deep FASED queue of the F2 images.
