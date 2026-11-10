@@ -1,6 +1,6 @@
 # Experiments that motivate RTL-level chiplet simulation
 
-Status: draft, 2026-11-06; **rev 2 with measured parameters 2026-11-07** (next section). Derived from the M1 analytical model (`tools/perfmodel`). The model's numbers come
+Status: draft, 2026-11-06; **rev 2 with measured parameters 2026-11-07**; **rev 3 (E0 measured, GPT-OSS workload) 2026-11-09**. Read rev 3 first. Derived from the M1 analytical model (`tools/perfmodel`). The model's numbers come
 from nominal and assumed parameters (`tools/perfmodel/params/iris_nominal.yaml`), so everything below is a
 hypothesis to test, not a result.
 
@@ -62,6 +62,77 @@ The table below (M1 section) came from nominal rates. M3 measured the kernels in
 2. **E6 on one chiplet: `perfect` vs `pipelined` vs FPGA over weights/SRAM** (M4 + the 16 MiB bitstream, which is building).
 3. **Attention kernel fix** (M3 follow-up), because it moves H1/H4/H5/H6.
 4. Multi-chip E2 and E3 next. E3 is more interesting now: effective D2D (~1.5 B/cycle at 32 outstanding) vs effective HBM (4.4) is a 3× gap, not 5×. Then E1/E4/E5, which the measured model expects to be small.
+
+## Rev 3 (2026-11-09): E0 measured, H1 nearly settled, GPT-OSS becomes the vehicle
+
+### E0 corrected: the HBM cap was FASED's queue, then the memory port, not the copy engine
+Rev 2 attributed the 4.4 B/cycle stream to the copy engine's 32 outstanding requests. The E0 metasim (`results/m6/e0-metasim/README.md`) shows that's wrong. Results are for 256 KiB dram→spad:
+
+| Variant | B/cycle |
+|---|---|
+| baseline | 4.42 |
+| 128 outstanding (MP128 + FASED limit 128) | **4.42**: no change |
+| 4 HBM channels | 7.77 |
+| HBM queue 32 (1 channel) | 7.72 |
+| queue 32 + 128 outstanding | 7.89 |
+| 32-B memory port + queue 32 | 10.70 |
+| 32-B port + queue 32 + 128 outstanding ("m6") | **13.69** (spad→dram 13.75) |
+
+- **First limit: FASED's HBM model** is built with an 8-entry scheduler window and transaction queue. Four channels "help" only because they bring four times the queue space.
+- **Second limit: the chiplet's AXI4 memory port**, 64 bits wide (8 B/cycle).
+- **F2 agrees with metasim.** Test 1 (`results/m6/stream-f2/`):
+  - m6 streams at 13.7 B/cycle, cycle-exact with metasim;
+  - the old `_cg` image at about 4.2 B/cycle (61083 cycles for 256 KiB), the first F2 measurement of the path every M3–M5 run used.
+- **The argument for RTL gets stronger:** the limit sat in a place no component model would have represented. A model fed "8 B/cycle per channel", or "outstanding × RTT", is wrong in both cases, and the fix (queue depth, port width) is invisible at that level.
+- **A second RTL-only finding came with it.** The 32-B port made FASED insert a host-side width converter. rocket-chip's AXI4ToTL with a non-power-of-2 `maxFlight` then mislabels AXI IDs, and F2's out-of-order host DRAM swaps read data between them. The result: whole 32-B beats corrupted, nondeterministically. Metasim with in-order host memory never shows it (`results/m6/hbm-investigation/README.md`). The fix is in FASED (`maxFlight` rounded up to a power of 2). The fixed image is being built.
+
+### H1 on m6: SRAM capacity stops mattering at B = 1
+- **Measured on the old hardware.** M4 on `_cg` (4.4 B/cycle), stories15M, B = 1:
+  - all spilled: 4.27M cycles/token;
+  - 16 MiB resident: 2.33M cycles/token.
+
+  That's a **1.8×** gain from SRAM.
+- **Predicted for m6.** The model (`params/iris_m6.yaml`: hbm_bytes 13.7, hbm_rtt 96, dma_outstanding 128) gives 1.97M vs 1.94M cycles/token, about **1.0×**. The m6 F2 capacity sweep waits for the fixed image.
+- **Why:** at B = 1, int8 weights are about 1 byte per MAC. The GEMV kernel consumes about 8.6 B/cycle (8.6 MAC/cycle, M3), so HBM at 13.7 B/cycle out-runs compute. Double-buffered staging already overlaps the DMA with compute. Once HBM is faster than the kernel, resident SRAM only saves DMA time that was already hidden.
+- **Resident weights are not free (H2).** Compute reads only the TCM, so resident weights are still copied spad→TCM, at about 31 B/cycle, by the same copy engine.
+- **What this means for the study's question:** SRAM capacity is worth something only while HBM bandwidth is below what the kernel consumes. The ratio of **kernel rate to HBM bandwidth** decides the answer, not either one alone.
+- **Two consequences:**
+  1. Every M6 sweep should run at two bandwidth points. The same m6 image with the 8-entry runtime HBM conf should fall back to about 4.4 B/cycle, but that's unmeasured for the 32-B port, so check it in metasim first.
+  2. **A faster GEMV kernel (an M7 lever) makes decode memory-bound again,** and SRAM matters again. It's the same mechanism as rev 2's attention what-if, but on the phase that carries most of the bytes.
+
+### The workload moves to one GPT-OSS layer (plans/M6.md)
+stories15M (15 MB) fits in a 16 MiB scratchpad, so its capacity curve is mostly the classifier. M6 runs one real layer of gpt-oss-20b, then 120b, with:
+- real weights at Q8_0;
+- real input activations and KV, dumped from Hugging Face on storev's CPU;
+- three routing modes: `model` (the layer's own router), `fixed` and `uniform` (best- and worst-case bounds);
+- the classifier as its own piece.
+
+The changes to this document's hypotheses:
+- **Capacity is per layer.** Decode reads each weight once per token. Between two uses of layer *l*, nearly the whole model streams through, so a cache smaller than the model gets no hits. The best static policy pins a fixed subset, and a one-layer run gets C_chip / L of it.
+  - For 20B on 16 MiB that's about 0.67 MiB per layer, against 142 MB read per token.
+  - So the single-chip curve at real SRAM sizes will be near-flat whatever the bandwidth.
+  - M6 also sweeps hypothetical larger per-layer budgets, labelled as such.
+- **H5 (multi-chip scaling) gets more interesting.** With TP over N chips, each holds 1/N of the layer, so the same per-chip SRAM covers N times more of it. M6 runs N = 3 (M5's direct all-reduce) and N = 4 (a new ring all-reduce over neighbours only).
+- **E1, E2 and E5 move to GPT-OSS.** Their stories42M setup is replaced. Each layer has two 11.5 KB all-reduces against 142 MB of weight streaming at B = 1, so E1's contention case (a collective while HBM streams) is the natural regime.
+
+### New experiments (M7 candidates)
+- **E7. Dynamic expert caching vs static placement.**
+  - **Why caching can work for MoE but not for dense models:** a token uses 4 of 32 (or 128) experts per layer. Between two uses of the same expert, only the *active* weights of other layers stream through, not the whole model. If routing has locality (hot experts, repeats across tokens), an LRU or router-triggered prefetch into SRAM can hit, where a dense model can't.
+  - **What the model assumes:** static placement only.
+  - **What RTL adds:** the hit rate depends on real routing, and the swap cost depends on the same copy engine and HBM path as the stream (H2). Whether a swap can be hidden behind the router's decision latency is a timing question.
+  - **Runs:** `model` routing against the `fixed` and `uniform` bounds, with static placement (M6) vs a dynamic expert cache.
+- **E8. Expert parallelism vs tensor parallelism for MoE.**
+  - **The two options:**
+    - TP (M6): every chip reads 1/N of each chosen expert, which balances the work.
+    - EP: whole experts per chip. At B = 1 the 4 chosen experts land unevenly, so some chips idle while others stream up to 4 experts. No communication happens inside an expert.
+  - **This is the most natural E2 setup:** the imbalance comes from real routing, not an artificial handicap. The step time is set by the most-loaded chip, and the barrier wait exposes it.
+  - **What the model assumes:** balanced SPMD.
+  - **Runs:** N = 4, both mappings, B ∈ {1, 4}, real routing.
+
+### Revised priorities
+1. **Fixed m6 image validated; the M6 GPT-OSS layer port, single chip and N = 3/4** (plans/M6.md). This covers H1 at two bandwidths, H4, H5 and E6.
+2. **The m6 stories15M capacity sweep** (test 2 in `plans/M6-first-tests.md`), to confirm H1's ≈ 1.0× on hardware.
+3. **M7:** E7 and E8, then E1/E2/E5 on GPT-OSS, and the kernel-rate lever.
 
 ## What the model predicts (M1)
 
