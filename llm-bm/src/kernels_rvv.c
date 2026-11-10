@@ -346,69 +346,97 @@ void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
 
 // GPT-OSS attention (plans/M6.md S2): k_attention above plus the sink logit
 // (joins max and sum, then dropped) and a sliding window [t0, pos].
+// M6 F2 hang (results/m6/diag3): with T past ~2048 one kv head's K (64 rows x T x 4 B)
+// exceeds the 512 KiB L2, the kv_mul q heads that share it thrash the L2, and the
+// study SoC deadlocks (no staging, VME or mempress needed). So attention is tiled
+// over T: per kv group, each tile of ATT_TILE timesteps serves all of the group's
+// heads before the next tile, keeping the working set (K + V tile, ~256 KiB) well
+// inside L2. Every per-element operation keeps its order (scores per t; the max of
+// the same set; exp/sum in t order; V accumulation in t order, spilled to xb
+// between tiles as exact fp32), so results are bit-identical to the untiled kernel.
+#ifndef ATT_TILE
+#define ATT_TILE 512                    // multiple of VLMAX (64 at zvl256b, e32m8)
+#endif
 void k_attention_sink(float *xb_all, int ldx, const float *q_all, int ldq,
                       const float *kcache, const float *vcache, int seq_stride,
                       float *att_all, int pos, int n_heads, int kv_mul, int head_size, int kv_dim,
                       int h0, int h1, int B, const float *sinks, int window) {
     const float inv_sqrt = 1.0f / sqrtf(head_size);
     const int ts = window > 0 && pos - window + 1 > 0 ? pos - window + 1 : 0;
+    const size_t vlmax = __riscv_vsetvlmax_e32m8();
+    const vuint32m8_t lane = __riscv_vid_v_u32m8(vlmax);
+    float hmax[128], hinv[128];             // per head (n_heads <= 128)
     for (int b = 0; b < B; b++) {
         const float *kc = kcache + (long)b * seq_stride * kv_dim;
         const float *vc = vcache + (long)b * seq_stride * kv_dim;
-        for (int h = h0; h < h1; h++) {
-            BC(2, ((uint64_t)b << 16) | h); BC(3, 1);
-            const float *q = q_all + (long)b * ldq + h * head_size;
-            float *att = att_all + ((long)b * n_heads + h) * seq_stride;
-            const int kvo = (h / kv_mul) * head_size;
+        for (int g0 = h0; g0 < h1;) {
+            const int g1 = (g0 / kv_mul + 1) * kv_mul < h1 ? (g0 / kv_mul + 1) * kv_mul : h1;   // heads of one kv group
+            const int kvo = (g0 / kv_mul) * head_size;
             const float *kt = kc + (long)kvo * seq_stride;
-            // M6 gate 4 (F2 hang): the running max is kept in registers (vfmax, tail
-            // undisturbed) instead of re-reading att with vle32 + vfredmax right after
-            // the vse32 that wrote it; max is order-independent, so results are unchanged.
-            // Chunks are full VLMAX whenever the padded row (seq_stride) has room: the
-            // lanes past pos are masked (-inf scores, zero weights). Only a chunk that
-            // would run past seq_stride uses a partial vl (M6 gate 4 F2 hang hunt).
-            const size_t vlmax = __riscv_vsetvlmax_e32m8();
-            const vuint32m8_t lane = __riscv_vid_v_u32m8(vlmax);
-            vfloat32m8_t vmx = __riscv_vfmv_v_f_f32m8(-INFINITY, vlmax);
-            for (int t0 = ts; t0 <= pos;) {
-                const size_t vl = t0 + (int)vlmax <= seq_stride ? vlmax : __riscv_vsetvl_e32m8(pos + 1 - t0);
-                vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vl);
-                for (int d = 0; d < head_size; d++)
-                    acc = __riscv_vfmacc_vf_f32m8(acc, q[d], __riscv_vle32_v_f32m8(kt + (long)d * seq_stride + t0, vl), vl);
-                vfloat32m8_t sc = __riscv_vfmul_vf_f32m8(acc, inv_sqrt, vl);
-                const vbool4_t past = __riscv_vmsgeu_vx_u32m8_b4(lane, (uint32_t)(pos + 1 - t0), vl);
-                sc = __riscv_vfmerge_vfm_f32m8(sc, -INFINITY, past, vl);
-                __riscv_vse32_v_f32m8(att + t0, sc, vl);
-                vmx = __riscv_vfmax_vv_f32m8_tu(vmx, vmx, sc, vl);
-                t0 += vl;
+            BC(2, ((uint64_t)b << 16) | g0); BC(3, 1);
+            // pass A: scores (masked full-VLMAX chunks, as before) and per-head max
+            for (int h = g0; h < g1; h++) hmax[h] = sinks[h];
+            for (int tt = ts; tt <= pos; tt += ATT_TILE) {
+                const int te = tt + ATT_TILE - 1 < pos ? tt + ATT_TILE - 1 : pos;
+                for (int h = g0; h < g1; h++) {
+                    const float *q = q_all + (long)b * ldq + h * head_size;
+                    float *att = att_all + ((long)b * n_heads + h) * seq_stride;
+                    vfloat32m8_t vmx = __riscv_vfmv_v_f_f32m8(-INFINITY, vlmax);
+                    for (int t0 = tt; t0 <= te;) {
+                        const size_t vl = t0 + (int)vlmax <= seq_stride ? vlmax : __riscv_vsetvl_e32m8(pos + 1 - t0);
+                        vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vl);
+                        for (int d = 0; d < head_size; d++)
+                            acc = __riscv_vfmacc_vf_f32m8(acc, q[d], __riscv_vle32_v_f32m8(kt + (long)d * seq_stride + t0, vl), vl);
+                        vfloat32m8_t sc = __riscv_vfmul_vf_f32m8(acc, inv_sqrt, vl);
+                        const vbool4_t past = __riscv_vmsgeu_vx_u32m8_b4(lane, (uint32_t)(pos + 1 - t0), vl);
+                        sc = __riscv_vfmerge_vfm_f32m8(sc, -INFINITY, past, vl);
+                        __riscv_vse32_v_f32m8(att + t0, sc, vl);
+                        vmx = __riscv_vfmax_vv_f32m8_tu(vmx, vmx, sc, vl);
+                        t0 += vl;
+                    }
+                    vfloat32m1_t mx = __riscv_vle32_v_f32m1(&hmax[h], 1);
+                    mx = __riscv_vfredmax_vs_f32m8_f32m1(vmx, mx, vlmax);
+                    hmax[h] = vfirst_f32(mx);
+                }
             }
             BC(3, 2);
-            vfloat32m1_t mx = __riscv_vle32_v_f32m1(&sinks[h], 1);     // no vfmv.s.f (F2 hang class)
-            mx = __riscv_vfredmax_vs_f32m8_f32m1(vmx, mx, vlmax);
-            BC(3, 3);
-            const float m = vfirst_f32(mx);
-            float se, sx = sinks[h] - m;
-            k_vexp(&se, &sx, 1);
-            vfloat32m1_t sum = __riscv_vle32_v_f32m1(&se, 1);
-            __asm__ volatile("fence rw, rw" ::: "memory");        // att stores before the reloads
-            for (int t = ts; t <= pos;) {             // same chunking as the scores
-                const size_t vl = t + (int)vlmax <= seq_stride ? vlmax : __riscv_vsetvl_e32m8(pos + 1 - t);
-                vfloat32m8_t e = vexp_f32m8(__riscv_vfsub_vf_f32m8(__riscv_vle32_v_f32m8(att + t, vl), m, vl), vl);
-                const vbool4_t past = __riscv_vmsgeu_vx_u32m8_b4(lane, (uint32_t)(pos + 1 - t), vl);
-                e = __riscv_vfmerge_vfm_f32m8(e, 0.0f, past, vl);
-                __riscv_vse32_v_f32m8(att + t, e, vl);
-                sum = __riscv_vfredusum_vs_f32m8_f32m1(e, sum, vl);
-                t += vl;
+            __asm__ volatile("fence rw, rw" ::: "memory");
+            // pass B: exp and sum per head (att rows only: 8 KiB each)
+            for (int h = g0; h < g1; h++) {
+                float *att = att_all + ((long)b * n_heads + h) * seq_stride;
+                const float m = hmax[h];
+                float se, sx = sinks[h] - m;
+                k_vexp(&se, &sx, 1);
+                vfloat32m1_t sum = __riscv_vle32_v_f32m1(&se, 1);
+                for (int t = ts; t <= pos;) {
+                    const size_t vl = t + (int)vlmax <= seq_stride ? vlmax : __riscv_vsetvl_e32m8(pos + 1 - t);
+                    vfloat32m8_t e = vexp_f32m8(__riscv_vfsub_vf_f32m8(__riscv_vle32_v_f32m8(att + t, vl), m, vl), vl);
+                    const vbool4_t past = __riscv_vmsgeu_vx_u32m8_b4(lane, (uint32_t)(pos + 1 - t), vl);
+                    e = __riscv_vfmerge_vfm_f32m8(e, 0.0f, past, vl);
+                    __riscv_vse32_v_f32m8(att + t, e, vl);
+                    sum = __riscv_vfredusum_vs_f32m8_f32m1(e, sum, vl);
+                    t += vl;
+                }
+                hinv[h] = 1.0f / vfirst_f32(sum);
             }
-            __asm__ volatile("fence rw, rw" ::: "memory");        // vector att stores before scalar att[t] reads
+            BC(3, 3);
+            __asm__ volatile("fence rw, rw" ::: "memory");
+            // pass C: weighted V sum, tile by tile over the group's heads
+            const size_t vh = __riscv_vsetvl_e32m8(head_size);
+            for (int tt = ts; tt <= pos; tt += ATT_TILE) {
+                const int te = tt + ATT_TILE - 1 < pos ? tt + ATT_TILE - 1 : pos;
+                for (int h = g0; h < g1; h++) {
+                    const float *att = att_all + ((long)b * n_heads + h) * seq_stride;
+                    float *xo = xb_all + (long)b * ldx + h * head_size;
+                    const float inv = hinv[h];
+                    vfloat32m8_t acc = tt == ts ? __riscv_vfmv_v_f_f32m8(0.0f, vh) : __riscv_vle32_v_f32m8(xo, vh);
+                    for (int t = tt; t <= te; t++)
+                        acc = __riscv_vfmacc_vf_f32m8(acc, att[t] * inv, __riscv_vle32_v_f32m8(vc + (long)t * kv_dim + kvo, vh), vh);
+                    __riscv_vse32_v_f32m8(xo, acc, vh);
+                }
+            }
             BC(3, 4);
-            const float inv = 1.0f / vfirst_f32(sum);
-            size_t vh = __riscv_vsetvl_e32m8(head_size);
-            vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vh);
-            for (int t = ts; t <= pos; t++)
-                acc = __riscv_vfmacc_vf_f32m8(acc, att[t] * inv, __riscv_vle32_v_f32m8(vc + (long)t * kv_dim + kvo, vh), vh);
-            __riscv_vse32_v_f32m8(xb_all + (long)b * ldx + h * head_size, acc, vh);
-            BC(3, 5);
+            g0 = g1;
         }
     }
 }

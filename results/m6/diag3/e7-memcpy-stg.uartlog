@@ -1,0 +1,76 @@
+Script started on 2026-11-10 11:25:16+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=32 +mm_transactionQueueDepth_0=32 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0   +macaddr0=00:12:6D:00:00:08 +niclog0=niclog0  +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=e7-memcpy-stg-e7-memcpy-stg.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE  +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_peer_1_0=loopback +d2d_peer_1_1=loopback +d2d_peer_2_0=loopback +d2d_peer_2_1=loopback +d2d_peer_3_0=loopback +d2d_peer_3_1=loopback +d2d_peer_4_0=loopback +d2d_peer_4_1=loopback +d2d_peer_5_0=loopback +d2d_peer_5_1=loopback +d2d_peer_6_0=loopback +d2d_peer_6_1=loopback +d2d_peer_7_0=loopback +d2d_peer_7_1=loopback +d2d_latency=3072 +fesvr-step-size=3072 +d2d_heartbeat=0 +loadmem-bin=*.img@0x04000000 +slotid=6 +permissive-off +prog0=e7-memcpy-stg-e7-memcpy-stg.riscv   && stty intr ^c" TERM="screen" TTY="/dev/pts/24" COLUMNS="80" LINES="24"]
+AFI ID for Slot  6: agfi-03368b7c40f7f38c6
+AFI PCI  Vendor ID: 0x1d0f, Device ID 0xf002
+Attached to BAR0 (OCL)
+Attached to BAR4 (PCIS)
+Stream buffer: 262144 bytes at va 0x7d06e1c00000 -> pa 0x855e00000
+Stream buffer: 262144 bytes at va 0x7d06e1a00000 -> pa 0x855c00000
+Stream buffer: 393216 bytes at va 0x7d06e1800000 -> pa 0x854600000
+Stream buffer: 393216 bytes at va 0x7d06e1600000 -> pa 0x854400000
+widget_registry_t::add_widget(HostStreamEngine)
+cpu2fpga: 2, fpga2cpu: 2
+UART0 is here (stdin/stdout).
+[D2D node 6 link 0] 387-bit tokens, 1 per beat, latency 3072 cycles (3072 beats), loopback
+[D2D node 6 link 1] 387-bit tokens, 1 per beat, latency 3072 cycles (3072 beats), loopback
+command line for program 0. argc=79:
++permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=32 +mm_transactionQueueDepth_0=32 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0 +macaddr0=00:12:6D:00:00:08 +niclog0=niclog0 +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=e7-memcpy-stg-e7-memcpy-stg.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_peer_1_0=loopback +d2d_peer_1_1=loopback +d2d_peer_2_0=loopback +d2d_peer_2_1=loopback +d2d_peer_3_0=loopback +d2d_peer_3_1=loopback +d2d_peer_4_0=loopback +d2d_peer_4_1=loopback +d2d_peer_5_0=loopback +d2d_peer_5_1=loopback +d2d_peer_6_0=loopback +d2d_peer_6_1=loopback +d2d_peer_7_0=loopback +d2d_peer_7_1=loopback +d2d_latency=3072 +fesvr-step-size=3072 +d2d_heartbeat=0 +loadmem-bin=*.img@0x04000000 +slotid=6 +permissive-off e7-memcpy-stg-e7-memcpy-stg.riscv 
+entered simulation flow execution
+finished waiting
+FireSim fingerprint: 0x46697265
+PCIM Peer Base Addr: 0x855e00000
+PCIM Peer Base Addr: 0x855c00000
+[loadmem] start loading binary e7-memcpy-stg-20b-L13.img at host offset 0x4000000
+[loadmem] binary done: 964208640 B in 103.611 s (9.31 MB/s)
+[FASED] Model 0 accepted 41 explicit runtime settings; hardware defaults disabled
+Commencing simulation.
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+[tsi-loadmem] drained 1652368 B in 0.181 s (9.12 MB/s); 0.829 s since bridge init
+gptoss: layer layer=13 full hidden=2880 heads=64/8 experts=4/32 steps=17 only=0 points=14
+PLACE C=0 resident=0 spilled=925758720 weights=925758720 chunks=20246 slot=48384 depth=2
+POINT 0 C=0 win=1 pos0=2048 B=1 route=1 only=0 place=0
+ROUTE 0 2048 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2048 2173eb77ae470462 c1febeb5 47348794
+FWD 2048 334412156
+DMA 313920587 0 141937920
+ROUTE 0 2049 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2049 b61635b4ee23f535 c1a36c18 472b51c3
+FWD 2049 334402381
+DMA 313826943 0 141937920
+ROUTE 0 2050 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2050 0b382180edafc71e c2119d95 472c8806
+FWD 2050 334426232
+DMA 313835099 0 141937920
+ROUTE 0 2051 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2051 9b25d740833832e3 bf53c340 4720398e
+FWD 2051 334385056
+DMA 313818468 0 141937920
+ROUTE 0 2052 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2052 1904fb3dff564d31 c1980c46 47300d12
+FWD 2052 334432882
+DMA 313832689 0 141937920
+ROUTE 0 2053 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2053 850bd82faa996b51 40b2586b 472e6219
+FWD 2053 334442855
+DMA 313834010 0 141937920
+ROUTE 0 2054 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2054 a6764e0eaff84ac0 c18971bc 47262cbe
+FWD 2054 334411851
+DMA 313833106 0 141937920
+ROUTE 0 2055 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2055 1e8a6a5f8b5ade77 c0fe083a 473033a8
+FWD 2055 334419314
+DMA 313822364 0 141937920
+ROUTE 0 2056 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2056 20419bc115dc3f0b c0415040 473061a2
+FWD 2056 334404625
+DMA 313814954 0 141937920
+H1WD 1 pos 2057 phase 5 bh 16 stage 3 bcseq 3612 consumed 28350 produced 28352 posted 131 marks 9 h1 3/28352 cyc 3390496207
+H1WD 2 pos 2057 phase 5 bh 16 stage 3 bcseq 3612 consumed 28350 produced 28352 posted 131 marks 9 h1 3/28352 cyc 3690496230
+H1WD 3 pos 2057 phase 5 bh 16 stage 3 bcseq 3612 consumed 28350 produced 28352 posted 131 marks 9 h1 3/28352 cyc 3990496272

@@ -1,0 +1,11 @@
+M6 attention-hang fix 3 (2026-11-10): attention tiled over T (ATT_TILE 512; per kv group, each tile serves all of the
+group's heads), keeping the per-kv-head working set (~256 KiB) inside the 512 KiB L2. Root cause per results/m6/diag3:
+the study SoC deadlocks when the q heads sharing a kv head thrash the L2 (one kv head's K = 512 KiB at T = 2048);
+no staging, mempress or VME needed. Fixes 1-2 (m6-attnfix, m6-attnfix2) only moved the hang.
+Spike (s13.txt, s12.txt): L13 pos 2048 B=1/4 x routes model/fixed x C 0/16 MiB, pos 128 B=1 model, L12: all identical
+to the gate-5 goldens.
+g4-L13-fix3: exact gate-4 config. stress-L13: 14 points x 17 steps. unstaged-b4: no staging, B=4, 3 routes.
+Gate 5/6 ELFs rebuilt (their SHA256SUMS).
+fbad6693e9b51d60b7e529cdd3ac8a40d32b5a2779f796b39423f236f74c6499  g4-L13-fix3.riscv
+ee1056709a09d601c25e25335f254aedd6e09046a38f782173def3a0cc4b91f4  stress-L13.riscv
+b1cf41269fba4e4331e42e7851270f6b6542dd4fe9e4e637278a36313b2f76b6  unstaged-b4.riscv
