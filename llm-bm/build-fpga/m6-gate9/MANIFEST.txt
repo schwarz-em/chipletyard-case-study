@@ -2,7 +2,7 @@ M6 gate 9 (plans/M6.md): multi-chip capacity sweep at the largest working N = 4 
 kernels (tiled attention, vfirst through memory, GOS_BC watchdog). Also stands in for a gate-8 rerun on final code
 (gate 8 ran pre-fix ELFs). 20B L13 TP shards models/gos/20b-L13-tp4-r<k-1>.img at host 0x04000000 (as gate 8).
 n4-c<k>.riscv: chip k. Args -w 1 -b 1,4 -r 0 -P 0 -C 0,4194304,8388608,16777216 -n 4: 8 points x 4 steps; the top C is
-clamped to 16 MiB - 512 KiB (TP RX area). Run once on q8 (m6d1_q8) and once on q32 (m6d1).
+clamped to 16 MiB - 512 KiB (TP RX area). Run once on q8 (m6d1_q8) and once on q32 (m6d1), +d2d_latency=83 (real link latency, as gate 8 and M5) +fesvr-step-size=3072.
 Pass: XH identical on all 4 chips at every step; FWD/COLL per chip; model rows layer-tp4 in results/m6/predict-gos.csv.
 99d4b6848d76e84b81050187d97954ce75a8bd8b8277744282475b709677ea3b  n4-c1.riscv
 1db5ee5147df7157ec90133c75a08c60223f780c8b2814a3fcebded242db04a0  n4-c2.riscv
