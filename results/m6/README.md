@@ -12,6 +12,7 @@ Plan: `plans/M6.md`. All numbers below are F2 target cycles: D1 image `f2_iris_s
 | 0a / 0b | PASS (m6fix cycle-identical; +loadmem-bin at 9.3 MB/s) |
 | 1 | semantics exact (fp64 9e-7 vs HF); Q8 layer output within the Q8 bound; top-4 agreement 271/272 (20B), 268/272 (120B) (`gate1/`) |
 | 2 | PASS: Spike staged runs identical to unstaged (`gate2/`) |
+| 3 | metasim (hbm-investigation, Ifix, pre-fix ELFs). Expert-only: ROUTE identical to Spike; RECX x[0] 1 ulp off (-15.072598 vs -15.0725975), sum\|x\| identical, so it passes the gate 4-6 rule (Saturn reduction order), not bit-exact. Attention-only: no output after PLACE for 10 h (killed at 14.6 h), probably the hart-0 wedge (untiled attention, no watchdog). Superseded by gates 4-6 on F2; not rerun (user: long runs go to F2, not metasim) |
 | 4 | PASS: placement points bit-identical; sum\|x\| within 5.7e-5 of Spike (`gate4-f2/`) |
 | 5 | 73 points: 0 FAIL/XDIFF (`gate5-f2/points.csv`). b3 is partial: it hung twice on q8, and 4 points from b3r pass (`points-b3r-partial.csv`); C = 0 and C = 4 MiB route model/fixed are missing |
 | 6 | complete: 27 points, 0 FAIL/XDIFF (`gate6-f2/points.csv`, `points-d4.csv`) |
