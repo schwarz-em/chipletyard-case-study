@@ -8,7 +8,7 @@
 set -eo pipefail
 N=$1; W=${2:-1}; B=${3:-4}; RT=${4:-0}
 H="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; R="$(dirname "$H")"
-BIN="$H/build/host/gptoss"; [ "$N" = 4 ] && BIN="$H/build/host/gptoss-ring"
+BIN="$H/build/host/gptoss"; [ "$N" = 4 ] && BIN="${RINGBIN:-$H/build/host/gptoss-ring}"
 O="$H/build/m6/tp/n$N-w$W-B$B-r$RT"; mkdir -p "$O"; : > "$O/shm"
 for r in $(seq 0 $((N-1))); do
   stdbuf -oL "$BIN" "$R/models/gos/20b-L13-tp$N-r$r.gos" -T $N -R $r -M "$O/shm" -w $W -b $B -r $RT -q \

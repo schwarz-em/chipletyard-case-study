@@ -1,0 +1,11 @@
+Gate 8 N=4 hang hunt, try 5 (2026-11-10). Same args/images as ../MANIFEST.txt; all with -DGOS_TRACE_POS=2059.
+n4ready-c<k>: N=4 ring + TP_RING_READY (receiver-ready handshake to the left neighbour; data is only written while the receiver is inside the all-reduce). Images tp4-r<k-1>, ring wiring as try 4.
+n3ring-c<k>: N=3 with the RING all-reduce (TP_RING) on M5's all-pairs wiring (uses only the ring links r->r+1). Images tp3-r<k-1>.
+Question: does N=3-ring hang (-> ring code) and does N=4-ready run clean (-> inbound D2D writes during compute)?
+5752e0d6e6843cd6  llm-bm/build-fpga/m6-gate8/try5/n3ring-c1.riscv
+c2be37af271e6ec8  llm-bm/build-fpga/m6-gate8/try5/n3ring-c2.riscv
+f934ba13e89d1568  llm-bm/build-fpga/m6-gate8/try5/n3ring-c3.riscv
+87783d1b6e43a8ef  llm-bm/build-fpga/m6-gate8/try5/n4ready-c1.riscv
+4252e996618d6916  llm-bm/build-fpga/m6-gate8/try5/n4ready-c2.riscv
+518b0835e96113c2  llm-bm/build-fpga/m6-gate8/try5/n4ready-c3.riscv
+4caeeac76d7dd7a8  llm-bm/build-fpga/m6-gate8/try5/n4ready-c4.riscv

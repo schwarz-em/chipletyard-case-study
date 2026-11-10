@@ -395,6 +395,21 @@ void tp_ring_allreduce_add(int which, float *x, const float *part, size_t count,
     #define CH0(c) ((size_t)(c) * cs)
     #define CHN(c) (CH0(c) >= count ? 0 : (CH0(c) + cs > count ? count - CH0(c) : cs))
     #define SLOT(j) ((((uintptr_t)set * (uintptr_t)(2 * N - 2)) + (uintptr_t)(j)) * cs * sizeof(float))
+#ifdef TP_RING_READY
+    // Gate 8 N=4 hunt: data lands only while the receiver is inside this call.
+    // Tell the left neighbour we're here (its link to us exists), then wait for the
+    // right neighbour's "ready" before the first data write to it.
+    {
+        const int lf = (tp_rank + N - 1) % N;
+        fence();
+        wflag(rx_of(lf) + rflag_off(FK_TOP1, set, 7), q);   // j = 7: unused by top1 (j < N - 1)
+        fence();
+        uint64_t a = plat_cycles();
+        wait_eq(rx + rflag_off(FK_TOP1, set, 7), q, "ready", set, 7);
+        tw += plat_cycles() - a;
+        fence();
+    }
+#endif
     // reduce-scatter: step j sends chunk (r - j) (own part at j = 0, else the sum
     // received at j - 1 plus own part), receives chunk (r - j - 1) from the left
     for (int j = 0; j < N - 1; j++) {
