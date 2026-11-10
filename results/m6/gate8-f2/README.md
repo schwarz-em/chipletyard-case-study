@@ -52,4 +52,19 @@ Each run: rank r's port 1 is linked to rank r+1's port 0; no link to the opposit
   - It's an RTL lead for M7 (D2D inbound path vs memory system).
 - **Workaround:** the handshake is now the default for ring builds (-DTP_RING_READY). It costs one flag round trip per all-reduce.
 - **Hosted bug found on the way:** the ring handshake could lose a hello to a late-starting right neighbour (startup hang). Fixed; 12/12 hosted runs pass.
-- Clean (untraced) N = 4 timing run: pending (try 5's FWD values include ~430 trace printfs and are not timing data).
+
+## N = 4 result (clean run, n4/): PASS
+- Setup: ELFs without the trace, with the receiver-ready handshake (manifest n4-c*).
+- XH identical on all 4 chips at all 34 steps (md5 d32e4207, the same as try 5a); no watchdog lines; all exit 0.
+- FWD 12.43M cycles per step at both C = 0 and C = 15.5 MiB (compute-bound at q32).
+- Model (tools/m6_predict.py, rates calibrated on the N = 3 run): 12.52M. The difference is 0.7%, an independent check of the calibration.
+- Phases per step, chip 1:
+  - attention 6.45M (16 heads; ~197 cycles per head-timestep);
+  - gate_up 2.20M, down 1.37M;
+  - eltwise 1.01M;
+  - qkv 0.48M, wo 0.47M;
+  - comm 0.32M: two ring all-reduces, ~267k push+add and 20-170k wait per step.
+- Speed-up vs N = 3: 17.76M → 12.43M (1.43x). The N = 3 head split (24/24/16) is uneven; N = 4 is 16 heads per chip.
+- Speed-up vs single chip: 3.76x vs the model's single-chip 46.8M; the single-chip F2 number comes in gate 4.
+
+**Gate 8: PASS** (N = 3 direct push, N = 4 ring with the receiver-ready handshake).
