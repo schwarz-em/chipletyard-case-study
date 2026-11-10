@@ -30,7 +30,26 @@ Phases per step, chip 1 (24 q heads) / chip 3 (16 q heads):
 - At long context, attention dominates the B=1 step, not the weight stream.
 - The uneven N=3 head split (24/24/16) makes chip 3 wait 4.4M cycles per step.
 
-## N = 4 (ring, TP_RING)
-- Try 2: hung after 11 steps; XH identical on all 4 chips up to then.
-- Found and fixed a handshake race in the ring code, hosted-reproducible as a startup hang. It doesn't explain a hang after 11 steps.
-- Rerun with a wait watchdog (TPHANG lines) and link heartbeats: pending.
+## N = 4 (ring, TP_RING): the hang and its workaround
+Each run: rank r's port 1 is linked to rank r+1's port 0; no link to the opposite chip.
+
+| Try | ELFs | Result |
+|---|---|---|
+| 2 | ring | hung after 11 steps (XH identical on all chips up to then) |
+| 3 | + handshake fix, wait watchdog | hung after 11 steps. Rank 2 is stuck outside every watched wait; ranks 0, 1, 3 wait for its all-reduce data (TPHANG want 23 have 21). Link transport healthy (heartbeat: batches flowing, nothing pending). |
+| 4 | + phase trace, staging watchdog | hung after 12 steps, now on rank 0, inside attention at pos 2060, after a ~16M-cycle stall in its 2059 attention. Ranks 1-3 wait for its data. |
+| 5a | + receiver-ready handshake (TP_RING_READY) | 34 steps, XH identical on all 4 chips (md5 d32e4207) |
+| 5b | N = 3 all-pairs wiring, ring all-reduce, no handshake | 34 steps, XH identical on all 3 chips |
+
+- **The hung chip is always stuck in its own compute.** Attention touches only local DRAM and caches. The rank and step move when only debug prints change, so the hang is timing-dependent, not a data or position bug.
+- **Its only outside activity at that time** is the left neighbour's all-reduce data arriving over D2D into its scratchpad.
+- **Interpretation:** an inbound D2D write that arrives while the chip is busy can wedge the chip (hart 0 cached DRAM reads, hart 1 mempress reads through the L2 bypass). The evidence:
+  - with the handshake (data is written only while the receiver is inside the all-reduce), N = 4 runs clean;
+  - without it, N = 4 hung 3/3 times.
+- **Not proven yet:**
+  - N = 3 (direct and ring) also has inbound writes during compute (chip 3 finishes early) and never hung in 68 + 34 steps;
+  - try 5a is one run.
+  - It's an RTL lead for M7 (D2D inbound path vs memory system).
+- **Workaround:** the handshake is now the default for ring builds (-DTP_RING_READY). It costs one flag round trip per all-reduce.
+- **Hosted bug found on the way:** the ring handshake could lose a hello to a late-starting right neighbour (startup hang). Fixed; 12/12 hosted runs pass.
+- Clean (untraced) N = 4 timing run: pending (try 5's FWD values include ~430 trace printfs and are not timing data).
