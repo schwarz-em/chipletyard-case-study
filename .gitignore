@@ -19,3 +19,8 @@ golden/*/golden_logits.bin
 third_party/chipyard-iris/
 third_party/hbm-firesim/
 third_party/tcip/
+
+# M6 data images and ELFs that embed them (regenerate: tools/mkimage.py, llm-bm/build-fpga/m6-load/MANIFEST.txt)
+llm-bm/build-fpga/**/*.img
+llm-bm/build-fpga/**/*.hex
+llm-bm/build-fpga/m6-load/loadtest-tsi*.riscv
