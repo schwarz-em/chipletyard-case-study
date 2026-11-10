@@ -232,7 +232,8 @@ Experts flagged realism: stories15M and 42M are tiny. The worst distortion is th
 4. **M3:** Add Saturn GEMV and elementwise kernels, plus the matrix-unit path for batch > 1. Re-check correctness. Plan: `plans/M3.md` (**gates 0–4 pass 2026-11-07**; **gate 5 (F2) passes 2026-11-08** on the pass-through-gate AGFIs. B=1 matmul 8.6 MAC/cycle; measured HBM stream 4.4 B/cycle; M1 rerun shows a B=1 knee at weights/SRAM ≈ 1).
 5. **M4:** Add SRAM placement, the DMA double-buffered spill path, and the capacity knob. Plan: `plans/M4.md` (**DONE 2026-11-08**: all gates pass, including the F2 B=1 capacity sweep on the 4/8/16 MiB pass-through-gate AGFIs).
 6. **M5:** Run multi-chiplet TP over UCIe: stories15M at N = 3 (its clean split), or stories42M at N = 2 if a 2-FPGA bring-up comes first (stories15M at N = 2 misaligns `wo`), after the maxInflight fix and link characterization. Plan: `plans/M5.md` (**approved 2026-11-08; DONE 2026-11-08**, all gates 0-7 pass, see its Results log: 15M at N = 3, direct-push all-reduce, per-chip blobs; D2D depth is measured, not rebuilt).
-7. **M6:** Run the sweeps and compare against the analytical model and the high-level simulators.
+7. **M6:** Port one GPT-OSS layer (20B, then 120B) with real weights and activations; single-chip and N = 3/4 TP capacity sweeps at two HBM bandwidths, on the m6 hardware (32-B port, HBM queue 32, 128 outstanding, FASED fix, 6 GiB DRAM). Plan: `plans/M6.md` (**approved 2026-11-09**). First F2 tests of the m6 images: `plans/M6-first-tests.md`.
+8. **M7:** Architectural experiments (`plans/RTL_MOTIVATION.md` rev 3: dynamic expert caching E7, EP vs TP E8, E1/E2/E5 on GPT-OSS, the kernel-rate lever), compared against the analytical model and the high-level simulators.
 
 ## 9. Open questions
 
