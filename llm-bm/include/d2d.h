@@ -1,5 +1,5 @@
 // Chip-to-chip transport over the UCIe chiplet router (plans/M5.md T2, gate 0).
-// Bare builds only. One ELF per chip: -DCHIP_ID=<1..NCHIP> -DNCHIP=<2|3>.
+// Bare builds only. One ELF per chip: -DCHIP_ID=<1..NCHIP> -DNCHIP=<2|3|4> (4: ring, TP_RING).
 //
 // Addressing: peer chip `c` sees our local address `a` at a + D2D_WINDOW * c
 // (WithOffchipAddressRange, chipyard-study-iris tests/d2d-test.c). The receiver
@@ -19,8 +19,11 @@
 #ifndef NCHIP
 #error "d2d.h needs -DNCHIP=<2|3>"
 #endif
-#if NCHIP < 2 || NCHIP > 3 || CHIP_ID < 1 || CHIP_ID > NCHIP
-#error "d2d.h supports NCHIP 2 or 3 and CHIP_ID 1..NCHIP"
+#if NCHIP < 2 || NCHIP > 4 || CHIP_ID < 1 || CHIP_ID > NCHIP
+#error "d2d.h supports NCHIP 2..4 and CHIP_ID 1..NCHIP"
+#endif
+#if NCHIP == 4 && !defined(TP_RING)
+#error "NCHIP 4 is a ring (neighbour links only): build with TP_RING (d2d_hello/d2d_barrier below write to every peer)"
 #endif
 
 #define D2D_WINDOW        0x800000000UL
@@ -39,6 +42,12 @@ static inline uintptr_t d2d_rem(int r, uintptr_t a) { return a + D2D_WINDOW * (u
 static inline int d2d_port(int me, int peer) {
 #if NCHIP == 2
     (void)me; (void)peer; return 0;
+#elif NCHIP == 4
+    // ring of 4 (plans/M6.md D6): port 1 -> right neighbour (rank + 1), port 0 -> left;
+    // the opposite chip (rank + 2) has no link and no route (TP_RING never writes to it)
+    if (peer == (me + 1) % 4) return 1;
+    if (peer == (me + 3) % 4) return 0;
+    return -1;
 #else
     // node0: port1->1, port0->2; node1: port0->0, port1->2; node2: port0->1, port1->0
     static const int8_t tab[3][3] = { { -1, 1, 0 }, { 0, -1, 1 }, { 1, 0, -1 } };
@@ -53,7 +62,7 @@ static inline void d2d_router_init(void) {
     d2d_w64(D2D_CHIP_ID_ADDR, CHIP_ID);
     int e = 0;
     for (int p = 0; p < NCHIP; p++) {
-        if (p == D2D_RANK) continue;
+        if (p == D2D_RANK || d2d_port(D2D_RANK, p) < 0) continue;
         uintptr_t base = D2D_ROUTER_MMIO + (uintptr_t)e * 32;
         d2d_w64(base + 8, (uint64_t)(p + 1));                 // chip id
         d2d_w64(base + 16, (uint64_t)d2d_port(D2D_RANK, p));  // port
