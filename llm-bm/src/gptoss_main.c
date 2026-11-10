@@ -42,6 +42,10 @@
 #include "platform.h"
 #include "stage.h"
 #include "stage_gos.h"
+#include "stage.h"
+#ifndef GOS_KV_BYPASS
+#define GOS_KV_BYPASS (HBM_ALIAS != 0)
+#endif
 #include "tp.h"
 
 const char *const phase_names[PH_N] = {
@@ -209,6 +213,13 @@ int main(int argc, char **argv) {
         s.aq.q = carve(&p, (size_t)B0 * QD); s.aq.s = carve(&p, 4L * B0 * QD / 32);
         s.hq.q = carve(&p, (size_t)B0 * I); s.hq.s = carve(&p, 4L * B0 * I / 32);
         s.kc = carve(&p, 4L * B0 * S * KVD); s.vc = carve(&p, 4L * B0 * S * KVD);
+#if defined(LLM_BARE) && GOS_KV_BYPASS
+        // KV through the L2-bypass alias (mempress builds): every KV access (dump copy,
+        // kv_store, attention) is uncached, so the ~8 MB/step K/V stream no longer
+        // thrashes the 512 KiB L2 (M6 F2 deadlock, results/m6/diag3). KV is direct
+        // compute-path DRAM traffic in the model too (plans/M4.md S5).
+        s.kc = (float *)((uintptr_t)s.kc + HBM_ALIAS); s.vc = (float *)((uintptr_t)s.vc + HBM_ALIAS);
+#endif
     }
     if ((size_t)(p - p0) > need) { plat_printf("arena overflow %lu > %lu\n", (unsigned long)(p - p0), (unsigned long)need); return 1; }
 

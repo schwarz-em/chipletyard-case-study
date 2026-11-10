@@ -1,0 +1,10 @@
+M6 KV through the L2 bypass (2026-11-10). Fix 3 (tiled attention) removed the attention hangs in wave 4 except one:
+stress-L13-fix3 hung at pos 2063 in phase quant (after attention), same no-IPI signature: the deadlock follows L2
+eviction pressure in general, and each full-attention step still streams ~8 MB of K/V through the 512 KiB L2.
+Here (GOS_KV_BYPASS, default in mempress builds) the KV cache pointers are offset by HBM_ALIAS, so every KV access
+is uncached through the L2-bypass alias (as mempress's weight reads are) and the L2 carries only activations.
+KV is direct compute-path DRAM traffic in the model as well (plans/M4.md S5 KV_PATH = "direct"). Numerics unchanged
+(Spike has no alias: HBM_ALIAS = 0 there). Attention timing changes (uncached K/V); measured, and the model is recalibrated.
+Gate 5/6 ELFs rebuilt (their SHA256SUMS).
+e22484de54df13e1f28e8d9047292961dac4bae2b9ef06903dd7ba895955c971  g4-L13-kvb.riscv
+c7ab8e886f9399fc5b24db5646fc251ab1d227050480025c8979e417ee41931c  stress-L13-kvb.riscv
