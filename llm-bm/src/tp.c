@@ -167,17 +167,28 @@ static void hello(void) {
     fence();
     hello_delay();
 #ifdef TP_RING
-    {   // neighbour-only handshake: right neighbour's slot for us, then the left's for us
+    {   // Neighbour-only handshake. A rank can't see whether its right neighbour has
+        // cleared its RX area yet, so phase 1 (value 1) goes around the ring, each
+        // rank re-sending it until phase 2 arrives from the left: by then the token
+        // has passed every rank, so every rank has cleared and later writes survive.
+        // Rank 0 starts each phase; slot = bar_off(sender) on the receiver.
         const int rt = (tp_rank + 1) % tp_n, lf = (tp_rank + tp_n - 1) % tp_n;
-        for (;;) {
-            wflag(rx_of(rt) + bar_off(tp_rank), 1);
-            fence();
-            if (rflag(me + bar_off(lf)) >= 1) break;
-            for (volatile int i = 0; i < 2000; i++) ;
+        const uintptr_t in = me + bar_off(lf), out = rx_of(rt) + bar_off(tp_rank);
+        if (tp_rank == 0) {
+            while (rflag(in) < 1) {             // phase 1 until it comes back
+                wflag(out, 1); fence();
+                for (volatile int i = 0; i < 2000; i++) ;
+            }
+            wflag(out, 2); fence();
+            while (rflag(in) < 2) ;
+        } else {
+            while (rflag(in) < 1) ;
+            while (rflag(in) < 2) {             // forward phase 1 until phase 2 arrives
+                wflag(out, 1); fence();
+                for (volatile int i = 0; i < 2000; i++) ;
+            }
+            wflag(out, 2); fence();
         }
-        wflag(rx_of(rt) + bar_off(tp_rank), 2);
-        fence();
-        while (rflag(me + bar_off(lf)) < 2) ;
         fence();
         bar_epoch = 2;
         return;
@@ -350,8 +361,26 @@ static void ring_send(int kind, int set, int j, uintptr_t data_off_r, const void
     wflag(rx_of(right()) + rflag_off(kind, set, j), q);
     fence();
 }
+// Watchdog (gate 8 N=4 hang hunt): after TP_WATCHDOG cycles in one wait, print
+// what we wait for and what the flag holds, once, then keep waiting.
+#ifndef TP_WATCHDOG
+#define TP_WATCHDOG 100000000UL
+#endif
+static void wd_report(const char *what, int a, int b, uint64_t want, uintptr_t addr) {
+    plat_printf("TPHANG rank %d %s %d %d want %lu have %lu seq_ar %lu seq_top1 %lu bar_epoch %lu\n", tp_rank, what, a, b,
+                (unsigned long)want, (unsigned long)rflag(addr), (unsigned long)seq[FK_AR],
+                (unsigned long)seq[FK_TOP1], (unsigned long)bar_epoch);
+}
+static void wait_eq(uintptr_t addr, uint64_t want, const char *what, int a, int b) {
+    uint64_t t0 = plat_cycles();
+    int told = 0;
+    while (rflag(addr) != want)
+        if (!told && plat_cycles() - t0 > TP_WATCHDOG) { wd_report(what, a, b, want, addr); told = 1; }
+    if (told) plat_printf("TPHANG rank %d %s %d %d resumed after %lu cycles\n", tp_rank, what, a, b,
+                          (unsigned long)(plat_cycles() - t0));
+}
 static void ring_wait(int kind, int set, int j, uint64_t q) {
-    while (rflag(rx_of(tp_rank) + rflag_off(kind, set, j)) != q) ;
+    wait_eq(rx_of(tp_rank) + rflag_off(kind, set, j), q, kind == FK_AR ? "ar" : "top1", set, j);
     fence();
 }
 
@@ -406,9 +435,9 @@ void tp_ring_barrier(void) {
         const uint64_t v = 2 * e + (uint64_t)pass;
         if (tp_rank == 0) {
             fence(); wflag(rx_of(right()) + bar_off(0), v); fence();
-            while (rflag(rx_of(0) + bar_off(0)) != v) ;
+            wait_eq(rx_of(0) + bar_off(0), v, "bar", pass, 0);
         } else {
-            while (rflag(rx_of(tp_rank) + bar_off(0)) != v) ;
+            wait_eq(rx_of(tp_rank) + bar_off(0), v, "bar", pass, 0);
             fence(); wflag(rx_of(right()) + bar_off(0), v); fence();
         }
     }

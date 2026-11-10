@@ -11,7 +11,7 @@ H="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; R="$(dirname "$H")"
 BIN="$H/build/host/gptoss"; [ "$N" = 4 ] && BIN="$H/build/host/gptoss-ring"
 O="$H/build/m6/tp/n$N-w$W-B$B-r$RT"; mkdir -p "$O"; : > "$O/shm"
 for r in $(seq 0 $((N-1))); do
-  "$BIN" "$R/models/gos/20b-L13-tp$N-r$r.gos" -T $N -R $r -M "$O/shm" -w $W -b $B -r $RT -q \
+  stdbuf -oL "$BIN" "$R/models/gos/20b-L13-tp$N-r$r.gos" -T $N -R $r -M "$O/shm" -w $W -b $B -r $RT -q \
     $([ $r = 0 ] && echo "-O $O/x.f32") > "$O/rank$r.txt" 2>&1 &
 done
 wait
