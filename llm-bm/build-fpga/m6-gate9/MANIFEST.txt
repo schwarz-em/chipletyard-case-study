@@ -8,3 +8,6 @@ Pass: XH identical on all 4 chips at every step; FWD/COLL per chip; model rows l
 1db5ee5147df7157ec90133c75a08c60223f780c8b2814a3fcebded242db04a0  n4-c2.riscv
 644b4294f380af4f09189f751d4ec55aefd7e1e4328ec5fd63a7ad2a6ae0179a  n4-c3.riscv
 07e76b50a8474e3ec21f675948683532b5d1786b9a9a1a4918e4c7cce8a1102a  n4-c4.riscv
+n4r-c<k>.riscv: q32 rerun of the 4 points missing after the q32 run hung at point 4 step 2 (rank 0 silent, others TPHANG on
+all-reduce 38). Same build, args -C 16777216,8388608 (top C first): 4 points x 4 steps. Run on q32 (m6d1) only, same plusargs.
+Logs -> results/m6/gate9-f2/q32r/.
