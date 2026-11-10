@@ -37,7 +37,11 @@ static int prefix[8], n_prefix;
 
 typedef struct { volatile uint64_t v; uint64_t pad[7]; } __attribute__((aligned(64))) Line;
 typedef struct { volatile uint64_t busy, bsp, bhbm, step; uint64_t pad[4]; } __attribute__((aligned(64))) Snap;
-static Line produced, consumed, posted, go, init_done, marks;
+// Epochs (sweep mode: one run, several placements): hart 0 starts epoch e with
+// go = e; hart 1 copies the resident chunks, sets init_done = e, then streams
+// until stop == e, sets stopped = e and waits for the next go.
+static Line produced, consumed, posted, go, init_done, marks, stop, stopped;
+static uint64_t epoch, dma_step;
 static volatile int32_t queue[QN];
 static Snap snap;
 static uint64_t q_head;                 // hart 0: next queue slot to post
@@ -82,45 +86,57 @@ void __main(void) {
     uint64_t h;
     __asm__ volatile("csrr %0, mhartid" : "=r"(h));
     if (h != 1) for (;;) __asm__ volatile("wfi");
-    while (!go.v) ;
-    FENCE();
-    for (int id = 0; id < gpl->n; id++) {
-        const MatPlace *mp = &gpl->mats[id];
-        size_t off = 0;
-        for (int c = 0; c < mp->resident; c++) {
-            size_t b = place_chunk_bytes(mp, c);
-            copy(SPAD_BASE + mp->spad_off + off, (uint64_t)(gm->mats[id].pk + off) + HBM_ALIAS, b);
-            off += b;
-        }
-    }
-    FENCE();
-    init_done.v = 1;
-    uint64_t busy = 0, bsp = 0, bhbm = 0, i = 0, nmark = 0;
-    for (uint64_t qi = 0;; qi++) {
-        while (posted.v <= qi) ;
+    for (uint64_t ep = 0;;) {
+        while (go.v == ep) ;
         FENCE();
-        const int32_t id = queue[qi % QN];
-        if (id < 0) {                       // step marker: snapshot totals
-            snap.busy = busy; snap.bsp = bsp; snap.bhbm = bhbm;
-            FENCE();
-            marks.v = ++nmark;
-            continue;
+        ep = go.v;
+        for (int id = 0; id < gpl->n; id++) {
+            const MatPlace *mp = &gpl->mats[id];
+            size_t off = 0;
+            for (int c = 0; c < mp->resident; c++) {
+                size_t b = place_chunk_bytes(mp, c);
+                copy(SPAD_BASE + mp->spad_off + off, (uint64_t)(gm->mats[id].pk + off) + HBM_ALIAS, b);
+                off += b;
+            }
         }
-        for (uint32_t k = mat_first[id]; k < mat_first[id + 1]; k++, i++) {
-            const Chunk *c = &ch[k];
-            while (consumed.v + STAGE_DEPTH <= i) ;
+        FENCE();
+        init_done.v = ep;
+        uint64_t busy = 0, bsp = 0, bhbm = 0, i = 0, nmark = 0;
+        for (uint64_t qi = 0;; qi++) {
+            while (posted.v <= qi) if (stop.v == ep) goto stopped_;
             FENCE();
-            uint64_t t0 = cycles();
-            copy((uint64_t)slot(i), c->src, c->bytes);
-            busy += cycles() - t0;
-            if (c->from_sp) bsp += c->bytes; else bhbm += c->bytes;
-            FENCE();
-            produced.v = i + 1;
+            const int32_t id = queue[qi % QN];
+            if (id < 0) {                       // step marker: snapshot totals
+                snap.busy = busy; snap.bsp = bsp; snap.bhbm = bhbm;
+                FENCE();
+                marks.v = ++nmark;
+                continue;
+            }
+            for (uint32_t k = mat_first[id]; k < mat_first[id + 1]; k++, i++) {
+                const Chunk *c = &ch[k];
+                while (consumed.v + STAGE_DEPTH <= i) if (stop.v == ep) goto stopped_;
+                FENCE();
+                uint64_t t0 = cycles();
+                copy((uint64_t)slot(i), c->src, c->bytes);
+                busy += cycles() - t0;
+                if (c->from_sp) bsp += c->bytes; else bhbm += c->bytes;
+                FENCE();
+                produced.v = i + 1;
+            }
         }
+stopped_:
+        FENCE();
+        stopped.v = ep;
     }
 }
 
 int stage_init_gos(const GosModel *m, const Placement *pl, int only) {
+    if (epoch) {                        // sweep: stop the previous epoch's stream
+        FENCE();
+        stop.v = epoch;
+        while (stopped.v != epoch) ;
+        FENCE();
+    }
     gm = m; gpl = pl;
     slot_bytes = pl->chunk_max_bytes;
     if (STAGE_DEPTH * slot_bytes > TCM_BYTES) {
@@ -149,12 +165,13 @@ int stage_init_gos(const GosModel *m, const Placement *pl, int only) {
         if (only != ONLY_EXPERT) for (int i = GM_WQ; i <= GM_WO; i++) prefix[n_prefix++] = i;
         if (only != ONLY_ATTN) prefix[n_prefix++] = GM_WR;
     }
-    produced.v = consumed.v = posted.v = init_done.v = marks.v = 0;
-    q_head = 0; cons_seq = 0;
+    produced.v = consumed.v = posted.v = marks.v = 0;
+    q_head = 0; cons_seq = 0; dma_step = 0;
+    last_busy = last_bsp = last_bhbm = 0;
     for (int k = 0; k < n_prefix; k++) post(prefix[k]);
     FENCE();
-    go.v = 1;
-    while (!init_done.v) ;
+    go.v = ++epoch;
+    while (init_done.v != epoch) ;
     FENCE();
     return 0;
 }
@@ -190,10 +207,9 @@ void gos_matmul(const GosModel *m, int id, float *out, int ldo, QBuf x, int B) {
 
 // The classifier binary has no router: its step ends after the matmul.
 void stage_gos_step_dma(uint64_t *busy, uint64_t *bsp, uint64_t *bhbm) {
-    static uint64_t step;
     if (gm->h->kind == GOS_CLS) stage_post_experts((const unsigned char *)"", 0);
-    step++;
-    while (marks.v < step) ;
+    dma_step++;
+    while (marks.v < dma_step) ;
     FENCE();
     *busy = snap.busy - last_busy; *bsp = snap.bsp - last_bsp; *bhbm = snap.bhbm - last_bhbm;
     last_busy = snap.busy; last_bsp = snap.bsp; last_bhbm = snap.bhbm;

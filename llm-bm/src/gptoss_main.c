@@ -3,6 +3,12 @@
 //
 // Hosted:  gptoss <image> [-w win] [-b B] [-n steps] [-r 0|1|2] [-o 0|1|2] [-C bytes] [-X 1]
 //                 [-s seed] [-O out.f32] [-q]
+// Sweep mode: -w, -b, -r and -C take comma lists; one run loops over every
+// combination (capacity outermost: the copy engine restarts only when the
+// placement changes), so the data image is loaded once (plans/M6.md gate 5).
+// Each point starts with
+//   POINT <k> C=<bytes> win=<w> pos0=<p> B=<b> route=<r> only=<o>
+// and ends with its PHASE / WAIT / TOTAL lines.
 // Bare:    the same options from LLM_ARGS; the image is at DATA_BASE + 4096
 //          (tools/mkimage.py data image; loaded separately from the ELF).
 //   -w  activation window (image win_pos[w]: the first timed position)
@@ -45,16 +51,25 @@ static uint64_t fnv64(const void *p, size_t n) {
     return h;
 }
 
+#define MAXL 16
 typedef struct {
     const char *img, *out;
-    int win, B, steps, route, only, place_only, quiet;
-    long long cap;
+    int wins[MAXL], nw, Bs[MAXL], nb, routes[MAXL], nr;
+    long long caps[MAXL];
+    int nc, steps, only, place_only, quiet;
     unsigned long long seed;
 } Args;
 
+static int ilist(const char *v, int *o) {
+    int n = 0;
+    while (*v && n < MAXL) { o[n++] = atoi(v); while (*v && *v != ',') v++; if (*v) v++; }
+    return n;
+}
+
 static void parse(Args *a, int argc, char **argv) {
     memset(a, 0, sizeof *a);
-    a->B = 1; a->steps = -1; a->cap = -1; a->seed = 1;
+    a->nw = a->nb = a->nr = a->nc = 1;
+    a->Bs[0] = 1; a->steps = -1; a->caps[0] = -1; a->seed = 1;
     int i = 1;
     if (i < argc && argv[i][0] != '-') a->img = argv[i++];
     for (; i < argc; i++) {
@@ -63,12 +78,16 @@ static void parse(Args *a, int argc, char **argv) {
         if (o[0] != '-' || i + 1 >= argc) { plat_printf("bad option %s\n", o); plat_exit(1); }
         const char *v = argv[++i];
         switch (o[1]) {
-            case 'w': a->win = atoi(v); break;
-            case 'b': a->B = atoi(v); break;
+            case 'w': a->nw = ilist(v, a->wins); break;
+            case 'b': a->nb = ilist(v, a->Bs); break;
             case 'n': a->steps = atoi(v); break;
-            case 'r': a->route = atoi(v); break;
+            case 'r': a->nr = ilist(v, a->routes); break;
             case 'o': a->only = atoi(v); break;
-            case 'C': a->cap = atoll(v); break;
+            case 'C': {
+                a->nc = 0;
+                while (*v && a->nc < MAXL) { a->caps[a->nc++] = atoll(v); while (*v && *v != ',') v++; if (*v) v++; }
+                break;
+            }
             case 'X': a->place_only = atoi(v); break;
             case 's': a->seed = strtoull(v, 0, 0); break;
             case 'O': a->out = v; break;
@@ -119,20 +138,23 @@ int main(int argc, char **argv) {
     static GosModel m;
     if (gos_bind(&m, img)) return 1;
     const GosHeader *h = m.h;
-    const int H = h->hidden, B = a.B, cls = h->kind == GOS_CLS;
-    if (B < 1 || B > GOS_MAX_B || B > h->n_seq || a.win < 0 || a.win >= (cls ? 1 : h->n_win)) {
-        plat_printf("bad -b/-w for this image (n_seq %d, n_win %d)\n", h->n_seq, h->n_win);
-        return 1;
+    const int H = h->hidden, cls = h->kind == GOS_CLS;
+    int maxB = 0, maxpos0 = 0;
+    for (int k = 0; k < a.nb; k++) {
+        if (a.Bs[k] < 1 || a.Bs[k] > GOS_MAX_B || a.Bs[k] > h->n_seq) { plat_printf("bad -b %d\n", a.Bs[k]); return 1; }
+        if (a.Bs[k] > maxB) maxB = a.Bs[k];
     }
+    for (int k = 0; k < a.nw; k++) {
+        if (a.wins[k] < 0 || a.wins[k] >= (cls ? 1 : h->n_win)) { plat_printf("bad -w %d\n", a.wins[k]); return 1; }
+        if (!cls && h->win_pos[a.wins[k]] > maxpos0) maxpos0 = h->win_pos[a.wins[k]];
+    }
+    if (cls) a.nr = 1;
     const int steps = a.steps < 0 || a.steps > h->n_tok ? h->n_tok : a.steps;
-    const int pos0 = cls ? 0 : h->win_pos[a.win];
-    const int S = pos0 + steps;
+    const int S = maxpos0 + steps;
 
-    // placement (D4): attention, experts hottest first, router
+    // placement order (D4): attention, experts hottest first, router
     static MatPlace mp[GM_EXPERT0 + 2 * GOS_MAX_E];
     static int order[GM_EXPERT0 + 2 * GOS_MAX_E];
-    Placement pl = { .mats = mp, .n = m.n_mats };
-    for (int i = 0; i < m.n_mats; i++) mp[i] = m.mats[i].geo;
     int no = 0;
     if (cls) order[no++] = 0;
     else {
@@ -140,109 +162,128 @@ int main(int argc, char **argv) {
         for (int k = 0; k < h->n_experts; k++) { order[no++] = GM_GU(m.expert_order[k]); order[no++] = GM_DN(m.expert_order[k]); }
         order[no++] = GM_WR;
     }
-    size_t cap = a.cap < 0 ? (size_t)SPAD_BYTES : (size_t)a.cap;
-#ifdef LLM_STAGE
-    if (cap > (size_t)SPAD_BYTES) {
-        plat_printf("warning: -C %lu larger than the scratchpad, clamped\n", (unsigned long)cap);
-        cap = SPAD_BYTES;
-    }
-#endif
-    place_priority(&pl, cap, order);
-    int nch = 0;
-    for (int i = 0; i < pl.n; i++) nch += mp[i].nchunks;
-    if (!a.quiet || a.place_only)
-        for (int i = 0; i < pl.n; i++)
-            plat_printf("PLACE_T %d %d/%d P=%d ns=%d nsl=%d bytes=%lu\n", i, mp[i].resident, mp[i].nchunks,
-                        mp[i].P, mp[i].ns, mp[i].nsl, (unsigned long)mp[i].bytes);
-    plat_printf("PLACE C=%lu resident=%lu spilled=%lu weights=%lu chunks=%d slot=%lu depth=%d\n",
-                (unsigned long)pl.cap, (unsigned long)pl.resident, (unsigned long)pl.spilled,
-                (unsigned long)pl.weights, nch, (unsigned long)pl.chunk_max_bytes, STAGE_DEPTH);
-    if (a.place_only) return 0;
 
-    // state
+    // state, sized for the largest B and window
     static GosState s;
     memset(&s, 0, sizeof s);
-    s.B = B; s.S = S; s.route = a.route; s.only = a.only; s.rng = a.seed ? a.seed : 1;
+    s.S = S; s.only = a.only;
     const int QD = cls ? 0 : m.q_dim, KVD = cls ? 0 : m.kv_dim, I = h->inter, E = h->n_experts;
-    size_t need = cls ? (size_t)B * (H * 6 + (size_t)h->vocab * 4) + 4096 : gos_state_bytes(&m, B, S);
+    const int B0 = maxB;
+    size_t need = cls ? (size_t)B0 * (H * 6 + (size_t)h->vocab * 4) + 4096 : gos_state_bytes(&m, B0, S);
     uint8_t *p = plat_arena(need), *p0 = p;
-    s.x = carve(&p, 4L * B * H); s.xb = carve(&p, 4L * B * H); s.xb2 = carve(&p, 4L * B * H);
-    s.xq.q = carve(&p, (size_t)B * H); s.xq.s = carve(&p, 4L * B * H / 32);
+    s.x = carve(&p, 4L * B0 * H); s.xb = carve(&p, 4L * B0 * H); s.xb2 = carve(&p, 4L * B0 * H);
+    s.xq.q = carve(&p, (size_t)B0 * H); s.xq.s = carve(&p, 4L * B0 * H / 32);
     float *logits = 0;
-    if (cls) logits = carve(&p, 4L * B * h->vocab);
+    if (cls) logits = carve(&p, 4L * B0 * h->vocab);
     else {
-        s.q = carve(&p, 4L * B * QD); s.k = carve(&p, 4L * B * KVD); s.v = carve(&p, 4L * B * KVD);
-        s.att = carve(&p, 4L * B * h->n_heads * S);
-        s.moe = carve(&p, 4L * B * H); s.hb = carve(&p, 8L * B * I); s.hact = carve(&p, 4L * B * I);
-        s.y = carve(&p, 4L * B * H); s.rlog = carve(&p, 4L * B * E);
-        s.aq.q = carve(&p, (size_t)B * QD); s.aq.s = carve(&p, 4L * B * QD / 32);
-        s.hq.q = carve(&p, (size_t)B * I); s.hq.s = carve(&p, 4L * B * I / 32);
-        s.kc = carve(&p, 4L * B * S * KVD); s.vc = carve(&p, 4L * B * S * KVD);
-        // dumped KV for positions 0 .. pos0 - 1 (untimed)
-        for (int b = 0; b < B; b++)
-            for (int t = 0; t < pos0; t++) {
-                const size_t o = ((size_t)b * pos0 + t) * KVD;
-                k_kv_store(s.kc + (size_t)b * S * KVD, s.vc + (size_t)b * S * KVD,
-                           m.k_dump[a.win] + o, m.v_dump[a.win] + o, t, S, KVD, 1);
-            }
+        s.q = carve(&p, 4L * B0 * QD); s.k = carve(&p, 4L * B0 * KVD); s.v = carve(&p, 4L * B0 * KVD);
+        s.att = carve(&p, 4L * B0 * h->n_heads * S);
+        s.moe = carve(&p, 4L * B0 * H); s.hb = carve(&p, 8L * B0 * I); s.hact = carve(&p, 4L * B0 * I);
+        s.y = carve(&p, 4L * B0 * H); s.rlog = carve(&p, 4L * B0 * E);
+        s.aq.q = carve(&p, (size_t)B0 * QD); s.aq.s = carve(&p, 4L * B0 * QD / 32);
+        s.hq.q = carve(&p, (size_t)B0 * I); s.hq.s = carve(&p, 4L * B0 * I / 32);
+        s.kc = carve(&p, 4L * B0 * S * KVD); s.vc = carve(&p, 4L * B0 * S * KVD);
     }
     if ((size_t)(p - p0) > need) { plat_printf("arena overflow %lu > %lu\n", (unsigned long)(p - p0), (unsigned long)need); return 1; }
-
-#ifdef LLM_STAGE
-    if (stage_init_gos(&m, &pl, a.only)) return 1;
-#endif
-    plat_printf("gptoss: %s layer=%d %s hidden=%d heads=%d/%d experts=%d/%d B=%d win=%d pos0=%d steps=%d route=%d only=%d\n",
-                cls ? "classifier" : "layer", h->layer, h->sliding_window ? "sliding" : "full", H, h->n_heads,
-                h->n_kv_heads, h->top_k, E, B, a.win, pos0, steps, a.route, a.only);
 
 #ifndef LLM_BARE
     FILE *fo = a.out ? fopen(a.out, "wb") : 0;
 #endif
-    uint64_t t_start = plat_cycles();
-    for (int i = 0; i < steps; i++) {
-        const int pos = pos0 + i;
-        const float *src = cls ? m.cls_x : m.x_in[a.win];
-        for (int b = 0; b < B; b++)
-            memcpy(s.x + (size_t)b * H, src + ((size_t)b * h->n_tok + i) * H, 4L * H);
-        uint64_t t0 = plat_cycles();
-        if (cls) gos_cls(&m, &s, s.x, logits);
-        else gos_layer(&m, &s, pos);
-        uint64_t dt = plat_cycles() - t0;
-        for (int b = 0; b < B; b++) {
-            if (cls) { record_logits(b, logits + (size_t)b * h->vocab, h->vocab, pos); continue; }
-            const float *xb = s.x + (size_t)b * H;
-            float sa = 0.0f;
-            for (int j = 0; j < H; j++) sa += xb[j] < 0 ? -xb[j] : xb[j];
-            uint64_t hx = fnv64(xb, 4L * H);
-            if (a.only != ONLY_ATTN) {
-                plat_printf("ROUTE %d %d", b, pos);
-                for (int j = 0; j < h->top_k; j++) plat_printf(" %d", s.ids[b][j]);
-                for (int j = 0; j < h->top_k; j++) plat_printf(" %08lx", (unsigned long)fbits(s.gates[b][j]));
-                plat_printf("\n");
-            }
-            plat_printf("RECX %d %d %08lx%08lx %08lx %08lx\n", b, pos, (unsigned long)(hx >> 32),
-                        (unsigned long)(hx & 0xffffffffu), (unsigned long)fbits(xb[0]), (unsigned long)fbits(sa));
-        }
-#ifndef LLM_BARE
-        if (fo) fwrite(cls ? logits : s.x, 4, cls ? (size_t)B * h->vocab : (size_t)B * H, fo);
-#endif
-        plat_printf("FWD %d %lu\n", pos, (unsigned long)dt);
+    plat_printf("gptoss: %s layer=%d %s hidden=%d heads=%d/%d experts=%d/%d steps=%d only=%d points=%d\n",
+                cls ? "classifier" : "layer", h->layer, h->sliding_window ? "sliding" : "full", H, h->n_heads,
+                h->n_kv_heads, h->top_k, E, steps, a.only, a.nc * a.nw * a.nb * a.nr);
+    int point = 0;
+    for (int ic = 0; ic < a.nc; ic++) {
+        Placement pl = { .mats = mp, .n = m.n_mats };
+        for (int i = 0; i < m.n_mats; i++) mp[i] = m.mats[i].geo;
+        size_t cap = a.caps[ic] < 0 ? (size_t)SPAD_BYTES : (size_t)a.caps[ic];
 #ifdef LLM_STAGE
-        {
-            uint64_t busy, bsp, bhbm;
-            stage_gos_step_dma(&busy, &bsp, &bhbm);
-            plat_printf("DMA %lu %lu %lu\n", (unsigned long)busy, (unsigned long)bsp, (unsigned long)bhbm);
+        if (cap > (size_t)SPAD_BYTES) {
+            plat_printf("warning: -C %lu larger than the scratchpad, clamped\n", (unsigned long)cap);
+            cap = SPAD_BYTES;
         }
 #endif
+        place_priority(&pl, cap, order);
+        int nch = 0;
+        for (int i = 0; i < pl.n; i++) nch += mp[i].nchunks;
+        if (!a.quiet || a.place_only)
+            for (int i = 0; i < pl.n; i++)
+                plat_printf("PLACE_T %d %d/%d P=%d ns=%d nsl=%d bytes=%lu\n", i, mp[i].resident, mp[i].nchunks,
+                            mp[i].P, mp[i].ns, mp[i].nsl, (unsigned long)mp[i].bytes);
+        plat_printf("PLACE C=%lu resident=%lu spilled=%lu weights=%lu chunks=%d slot=%lu depth=%d\n",
+                    (unsigned long)pl.cap, (unsigned long)pl.resident, (unsigned long)pl.spilled,
+                    (unsigned long)pl.weights, nch, (unsigned long)pl.chunk_max_bytes, STAGE_DEPTH);
+        if (a.place_only) continue;
+#ifdef LLM_STAGE
+        if (stage_init_gos(&m, &pl, a.only)) return 1;
+#endif
+        for (int iw = 0; iw < a.nw; iw++)
+        for (int ib = 0; ib < a.nb; ib++)
+        for (int ir = 0; ir < a.nr; ir++) {
+            const int w = a.wins[iw], B = a.Bs[ib];
+            const int pos0 = cls ? 0 : h->win_pos[w];
+            s.B = B; s.route = a.routes[ir]; s.rng = a.seed ? a.seed : 1;
+            if (!cls)               // dumped KV for positions 0 .. pos0 - 1 (untimed)
+                for (int b = 0; b < B; b++)
+                    for (int t = 0; t < pos0; t++) {
+                        const size_t o = ((size_t)b * pos0 + t) * KVD;
+                        k_kv_store(s.kc + (size_t)b * S * KVD, s.vc + (size_t)b * S * KVD,
+                                   m.k_dump[w] + o, m.v_dump[w] + o, t, S, KVD, 1);
+                    }
+            memset(phase_cycles, 0, sizeof phase_cycles);
+#ifdef LLM_STAGE
+            memset(stage_wait_cycles, 0, sizeof(uint64_t) * PH_N);
+#endif
+            plat_printf("POINT %d C=%lu win=%d pos0=%d B=%d route=%d only=%d\n", point++, (unsigned long)pl.cap,
+                        w, pos0, B, s.route, a.only);
+            uint64_t t_start = plat_cycles();
+            for (int i = 0; i < steps; i++) {
+                const int pos = pos0 + i;
+                const float *src = cls ? m.cls_x : m.x_in[w];
+                for (int b = 0; b < B; b++)
+                    memcpy(s.x + (size_t)b * H, src + ((size_t)b * h->n_tok + i) * H, 4L * H);
+                uint64_t t0 = plat_cycles();
+                if (cls) gos_cls(&m, &s, s.x, logits);
+                else gos_layer(&m, &s, pos);
+                uint64_t dt = plat_cycles() - t0;
+                for (int b = 0; b < B; b++) {
+                    if (cls) { record_logits(b, logits + (size_t)b * h->vocab, h->vocab, pos); continue; }
+                    const float *xb = s.x + (size_t)b * H;
+                    float sa = 0.0f;
+                    for (int j = 0; j < H; j++) sa += xb[j] < 0 ? -xb[j] : xb[j];
+                    uint64_t hx = fnv64(xb, 4L * H);
+                    if (a.only != ONLY_ATTN) {
+                        plat_printf("ROUTE %d %d", b, pos);
+                        for (int j = 0; j < h->top_k; j++) plat_printf(" %d", s.ids[b][j]);
+                        for (int j = 0; j < h->top_k; j++) plat_printf(" %08lx", (unsigned long)fbits(s.gates[b][j]));
+                        plat_printf("\n");
+                    }
+                    plat_printf("RECX %d %d %08lx%08lx %08lx %08lx\n", b, pos, (unsigned long)(hx >> 32),
+                                (unsigned long)(hx & 0xffffffffu), (unsigned long)fbits(xb[0]), (unsigned long)fbits(sa));
+                }
+#ifndef LLM_BARE
+                if (fo) fwrite(cls ? logits : s.x, 4, cls ? (size_t)B * h->vocab : (size_t)B * H, fo);
+#endif
+                plat_printf("FWD %d %lu\n", pos, (unsigned long)dt);
+#ifdef LLM_STAGE
+                {
+                    uint64_t busy, bsp, bhbm;
+                    stage_gos_step_dma(&busy, &bsp, &bhbm);
+                    plat_printf("DMA %lu %lu %lu\n", (unsigned long)busy, (unsigned long)bsp, (unsigned long)bhbm);
+                }
+#endif
+            }
+            uint64_t total = plat_cycles() - t_start;
+            for (int ph = 0; ph < PH_N; ph++) plat_printf("PHASE %s %lu\n", phase_names[ph], (unsigned long)phase_cycles[ph]);
+#ifdef LLM_STAGE
+            for (int ph = 0; ph < PH_N; ph++) plat_printf("WAIT %s %lu\n", phase_names[ph], (unsigned long)stage_wait_cycles[ph]);
+#endif
+            plat_printf("TOTAL %lu %d %d\n", (unsigned long)total, steps, B);
+        }
     }
-    uint64_t total = plat_cycles() - t_start;
 #ifndef LLM_BARE
     if (fo) fclose(fo);
 #endif
-    for (int ph = 0; ph < PH_N; ph++) plat_printf("PHASE %s %lu\n", phase_names[ph], (unsigned long)phase_cycles[ph]);
-#ifdef LLM_STAGE
-    for (int ph = 0; ph < PH_N; ph++) plat_printf("WAIT %s %lu\n", phase_names[ph], (unsigned long)stage_wait_cycles[ph]);
-#endif
-    plat_printf("TOTAL %lu %d %d\n", (unsigned long)total, steps, B);
+    plat_printf("DONE %d\n", point);
     return 0;
 }
