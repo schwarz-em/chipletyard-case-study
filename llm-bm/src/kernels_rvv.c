@@ -361,26 +361,30 @@ void k_attention_sink(float *xb_all, int ldx, const float *q_all, int ldq,
             float *att = att_all + ((long)b * n_heads + h) * seq_stride;
             const int kvo = (h / kv_mul) * head_size;
             const float *kt = kc + (long)kvo * seq_stride;
+            // M6 gate 4 (F2 hang): the running max is kept in registers (vfmax, tail
+            // undisturbed) instead of re-reading att with vle32 + vfredmax right after
+            // the vse32 that wrote it; max is order-independent, so results are unchanged.
+            const size_t vlmax = __riscv_vsetvlmax_e32m8();
+            vfloat32m8_t vmx = __riscv_vfmv_v_f_f32m8(-INFINITY, vlmax);
             for (int t0 = ts; t0 <= pos;) {
                 size_t vl = __riscv_vsetvl_e32m8(pos + 1 - t0);
                 vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vl);
                 for (int d = 0; d < head_size; d++)
                     acc = __riscv_vfmacc_vf_f32m8(acc, q[d], __riscv_vle32_v_f32m8(kt + (long)d * seq_stride + t0, vl), vl);
-                __riscv_vse32_v_f32m8(att + t0, __riscv_vfmul_vf_f32m8(acc, inv_sqrt, vl), vl);
+                vfloat32m8_t sc = __riscv_vfmul_vf_f32m8(acc, inv_sqrt, vl);
+                __riscv_vse32_v_f32m8(att + t0, sc, vl);
+                vmx = __riscv_vfmax_vv_f32m8_tu(vmx, vmx, sc, vl);
                 t0 += vl;
             }
             BC(3, 2);
-            vfloat32m1_t mx = __riscv_vfmv_s_f_f32m1(sinks[h], 1);
-            for (int t = ts; t <= pos;) {
-                size_t vl = __riscv_vsetvl_e32m8(pos + 1 - t);
-                mx = __riscv_vfredmax_vs_f32m8_f32m1(__riscv_vle32_v_f32m8(att + t, vl), mx, vl);
-                t += vl;
-            }
+            vfloat32m1_t mx = __riscv_vle32_v_f32m1(&sinks[h], 1);     // no vfmv.s.f (F2 hang class)
+            mx = __riscv_vfredmax_vs_f32m8_f32m1(vmx, mx, vlmax);
             BC(3, 3);
             const float m = vfirst_f32(mx);
             float se, sx = sinks[h] - m;
             k_vexp(&se, &sx, 1);
-            vfloat32m1_t sum = __riscv_vfmv_s_f_f32m1(se, 1);
+            vfloat32m1_t sum = __riscv_vle32_v_f32m1(&se, 1);
+            __asm__ volatile("fence rw, rw" ::: "memory");        // att stores before the reloads
             for (int t = ts; t <= pos;) {
                 size_t vl = __riscv_vsetvl_e32m8(pos + 1 - t);
                 vfloat32m8_t e = vexp_f32m8(__riscv_vfsub_vf_f32m8(__riscv_vle32_v_f32m8(att + t, vl), m, vl), vl);
@@ -388,6 +392,7 @@ void k_attention_sink(float *xb_all, int ldx, const float *q_all, int ldq,
                 sum = __riscv_vfredusum_vs_f32m8_f32m1(e, sum, vl);
                 t += vl;
             }
+            __asm__ volatile("fence rw, rw" ::: "memory");        // vector att stores before scalar att[t] reads
             BC(3, 4);
             const float inv = 1.0f / vfirst_f32(sum);
             size_t vh = __riscv_vsetvl_e32m8(head_size);
