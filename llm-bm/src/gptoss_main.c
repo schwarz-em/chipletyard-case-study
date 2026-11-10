@@ -166,7 +166,7 @@ int main(int argc, char **argv) {
     s.S = S; s.only = a.only;
     const int QD = cls ? 0 : m.q_dim, KVD = cls ? 0 : m.kv_dim, I = h->inter, E = h->n_experts;
     const int B0 = maxB;
-    size_t need = cls ? (size_t)B0 * (H * 6 + (size_t)h->vocab * 4) + 4096 : gos_state_bytes(&m, B0, S);
+    size_t need = cls ? (size_t)B0 * (H * 16 + (size_t)h->vocab * 4) + 4096 : gos_state_bytes(&m, B0, S);
     uint8_t *p = plat_arena(need), *p0 = p;
     s.x = carve(&p, 4L * B0 * H); s.xb = carve(&p, 4L * B0 * H); s.xb2 = carve(&p, 4L * B0 * H);
     s.xq.q = carve(&p, (size_t)B0 * H); s.xq.s = carve(&p, 4L * B0 * H / 32);
