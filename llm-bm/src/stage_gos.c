@@ -12,6 +12,54 @@
 
 #ifdef GOS_BC
 volatile uint64_t gos_bc[8];
+
+// Hang hunt: when the hart-1 watchdog fires it also raises a machine software
+// interrupt on hart 0 (CLINT msip[0]). Hart 0's handler prints its mepc and ra,
+// so a software spin shows its PC; no H0IPI line means hart 0 takes no
+// interrupt at all (a wedged core or a never-retiring instruction).
+#define CLINT_MSIP0 ((volatile uint32_t *)0x2000000UL)
+static volatile uint64_t ipi_n;
+void gos_ipi_handler(uint64_t *frame) {
+    uint64_t epc, cause;
+    __asm__ volatile("csrr %0, mepc" : "=r"(epc));
+    __asm__ volatile("csrr %0, mcause" : "=r"(cause));
+    *CLINT_MSIP0 = 0;
+    ipi_n++;
+    plat_printf("H0IPI %lu mepc %lx ra %lx mcause %lx pos %lu bh %lx stage %lu\n", (unsigned long)ipi_n,
+                (unsigned long)epc, (unsigned long)frame[0], (unsigned long)cause,
+                (unsigned long)gos_bc[0], (unsigned long)gos_bc[2], (unsigned long)gos_bc[3]);
+    if (!(cause >> 63)) for (;;) ;      // an exception, not the IPI: stop here (printed)
+}
+__asm__(
+    ".text\n.align 4\n.globl gos_trap\ngos_trap:\n"
+    "addi sp, sp, -320\n"
+    "sd ra, 0(sp)\n sd t0, 8(sp)\n sd t1, 16(sp)\n sd t2, 24(sp)\n sd a0, 32(sp)\n sd a1, 40(sp)\n"
+    "sd a2, 48(sp)\n sd a3, 56(sp)\n sd a4, 64(sp)\n sd a5, 72(sp)\n sd a6, 80(sp)\n sd a7, 88(sp)\n"
+    "sd t3, 96(sp)\n sd t4, 104(sp)\n sd t5, 112(sp)\n sd t6, 120(sp)\n"
+    "fsd ft0, 128(sp)\n fsd ft1, 136(sp)\n fsd ft2, 144(sp)\n fsd ft3, 152(sp)\n fsd ft4, 160(sp)\n"
+    "fsd ft5, 168(sp)\n fsd ft6, 176(sp)\n fsd ft7, 184(sp)\n fsd fa0, 192(sp)\n fsd fa1, 200(sp)\n"
+    "fsd fa2, 208(sp)\n fsd fa3, 216(sp)\n fsd fa4, 224(sp)\n fsd fa5, 232(sp)\n fsd fa6, 240(sp)\n"
+    "fsd fa7, 248(sp)\n fsd ft8, 256(sp)\n fsd ft9, 264(sp)\n fsd ft10, 272(sp)\n fsd ft11, 280(sp)\n"
+    "csrr t0, fcsr\n sd t0, 288(sp)\n"
+    "mv a0, sp\n call gos_ipi_handler\n"
+    "ld t0, 288(sp)\n csrw fcsr, t0\n"
+    "fld ft0, 128(sp)\n fld ft1, 136(sp)\n fld ft2, 144(sp)\n fld ft3, 152(sp)\n fld ft4, 160(sp)\n"
+    "fld ft5, 168(sp)\n fld ft6, 176(sp)\n fld ft7, 184(sp)\n fld fa0, 192(sp)\n fld fa1, 200(sp)\n"
+    "fld fa2, 208(sp)\n fld fa3, 216(sp)\n fld fa4, 224(sp)\n fld fa5, 232(sp)\n fld fa6, 240(sp)\n"
+    "fld fa7, 248(sp)\n fld ft8, 256(sp)\n fld ft9, 264(sp)\n fld ft10, 272(sp)\n fld ft11, 280(sp)\n"
+    "ld ra, 0(sp)\n ld t0, 8(sp)\n ld t1, 16(sp)\n ld t2, 24(sp)\n ld a0, 32(sp)\n ld a1, 40(sp)\n"
+    "ld a2, 48(sp)\n ld a3, 56(sp)\n ld a4, 64(sp)\n ld a5, 72(sp)\n ld a6, 80(sp)\n ld a7, 88(sp)\n"
+    "ld t3, 96(sp)\n ld t4, 104(sp)\n ld t5, 112(sp)\n ld t6, 120(sp)\n"
+    "addi sp, sp, 320\n mret\n");
+extern char gos_trap[];
+// Hart 0, once at start: direct-mode mtvec, machine software interrupts only.
+void gos_ipi_init(void) {
+    __asm__ volatile("csrw mtvec, %0" :: "r"(gos_trap));
+    __asm__ volatile("csrs mie, %0" :: "r"(1UL << 3));
+    __asm__ volatile("csrs mstatus, %0" :: "r"(1UL << 3));
+}
+#else
+void gos_ipi_init(void) {}
 #endif
 
 #ifndef LLM_STAGE
@@ -76,6 +124,7 @@ static void wd_poll(void) {
                (unsigned long)gos_bc[3], (unsigned long)gos_bc[5], (unsigned long)consumed.v,
                (unsigned long)produced.v, (unsigned long)posted.v, (unsigned long)marks.v,
                (unsigned long)h1_state, (unsigned long)h1_i, (unsigned long)now);
+        *CLINT_MSIP0 = 1;                       // ask hart 0 for its PC (gos_ipi_handler)
     }
 }
 #else

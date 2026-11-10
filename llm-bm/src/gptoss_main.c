@@ -151,6 +151,9 @@ int main(int argc, char **argv) {
     tp_early_init();                    // first thing (include/tp.h)
 #endif
     parse(&a, argc, argv);
+#if defined(LLM_BARE) && defined(GOS_BC) && defined(LLM_STAGE)
+    { extern void gos_ipi_init(void); gos_ipi_init(); }
+#endif
 #ifdef LLM_BARE
     const void *img = (const void *)(DATA_BASE + 4096);
 #else
