@@ -44,7 +44,7 @@
 #include "stage_gos.h"
 #include "stage.h"
 #ifndef GOS_KV_BYPASS
-#define GOS_KV_BYPASS (HBM_ALIAS != 0)
+#define GOS_KV_BYPASS 0      // 1: KV through the L2-bypass alias (tried in wave 5: no help)
 #endif
 #include "tp.h"
 

@@ -1,0 +1,11 @@
+M6 fix 5 (2026-11-10): no vector-to-scalar register moves in the step's kernels. vfirst_f32 (element 0 of a
+reduction: rmsnorm, k_quantize_q8 once per 32-group, attention max/sum) used vmv.x.s; it now stores element 0 with a
+one-element vse32 and reads it back with a scalar load (VFIRST_VMV restores the old path). Evidence: every F2 hang
+wedges hart 0 so it takes no interrupt; hang sites were the attention max/sum (fixes 0-2: the reduction loop feeding
+vfirst), then k_quantize_q8 (fix 3, fix 4: phase quant, incl. the sliding layer once); vfmv.f.s, its FP sibling, is
+the known IrisStudy FireSim hang (plans/M4.md gate 4). KV back to cached (GOS_KV_BYPASS 0: wave 5 hung more); tiled
+attention (fix 3) kept. Remaining vmv.x.s/vfirst.m: unreachable ref bodies, matmul_scalar (unpacked fallback, unused),
+k_argmax (classifier).
+Spike: L13 B=1, B=4 identical to the goldens (spike-check.txt).
+09b2bfd1b1c8978487dcf2057ce6bda8a06ce5de86b47932b2245ee79f0c6c8c  g4-L13-fix5.riscv
+ece16ade5a883b340390a97e99eba43227ae1d4d39e681f2cc7d4a8a1ae26996  stress-L13-fix5.riscv

@@ -23,11 +23,25 @@
 // (vmv.x.s) and fmv.w.x. vfmv.f.s hangs hart 0 on the IrisStudy FireSim build
 // (metasim, 2026-11-07: bench/fs_micro.c tests 1 and 6) while vmv.x.s works.
 // Same bits, so results are unchanged.
+//
+// M6 (2026-11-10): F2 runs of the GPT-OSS layer also wedge hart 0 (no interrupt
+// taken) at vmv.x.s sites -- rarely, timing-dependent: after the attention
+// reductions, then in k_quantize_q8 once attention got faster. Unless
+// VFIRST_VMV is defined, element 0 now goes through memory: a one-element
+// vse32 and a scalar load, so no vector-to-scalar register move remains.
+// Same bits.
 static inline float vfirst_f32(vfloat32m1_t v) {
+#ifdef VFIRST_VMV
     uint32_t u = __riscv_vmv_x_s_u32m1_u32(__riscv_vreinterpret_v_f32m1_u32m1(v));
     float f;
     __asm__("fmv.w.x %0, %1" : "=f"(f) : "r"(u));
     return f;
+#else
+    volatile float f;
+    __riscv_vse32_v_f32m1((float *)&f, v, 1);
+    __asm__ volatile("" ::: "memory");
+    return f;
+#endif
 }
 
 static Packed packed[MAX_PACKED];
