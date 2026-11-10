@@ -78,6 +78,11 @@ def compute_cycles(hw: HW, task: Task, B: int) -> float:
         core = op.rows * B * _vec_rate(hw, op.name) / nt
     else:   # vec / embed
         core = op.fp_ops / (hw.fp32_ops * nt) + op.exps * hw.exp_cycles / nt
+    core += op.extra.get("fixed_cycles", 0.0)      # e.g. scalar setup independent of B
+    if op.kind == "attn" and _measured(hw, "kv_direct_bw"):
+        # KV read in place from DRAM through the cached path (KV_PATH "direct")
+        kv = sum(b for b, s in task.loads if s == "hbmd")
+        core = max(core, kv / hw.kv_direct_bw)
     core /= hw.core_ratio
     direct = sum(b for b, s in task.loads if s == "spd")
     if direct:   # path A: Saturn streams resident weights from the scratchpad itself
@@ -226,19 +231,23 @@ def _simulate(hw: HW, program, B: int, warm: bool, reps: int):
                 continue
             comp = compute_cycles(hw, it, B)
             pieces = []
-            for b, src in dma_loads(it):
-                while b > 0:
-                    take = min(b, chunk)
-                    pieces.append((take, src))
-                    b -= take
+            if it.chunked:
+                pieces = [(b, src) for b, src in dma_loads(it) if b > 0]
+            else:
+                for b, src in dma_loads(it):
+                    while b > 0:
+                        take = min(b, chunk)
+                        pieces.append((take, src))
+                        b -= take
             if not pieces:
                 pieces = [(0, None)]
             tot = sum(p[0] for p in pieces) or 1
+            fence = len(cchunks) - 1 if it.fence else None
             for i, (b, src) in enumerate(pieces):
                 li = None
                 if src is not None:
                     li = len(loads)
-                    loads.append(dict(dur=dma_cycles(hw, b, src), cchunk=len(cchunks)))
+                    loads.append(dict(dur=dma_cycles(hw, b, src), cchunk=len(cchunks), fence=fence))
                 cchunks.append(dict(dur=comp * (b / tot if b else 1.0), phase=it.op.phase,
                                     load=li, coll_dep=last_coll, rep=rep,
                                     stores=[dma_cycles(hw, sb, ss) for sb, ss in dma_stores(it)]
@@ -323,6 +332,9 @@ def _simulate(hw: HW, program, B: int, warm: bool, reps: int):
             else:
                 ci = loads[gate]["cchunk"]
                 cand_l = c_end[ci]             # None if not yet scheduled
+            fc = loads[next_load]["fence"]
+            if cand_l is not None and fc is not None and fc >= 0:
+                cand_l = None if c_end[fc] is None else max(cand_l, c_end[fc])
         cand_p = prio[0][0] if prio else None
         choice = None
         if cand_p is not None and (cand_l is None or max(e_free, cand_p) <= max(e_free, cand_l)):
@@ -372,3 +384,10 @@ ESTIMATORS = dict(no_overlap=no_overlap, perfect=perfect, pipelined=pipelined)
 
 def estimate(hw: HW, plan: Plan, B: int) -> dict:
     return {k: f(hw, plan, B) for k, f in ESTIMATORS.items()}
+
+
+def simulate_step(hw: HW, program, B: int, warm: bool = True):
+    """One step of `program` through the pipelined schedule. warm: the first
+    `staging_depth` chunks are already in the TCM (the copy engine filled them
+    between steps). Returns (cycles, phases, busy) as _simulate."""
+    return _simulate(hw, program, B, warm=warm, reps=1)

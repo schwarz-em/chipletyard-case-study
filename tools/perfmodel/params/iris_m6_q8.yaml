@@ -1,0 +1,3 @@
+# The m6 F2 images with the 8-entry HBM runtime conf ("q8") instead of q32.
+# Load after iris_m6.yaml. Only the stream rate changes.
+hbm_bytes:          {value: 5.11, unit: B/cycle, source: "metasim dma_paths-all41984 on the m6fix 32-B port, q8 conf: dram->spad 41984 B in 8222 cycles (q32: 3157); results/m6/hbm-investigation/README.md 'Follow-up checks'"}

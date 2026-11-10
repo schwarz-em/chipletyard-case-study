@@ -1,0 +1,7 @@
+# GPT-OSS one-layer binary (llm-bm gptoss, plans/M6.md S5): kernel costs that the
+# M3/M4 measurements don't cover directly. Load last (after iris_m6[_q8].yaml).
+# Everything here is derived or assumed; replace with gate-3/gate-4 per-phase numbers.
+attn_head_step_cycles: {value: 52, unit: "cycles per (seq, head, timestep)", source: "derived: M4 measured 39 at head_dim 48, T=128 (results/m4/rates) x 64/48 (QK and AV loops scale with head_dim); T=256 measured 58 at hs 48 (results/m4/s0), so long contexts may cost more"}
+kv_direct_bw:       {value: 8, unit: B/cycle, source: "assumed: hart-0 vector loads of K/V from DRAM over the cached path, unique bytes (the 8 q heads of a KV group hit in cache); unmeasured. Binds only if KV bytes / 8 > head-step time"}
+vec_elem_cycles:    {value: {quant: 4.7, rms: 2.25, res_: 0.7, swiglu: 7.9, bias: 0.7, axpy: 0.7, rope: 2.0, topk: 20}, unit: "{op-name substring: cycles/element}", source: "quant/rms/res_/swiglu measured (M3 gate 4); bias, axpy = residual-add slope (assumed); rope 2.0 (assumed, k_rope_neox); topk 20 per router logit (assumed, scalar top-4 + softmax over 4)"}
+rope_table_cycles:  {value: 6400, unit: "cycles per step", source: "assumed: 32 scalar cosf + sinf pairs (YaRN tables, gptoss.c) at ~100 cycles each"}

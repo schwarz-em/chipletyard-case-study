@@ -20,6 +20,9 @@ class Task:
     op: Op
     loads: list = field(default_factory=list)    # [(bytes, src)] DMA'd into TCM before compute
     stores: list = field(default_factory=list)   # [(bytes, dst)] DMA'd out after compute
+    chunked: bool = False   # loads are already one entry per staging chunk (no re-splitting)
+    fence: bool = False     # loads may not start before the previous task's compute ends
+                            # (llm-bm stage_gos.c: experts are posted after the router)
 
 
 @dataclass
