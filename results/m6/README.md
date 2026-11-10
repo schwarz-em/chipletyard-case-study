@@ -4,7 +4,7 @@ Plan: `plans/M6.md`. All numbers below are F2 target cycles: D1 image `f2_iris_s
 
 - HBM confs: q32 = 13.7 B/cycle; q8 = 4.21 B/cycle (F2 1 MiB stream).
 - C is the scratchpad budget for this layer's weights. Placement P0 puts attention first, P1 hottest experts first.
-- Status: **draft**. Gates 5-6 are done (b3 partial: see below). Gate 9 (N = 4): q8 done; q32 has 4 of 8 points, and the rest are being rerun (`n4r`).
+- Status: **draft**. Gates 5-6 are done (b3 partial: see below). Gate 9 (N = 4) is complete.
 
 ## Gates
 | gate | result |
@@ -15,7 +15,7 @@ Plan: `plans/M6.md`. All numbers below are F2 target cycles: D1 image `f2_iris_s
 | 4 | PASS: placement points bit-identical; sum\|x\| within 5.7e-5 of Spike (`gate4-f2/`) |
 | 5 | 73 points: 0 FAIL/XDIFF (`gate5-f2/points.csv`). b3 is partial: it hung twice on q8, and 4 points from b3r pass (`points-b3r-partial.csv`); C = 0 and C = 4 MiB route model/fixed are missing |
 | 6 | complete: 27 points, 0 FAIL/XDIFF (`gate6-f2/points.csv`, `points-d4.csv`) |
-| 9 | N = 4 ring, 20B L13, final kernels. q8: 8/8 points, XH identical on all chips, sum\|x\| within 9.6e-5 of the single-chip golden (`gate9-f2/q8/`). q32: points 0-3 clean, then it hung at point 4 step 2 (rank 0 went silent; the other ranks waited in all-reduce 38); rerun pending (`gate9-f2/q32/`) |
+| 9 | N = 4 ring, 20B L13, final kernels. q8: 8/8 points, XH identical on all chips, sum\|x\| within 9.6e-5 of the single-chip golden (`gate9-f2/q8/`). q32: points 0-3 clean, then it hung at point 4 step 2 (rank 0 went silent; the other ranks waited in all-reduce 38). The rerun with C reversed (`n4r`) ran C = 16 MiB and 8 MiB clean (`gate9-f2/q32r/`): 8/8 points, 0 bad |
 | 8 | PASS on the gate-8 ELFs (N=3, N=4 ring); predates the hang fixes (`gate8-f2/`) |
 
 Correctness rule (gates 4-6):
@@ -67,10 +67,11 @@ Correctness rule (gates 4-6):
 |---|---|---|---|---|---|---|
 | q8 | 1 | 12.49M | 11.98M | 11.68M | 11.47M | 8.2% |
 | q8 | 4 | 41.01M | 40.94M | 40.92M | 40.92M | 0.2% |
-| q32 | 1 | 8.51M | 8.51M | pending | pending | ~0 so far |
-| q32 | 4 | 40.82M | 40.83M | pending | pending | ~0 so far |
+| q32 | 1 | 8.51M | 8.51M | 8.51M | 8.51M | 0 |
+| q32 | 4 | 40.82M | 40.83M | 40.81M | 40.80M | 0 |
 
 - **With 4 chips the per-chip weight stream is a quarter,** so the 15.5 MiB per chip (62 MiB in all) covers a bigger share of the layer. At q8, B = 1, the gain is 8.2%, against 4.0% on one chip.
+- **q32 is compute-bound at N = 4 too:** flat at every C.
 - **B = 4 is compute-bound** (attention and expert matmuls), so capacity changes nothing there, as on one chip.
 - **The TP model is high:** about 7% at B = 1 and 18% at B = 4 (q32 B = 1 runs 9% under it). The collective and per-shard compute terms need recalibrating on these points; that is left for M7.
 
