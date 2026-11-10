@@ -40,7 +40,7 @@ for L in $LAYERS; do
     list+=("L$L-o$o-ref|$L|-|$b1" "L$L-o$o-stg|$L|memcpy|$b1,$(q -C 700000)")
   done
 done
-printf '%s\n' "${list[@]}" | xargs -P 8 -d '\n' -I{} bash -c 'IFS="|" read -r n l s a <<< "{}"; run "$n" "$l" "$s" "$a"'
+printf '%s\n' "${list[@]}" | xargs -P 8 -d '\n' -n1 bash -c 'IFS="|" read -r n l s a <<< "$0"; run "$n" "$l" "$s" "$a"'
 
 # compare: key each ROUTE/RECX line by its point's (win, B, route)
 keyed() { awk '/^POINT/ { split($4,w,"="); split($6,b,"="); split($7,r,"="); k=w[2]" "b[2]" "r[2]; c=$3 }

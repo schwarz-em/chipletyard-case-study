@@ -7,7 +7,10 @@
 // combination (capacity outermost: the copy engine restarts only when the
 // placement changes), so the data image is loaded once (plans/M6.md gate 5).
 // Each point starts with
-//   POINT <k> C=<bytes> win=<w> pos0=<p> B=<b> route=<r> only=<o>
+//   POINT <k> C=<bytes> win=<w> pos0=<p> B=<b> route=<r> only=<o> place=<P>
+// -P placement policy (list): 0 attention first, then experts hottest first, then
+// the router (plans/M6.md D4); 1 experts hottest first, then attention, then the
+// router (user decision 2026-11-09: both orders in gate 5).
 // and ends with its PHASE / WAIT / TOTAL lines.
 // Bare:    the same options from LLM_ARGS; the image is at DATA_BASE + 4096
 //          (tools/mkimage.py data image; loaded separately from the ELF).
@@ -56,6 +59,7 @@ typedef struct {
     const char *img, *out;
     int wins[MAXL], nw, Bs[MAXL], nb, routes[MAXL], nr;
     long long caps[MAXL];
+    int pols[MAXL], np;
     int nc, steps, only, place_only, quiet;
     unsigned long long seed;
 } Args;
@@ -68,7 +72,7 @@ static int ilist(const char *v, int *o) {
 
 static void parse(Args *a, int argc, char **argv) {
     memset(a, 0, sizeof *a);
-    a->nw = a->nb = a->nr = a->nc = 1;
+    a->nw = a->nb = a->nr = a->nc = a->np = 1;
     a->Bs[0] = 1; a->steps = -1; a->caps[0] = -1; a->seed = 1;
     int i = 1;
     if (i < argc && argv[i][0] != '-') a->img = argv[i++];
@@ -88,6 +92,7 @@ static void parse(Args *a, int argc, char **argv) {
                 while (*v && a->nc < MAXL) { a->caps[a->nc++] = atoll(v); while (*v && *v != ',') v++; if (*v) v++; }
                 break;
             }
+            case 'P': a->np = ilist(v, a->pols); break;
             case 'X': a->place_only = atoi(v); break;
             case 's': a->seed = strtoull(v, 0, 0); break;
             case 'O': a->out = v; break;
@@ -152,16 +157,8 @@ int main(int argc, char **argv) {
     const int steps = a.steps < 0 || a.steps > h->n_tok ? h->n_tok : a.steps;
     const int S = maxpos0 + steps;
 
-    // placement order (D4): attention, experts hottest first, router
     static MatPlace mp[GM_EXPERT0 + 2 * GOS_MAX_E];
     static int order[GM_EXPERT0 + 2 * GOS_MAX_E];
-    int no = 0;
-    if (cls) order[no++] = 0;
-    else {
-        for (int i = GM_WQ; i <= GM_WO; i++) order[no++] = i;
-        for (int k = 0; k < h->n_experts; k++) { order[no++] = GM_GU(m.expert_order[k]); order[no++] = GM_DN(m.expert_order[k]); }
-        order[no++] = GM_WR;
-    }
 
     // state, sized for the largest B and window
     static GosState s;
@@ -191,9 +188,21 @@ int main(int argc, char **argv) {
 #endif
     plat_printf("gptoss: %s layer=%d %s hidden=%d heads=%d/%d experts=%d/%d steps=%d only=%d points=%d\n",
                 cls ? "classifier" : "layer", h->layer, h->sliding_window ? "sliding" : "full", H, h->n_heads,
-                h->n_kv_heads, h->top_k, E, steps, a.only, a.nc * a.nw * a.nb * a.nr);
+                h->n_kv_heads, h->top_k, E, steps, a.only, a.np * a.nc * a.nw * a.nb * a.nr);
     int point = 0;
+    for (int ip = 0; ip < a.np; ip++)
     for (int ic = 0; ic < a.nc; ic++) {
+        // placement order: -P 0 attention, experts hottest first, router (D4);
+        // -P 1 experts hottest first, attention, router
+        const int pol = a.pols[ip];
+        int no = 0;
+        if (cls) order[no++] = 0;
+        else {
+            if (pol == 0) for (int i = GM_WQ; i <= GM_WO; i++) order[no++] = i;
+            for (int k = 0; k < h->n_experts; k++) { order[no++] = GM_GU(m.expert_order[k]); order[no++] = GM_DN(m.expert_order[k]); }
+            if (pol == 1) for (int i = GM_WQ; i <= GM_WO; i++) order[no++] = i;
+            order[no++] = GM_WR;
+        }
         Placement pl = { .mats = mp, .n = m.n_mats };
         for (int i = 0; i < m.n_mats; i++) mp[i] = m.mats[i].geo;
         size_t cap = a.caps[ic] < 0 ? (size_t)SPAD_BYTES : (size_t)a.caps[ic];
@@ -234,8 +243,8 @@ int main(int argc, char **argv) {
 #ifdef LLM_STAGE
             memset(stage_wait_cycles, 0, sizeof(uint64_t) * PH_N);
 #endif
-            plat_printf("POINT %d C=%lu win=%d pos0=%d B=%d route=%d only=%d\n", point++, (unsigned long)pl.cap,
-                        w, pos0, B, s.route, a.only);
+            plat_printf("POINT %d C=%lu win=%d pos0=%d B=%d route=%d only=%d place=%d\n", point++, (unsigned long)pl.cap,
+                        w, pos0, B, s.route, a.only, pol);
             uint64_t t_start = plat_cycles();
             for (int i = 0; i < steps; i++) {
                 const int pos = pos0 + i;
