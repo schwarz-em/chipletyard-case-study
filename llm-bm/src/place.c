@@ -5,6 +5,12 @@
 
 void place_chunking(MatPlace *mp, int d, int n) {
     mp->d = d; mp->n = n;
+    if (d <= 0) {                   // absent tensor (reduced gptoss images): no chunks
+        mp->nb = mp->nchunks = mp->resident = 0;
+        mp->ng = mp->ns = n / 32; mp->nsl = 1; mp->P = 1;
+        mp->rb_bytes = BLOB_PK_RB_BYTES(mp->ng); mp->bytes = 0; mp->spad_off = 0;
+        return;
+    }
     mp->nb = (d + 31) / 32;
     mp->ng = n / 32;
     mp->rb_bytes = BLOB_PK_RB_BYTES(mp->ng);
