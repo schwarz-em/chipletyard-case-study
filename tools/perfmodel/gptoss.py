@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .mapping import Task
+from .mapping import Coll, Task, direct_allreduce, ring_allreduce
 from .workload import Op
 
 GS = 32
@@ -192,7 +192,8 @@ def _vec(name, phase, layer, n, B, fixed=0.0):
 
 def _mm_task(name, phase, layer, g: MatGeo, r: int, B: int, fence=False) -> Task:
     op = Op(name, phase, "matmul", layer, tensor=g.name, rows=g.d, cols=g.n, weight_bytes=g.bytes,
-            int8_macs=g.d * g.n * B, groups=g.d * (g.n // GS) * B, act_bytes=g.d * B * 4)
+            int8_macs=g.d * g.n * B, groups=g.d * (g.n // GS) * B, act_bytes=g.d * B * 4,
+            extra={"P": g.P})
     loads = [(b, "sp") for b in g.chunks[:r]] + [(b, "hbm") for b in g.chunks[r:]]
     return Task(op, loads, chunked=True, fence=fence)
 
@@ -210,14 +211,32 @@ class StepCost:
     extra: dict = field(default_factory=dict)
 
 
-class GosLayer:
-    """Matrices of one layer (binary ids: wq wk wv wo wr gu0 dn0 gu1 dn1 ...)."""
+def split_blocks(n: int, N: int, r: int) -> tuple:
+    """tools/pack_blob.py: rank r's [start, end) of n items (the first n % N get one more)."""
+    base, extra = divmod(n, N)
+    start = r * base + min(r, extra)
+    return start, start + base + (1 if r < extra else 0)
 
-    def __init__(self, cfg: GosConfig, layer: int):
-        self.cfg, self.layer = cfg, layer
-        H, I = cfg.hidden, cfg.inter
-        m = {"wq": chunking("wq", cfg.q_dim, H), "wk": chunking("wk", cfg.kv_dim, H),
-             "wv": chunking("wv", cfg.kv_dim, H), "wo": chunking("wo", H, cfg.q_dim),
+
+class GosLayer:
+    """Matrices of one layer (binary ids: wq wk wv wo wr gu0 dn0 gu1 dn1 ...).
+
+    tp > 1: rank `rank`'s shard as pack_gptoss.py --tp writes it (D6): KV heads
+    split_blocks(8, N) with their 8 q heads each, expert intermediate
+    split_blocks(90 groups, N); router replicated; all-reduces of the hidden
+    vector after wo and after the MoE sum (replace the two residual adds)."""
+
+    def __init__(self, cfg: GosConfig, layer: int, tp: int = 1, rank: int = 0):
+        self.cfg, self.layer, self.tp, self.rank = cfg, layer, tp, rank
+        H = cfg.hidden
+        k0, k1 = split_blocks(cfg.kv_heads, tp, rank)
+        g0, g1 = split_blocks(cfg.inter // GS, tp, rank)
+        self.kvh = k1 - k0
+        self.nh = self.kvh * (cfg.heads // cfg.kv_heads)
+        self.qd, self.kvd = self.nh * cfg.head_dim, self.kvh * cfg.head_dim
+        self.inter = I = (g1 - g0) * GS
+        m = {"wq": chunking("wq", self.qd, H), "wk": chunking("wk", self.kvd, H),
+             "wv": chunking("wv", self.kvd, H), "wo": chunking("wo", H, self.qd),
              "wr": chunking("wr", cfg.experts, H)}
         gu, dn = chunking("gu", 2 * I, H), chunking("dn", H, I)
         for e in range(cfg.experts):
@@ -269,8 +288,14 @@ class GosLayer:
         of sequence b. only: 0 whole layer, 1 attention only, 2 router + the
         lowest chosen expert (gate 3)."""
         c, l = self.cfg, self.layer
-        H, I, QD, KVD = c.hidden, c.inter, c.q_dim, c.kv_dim
+        H, I, QD, KVD = c.hidden, self.inter, self.qd, self.kvd
         M = self.mats
+        tp = self.tp
+
+        def allreduce(name):
+            # tp.c: direct push to every peer (N <= 3), ring (TP_RING) for N = 4
+            f = direct_allreduce if tp <= 3 else ring_allreduce
+            return f(name, H * B * 4, tp)
         T = []
 
         def v(*a, **k):
@@ -286,13 +311,16 @@ class GosLayer:
             v("rope", "rope", l, QD + KVD, B)
             kv_rd = 2 * B * ctx * KVD * 4
             att = Op("attn", "attn", "attn", l, rows=QD, kv_read=kv_rd, kv_write=2 * B * KVD * 4,
-                     attn_macs=2 * B * ctx * c.heads * c.head_dim,
-                     extra={"ctx": ctx, "head_steps": B * c.heads * ctx})
+                     attn_macs=2 * B * ctx * self.nh * c.head_dim,
+                     extra={"ctx": ctx, "head_steps": B * self.nh * ctx})
             T.append(Task(att, [(kv_rd, "hbmd")], [(2 * B * KVD * 4, "hbmd")]))
             v("quant_wo", "quant", l, QD, B)
             T.append(_mm_task("wo", "wo", l, M["wo"], res["wo"], B))
             v("bias_o", "eltwise", l, H, B)
-            v("res_att", "eltwise", l, H, B)
+            if tp > 1:
+                T.append(allreduce("ar_att"))
+            else:
+                v("res_att", "eltwise", l, H, B)
             if only == 1:
                 return T
         v("rms_ffn", "rmsnorm", l, H, B)
@@ -312,7 +340,10 @@ class GosLayer:
             T.append(_mm_task(f"dn{e}", "w2", l, M[f"dn{e}"], res[f"dn{e}"], B))
             v(f"bias_dn{e}", "eltwise", l, H, B)
             v(f"axpy{e}", "eltwise", l, H * npick / B, B)   # npick axpys over all B
-        v("res_moe", "eltwise", l, H, B)
+        if tp > 1:
+            T.append(allreduce("ar_ffn"))
+        else:
+            v("res_moe", "eltwise", l, H, B)
         return T
 
 
@@ -330,6 +361,8 @@ def cls_program(cfg: GosConfig, B: int, res: int) -> list:
 def program_bytes(program) -> tuple:
     sp = hbm = kv = 0
     for t in program:
+        if isinstance(t, Coll):
+            continue
         for b, s in t.loads:
             if s == "sp":
                 sp += b
@@ -342,9 +375,16 @@ def program_bytes(program) -> tuple:
 
 def step_cost(hw, program, B: int, ids=None) -> StepCost:
     from . import timing
-    for t in program:   # rope table: scalar cosf/sinf once per step (not per sequence)
-        if t.op.name == "rope":
+    scale = hw.p["matmul_chunk_scale"].value if "matmul_chunk_scale" in hw.p else None
+    for t in program:
+        if isinstance(t, Coll):
+            continue
+        if t.op.name == "rope":   # rope table: scalar cosf/sinf once per step (not per sequence)
             t.op.extra["fixed_cycles"] = float(getattr(hw, "rope_table_cycles", 0.0))
+        if t.op.kind == "matmul" and scale:
+            # gate 8 F2: split chunks (P = 4) vs one-row-block chunks (P < 4) run at
+            # different fractions of the M4 table
+            t.op.extra["rate_scale"] = float(scale[4] if t.op.extra.get("P", 4) >= 4 else scale[1])
     cyc, ph, busy = timing.simulate_step(hw, program, B, warm=True)
     sp, hbm, kv = program_bytes(program)
     nexp = len({e for s in ids for e in s}) if ids else 0

@@ -146,3 +146,15 @@ def test_experts_first_C16M_matches_binary():
     # policy 0 at the same C: attention only (wq whole, wk... partial), no expert
     res0 = lay.place(16 * MiB, order, policy=0)
     assert all(res0[f"gu{e}"] == 0 and res0[f"dn{e}"] == 0 for e in range(CFG.experts))
+
+
+def test_tp_shards_match_gate8_binary():
+    # gate 8 (results/m6/gate8-f2): N=3 chip 1 DMA 48,625,920 B per step at C=0, 24 q heads
+    lay = G.GosLayer(CFG, 13, tp=3, rank=0)
+    assert (lay.nh, lay.kvh, lay.inter) == (24, 3, 960)
+    prog = lay.program(1, 2049, FIXED, lay.place(0, ORDER))
+    assert _bytes([t for t in prog if not isinstance(t, G.Coll)]) == (0, 48_625_920)
+    assert sum(isinstance(t, G.Coll) for t in prog) == 2
+    assert G.GosLayer(CFG, 13, tp=3, rank=2).nh == 16
+    l4 = G.GosLayer(CFG, 13, tp=4, rank=0)
+    assert (l4.nh, l4.inter) == (16, 23 * 32)

@@ -22,6 +22,12 @@ Assumptions (details in results/m6/predict-gos.md):
     attention, then router). The classifier has one matrix (place empty).
   - C is the per-layer budget (-C); C_chip = L x C (D4). The classifier is its
     own binary; its C is the chip's.
+  - TP rows (piece layer-tpN, gate 8 point only): rank 0's shard (the largest: N=3
+    24/24/16 q heads, N=4 23/23/22/22 intermediate groups), the critical path;
+    all-reduces after wo and the MoE sum (direct push N=3, ring N=4, iris_measured
+    M5 collective costs). C is per chip.
+  - Kernel costs calibrated on gate 8 F2 (params/gptoss_layer.yaml): attention
+    209 cycles/(head, timestep), matmul chunk-shape scales, scalar small ops.
   - bound: "memory" if hart 0 waits on staging for more than 5% of FWD
     (fwd > 1.05 x compute busy), else "compute".
 
@@ -43,7 +49,9 @@ KiB, MiB = 1 << 10, 1 << 20
 CAPS = [0, 256 * KiB, 16 * MiB // 24, 2 * MiB, 4 * MiB, 8 * MiB, 16 * MiB]
 LAYER_POINTS = [(12, 2048), (13, 128), (13, 2048)]     # (layer, pos0): sliding@2048, full@128, full@2048
 ROUTINGS = ["model", "fixed", "uniform"]
-PLACES = [0, 1]     # gptoss -P: 0 attention first (D4), 1 experts first
+PLACES = [0, 1]
+TP_N = [3, 4]
+TP_CAPS = [0, 16 * MiB - 512 * KiB]   # gate 8: C = 0 and the scratchpad less the TP RX area     # gptoss -P: 0 attention first (D4), 1 experts first
 BATCHES = [1, 4]
 HBM = {"q32": ["iris_m6.yaml"], "q8": ["iris_m6.yaml", "iris_m6_q8.yaml"]}
 CFGS = {"20b": G.GOS_20B, "120b": G.GOS_120B}
@@ -77,25 +85,29 @@ def summarize(costs, B):
     return row
 
 
-def layer_rows(model, cfg, route_ids):
+def layer_rows(model, cfg, route_ids, tp=1, points=None, routings=None, batches=None, caps=None,
+               places=None):
+    """tp > 1: rank 0's shard, the largest (N = 3: 24 q heads; N = 4: 23 of 90 groups),
+    which is the critical path: both all-reduces wait for it."""
     rows = []
     hws = {k: load_hw(k) for k in HBM}
-    for layer, pos0 in LAYER_POINTS:
-        lay = G.GosLayer(cfg, layer)
+    for layer, pos0 in points or LAYER_POINTS:
+        lay = G.GosLayer(cfg, layer, tp, 0)
         order = G.expert_order(cfg, layer, route_ids)
-        for routing in ROUTINGS:
+        for routing in routings or ROUTINGS:
             if routing == "model" and route_ids is None:
                 continue
-            for B in BATCHES:
+            for B in batches or BATCHES:
                 ids_all = G.route_steps(cfg, routing, B, STEPS, layer, pos0, route_ids)[1:]
                 pu = G.p_used(cfg, routing, B, layer, route_ids)
                 for conf, hw, place, cap in ((c, h, p, k) for c, h in hws.items()
-                                             for p in PLACES for k in CAPS):
+                                             for p in (places or PLACES) for k in (caps or CAPS)):
                         res = lay.place(cap, order, place)
                         costs = [G.step_cost(hw, lay.program(B, pos0 + 1 + i, ids, res), B, ids)
                                  for i, ids in enumerate(ids_all)]
                         sp_e, hbm_e = lay.expected_bytes(res, pu)
-                        row = dict(piece="layer", model=model, layer=layer,
+                        row = dict(piece="layer" if tp == 1 else f"layer-tp{tp}", tp=tp,
+                                   q_heads=lay.nh, inter=lay.inter, model=model, layer=layer,
                                    attn="sliding" if cfg.sliding(layer) else "full", pos0=pos0,
                                    routing=routing, B=B, hbm=conf, place=place, hbm_Bpc=hw.hbm_bytes,
                                    C_layer=cap, C_layer_MiB=round(cap / MiB, 4),
@@ -106,7 +118,7 @@ def layer_rows(model, cfg, route_ids):
                         row.update(summarize(costs, B))
                         row.update(hbm_bytes_exp=round(hbm_e), sp_bytes_exp=round(sp_e))
                         rows.append(row)
-                        print(f"{model} L{layer} pos0={pos0:4d} {routing:7s} B={B} {conf:3s} P={place} "
+                        print(f"{model} tp={tp} L{layer} pos0={pos0:4d} {routing:7s} B={B} {conf:3s} P={place} "
                               f"C={cap / MiB:7.3f} MiB  FWD {row['fwd_cycles']:9d}  hbm {row['hbm_bytes']:10d}  "
                               f"{row['bound']}", flush=True)
     return rows
@@ -121,7 +133,7 @@ def cls_rows(model, cfg):
             for cap in CAPS:
                 res = G.place_priority({"cls": g}, ["cls"], cap)["cls"]
                 c = G.step_cost(hw, G.cls_program(cfg, B, res), B)
-                row = dict(piece="cls", model=model, layer=-1, attn="", pos0="", routing="", B=B, hbm=conf, place="",
+                row = dict(piece="cls", tp=1, q_heads="", inter="", model=model, layer=-1, attn="", pos0="", routing="", B=B, hbm=conf, place="",
                            hbm_Bpc=hw.hbm_bytes, C_layer=cap, C_layer_MiB=round(cap / MiB, 4),
                            C_chip_MiB=round(cap / MiB, 2), resident_bytes=g.resident_bytes(res),
                            experts_mean="", experts_exp="")
@@ -151,6 +163,9 @@ def main():
             print(f"{model}: no {rp}; layer rows skipped (classifier only)", file=sys.stderr)
         else:
             rows += layer_rows(model, cfg, route_ids)
+            for n in TP_N:    # gate 8 point (D6): 20B L13 pos 2048, B=1, model routing
+                rows += layer_rows(model, cfg, route_ids, tp=n, points=[(13, 2048)], routings=["model"],
+                                   batches=[1], caps=TP_CAPS, places=[0])
         if not a.no_cls:
             rows += cls_rows(model, cfg)
     keys = []

@@ -58,7 +58,7 @@ def compute_cycles(hw: HW, task: Task, B: int) -> float:
     table = hw.p["matmul_macs"].value if "matmul_macs" in hw.p else None
     if op.kind == "matmul" and table:
         # measured end-to-end kernel rate (MACs, readout and epilogue together)
-        core = op.int8_macs / (measured_matmul_rate(table, B) * nt)
+        core = op.int8_macs / (measured_matmul_rate(table, B) * nt * op.extra.get("rate_scale", 1.0))
     elif op.kind == "matmul":
         if B >= hw.opu_min_batch:
             rate = hw.opu_rows * min(B, hw.opu_rows)        # MAC/cycle/tile

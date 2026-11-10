@@ -1,7 +1,11 @@
-# GPT-OSS one-layer binary (llm-bm gptoss, plans/M6.md S5): kernel costs that the
-# M3/M4 measurements don't cover directly. Load last (after iris_m6[_q8].yaml).
-# Everything here is derived or assumed; replace with gate-3/gate-4 per-phase numbers.
-attn_head_step_cycles: {value: 52, unit: "cycles per (seq, head, timestep)", source: "derived: M4 measured 39 at head_dim 48, T=128 (results/m4/rates) x 64/48 (QK and AV loops scale with head_dim); T=256 measured 58 at hs 48 (results/m4/s0), so long contexts may cost more"}
-kv_direct_bw:       {value: 8, unit: B/cycle, source: "assumed: hart-0 vector loads of K/V from DRAM over the cached path, unique bytes (the 8 q heads of a KV group hit in cache); unmeasured. Binds only if KV bytes / 8 > head-step time"}
-vec_elem_cycles:    {value: {quant: 4.7, rms: 2.25, res_: 0.7, swiglu: 7.9, bias: 0.7, axpy: 0.7, rope: 2.0, topk: 20}, unit: "{op-name substring: cycles/element}", source: "quant/rms/res_/swiglu measured (M3 gate 4); bias, axpy = residual-add slope (assumed); rope 2.0 (assumed, k_rope_neox); topk 20 per router logit (assumed, scalar top-4 + softmax over 4)"}
-rope_table_cycles:  {value: 6400, unit: "cycles per step", source: "assumed: 32 scalar cosf + sinf pairs (YaRN tables, gptoss.c) at ~100 cycles each"}
+# GPT-OSS one-layer binary (llm-bm gptoss, plans/M6.md S5): kernel costs. Load last
+# (after iris_m6[_q8].yaml).
+# Calibration: M6 gate 8 F2 (results/m6/gate8-f2, N=3 TP, 20B L13, pos 2048..2064, B=1,
+# q32, compute-bound: WAIT ~0). Per step = PHASE totals / 17 steps. Chip 1 has 24 q heads
+# (3 KV), chip 3 16 (2 KV); both have 30 of 90 intermediate groups. Two chips with different
+# shard sizes give slope fits where noted.
+attn_head_step_cycles: {value: 209, unit: "cycles per (seq, q head, timestep)", source: "measured: gate 8 F2 chip 1, attn 175.06M / 17 steps / 24 heads / mean ctx 2057 = 208.6 (chip 3: 196). K/V are read from DRAM through the caches, ~512 B per head-timestep -> ~2.45 B/cycle. Measured at full attention, ctx ~2049 only: for the sliding layer and pos 128 (<= 145 timesteps) it is an extrapolation and likely high (M4 in-TCM: 39-58 at head_dim 48)"}
+kv_direct_bw:       {value: null, unit: B/cycle, source: "folded into attn_head_step_cycles (gate 8)"}
+matmul_chunk_scale: {value: {4: 0.906, 1: 0.742}, unit: "{chunk row blocks P: fraction of the matmul_macs table}", source: "measured: gate 8 F2, B=1. P=4 split chunks (10-group slices): gate_up 22.12M MAC / 2.869M = 7.71, qkv 5.53M / 0.724M = 7.63 (chip 3: 7.73, 7.65) -> 7.69 / 8.49. P=1 chunks (one row block, n = 960..1536): down 11.06M / 1.779M = 6.22, wo 4.42M / 0.694M = 6.38 (chip 3: 6.34, 6.32) -> 6.30 / 8.49. B=4 assumed to scale the same"}
+vec_elem_cycles:    {value: {quant: 4.7, rms: 2.25, res_: 0.7, swiglu: 147, bias: 16.9, axpy: 16.9, rope: 20.3, topk: 20}, unit: "{op-name substring: cycles/element}", source: "quant/rms/res_ measured (M3 gate 4, RVV kernels). gate 8 F2 (scalar kernels): bias 16.9 = eltwise chip 1 - chip 3 (1.1669M - 1.1561M) / 640 fewer q/k/v bias elements; axpy assumed = bias; swiglu (clamped, scalar expf) 147 = the rest of chip 1's eltwise / 3840 elements; rope 20.3 = (chip 1 - chip 3) 11.7k / 576 elements. topk 20 assumed"}
+rope_table_cycles:  {value: 4900, unit: "cycles per step", source: "measured: gate 8 F2 rope phase intercept (chip 1 40.2k - 1728 x 20.3), less one op overhead"}
