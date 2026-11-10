@@ -4,9 +4,10 @@
 What is mirrored exactly:
   - chunk geometry (place.c place_chunking, incl. the split along n), so packed
     bytes and DMA bytes equal the binary's `DMA` counters;
-  - placement (place.c place_priority): attention wq wk wv wo, then experts by
-    descending pick count over all dumped tokens of the layer (ties by id),
-    gate_up then down, then the router; resident at chunk granularity until C,
+  - placement (place.c place_priority, gptoss_main.c -P): policy 0 = attention
+    wq wk wv wo, then experts by descending pick count over all dumped tokens of
+    the layer (ties by id), gate_up then down, then the router; policy 1 =
+    experts first, then attention, then the router; resident at chunk granularity until C,
     stopping at the first chunk that doesn't fit;
   - op order (gptoss.c gos_layer) and the staging queue (stage_gos.c): hart 1
     streams every chunk (resident ones from the scratchpad, spilled ones from
@@ -235,11 +236,17 @@ class GosLayer:
     def total_bytes(self) -> int:
         return sum(g.bytes for g in self.mats.values())
 
-    def priority(self, order: list) -> list:
-        return list(self.ATTN) + [f"{p}{e}" for e in order for p in ("gu", "dn")] + ["wr"]
+    def priority(self, order: list, policy: int = 0) -> list:
+        """gptoss_main.c -P: 0 = attention first (D4), 1 = experts first."""
+        ex = [f"{p}{e}" for e in order for p in ("gu", "dn")]
+        if policy == 0:
+            return list(self.ATTN) + ex + ["wr"]
+        if policy == 1:
+            return ex + list(self.ATTN) + ["wr"]
+        raise ValueError(policy)
 
-    def place(self, cap: int, order: list) -> dict:
-        return place_priority(self.mats, self.priority(order), cap)
+    def place(self, cap: int, order: list, policy: int = 0) -> dict:
+        return place_priority(self.mats, self.priority(order, policy), cap)
 
     def spilled(self, res: dict, nm: str) -> int:
         g = self.mats[nm]

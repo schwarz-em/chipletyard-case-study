@@ -130,3 +130,19 @@ def test_q8_step_is_memory_bound(hw):
     assert c.cycles > 1.05 * c.compute
     c32 = G.step_cost(hw, lay.program(1, 2049, FIXED, res), 1, FIXED)
     assert math.isclose(c32.cycles, c32.compute, rel_tol=0.05)
+
+
+def test_experts_first_C16M_matches_binary():
+    # gptoss -P 1 -C 16777216 -X 1 on the 20B L13 image: GU(5) 364/405, nothing else
+    p = os.path.join(ROOT, "models", "dumps", "20b", "route_ids.npy")
+    if not os.path.exists(p):
+        pytest.skip("no 20b dump")
+    lay = G.GosLayer(CFG, 13)
+    order = G.expert_order(CFG, 13, np.load(p))
+    assert order[0] == 5
+    res = lay.place(16 * MiB, order, policy=1)
+    assert res["gu5"] == 364 and len(lay.mats["gu5"].chunks) == 405
+    assert all(r == 0 for k, r in res.items() if k != "gu5")
+    # policy 0 at the same C: attention only (wq whole, wk... partial), no expert
+    res0 = lay.place(16 * MiB, order, policy=0)
+    assert all(res0[f"gu{e}"] == 0 and res0[f"dn{e}"] == 0 for e in range(CFG.experts))

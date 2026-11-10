@@ -18,6 +18,8 @@ Assumptions (details in results/m6/predict-gos.md):
     *_exp columns are the analytic expectation (uniform: P(used) = 1-(1-4/E)^B;
     model: per-token pick frequency over all dumped tokens of the layer,
     sequences independent).
+  - place: gptoss -P (0 attention first, D4; 1 experts hottest first, then
+    attention, then router). The classifier has one matrix (place empty).
   - C is the per-layer budget (-C); C_chip = L x C (D4). The classifier is its
     own binary; its C is the chip's.
   - bound: "memory" if hart 0 waits on staging for more than 5% of FWD
@@ -41,6 +43,7 @@ KiB, MiB = 1 << 10, 1 << 20
 CAPS = [0, 256 * KiB, 16 * MiB // 24, 2 * MiB, 4 * MiB, 8 * MiB, 16 * MiB]
 LAYER_POINTS = [(12, 2048), (13, 128), (13, 2048)]     # (layer, pos0): sliding@2048, full@128, full@2048
 ROUTINGS = ["model", "fixed", "uniform"]
+PLACES = [0, 1]     # gptoss -P: 0 attention first (D4), 1 experts first
 BATCHES = [1, 4]
 HBM = {"q32": ["iris_m6.yaml"], "q8": ["iris_m6.yaml", "iris_m6_q8.yaml"]}
 CFGS = {"20b": G.GOS_20B, "120b": G.GOS_120B}
@@ -86,15 +89,15 @@ def layer_rows(model, cfg, route_ids):
             for B in BATCHES:
                 ids_all = G.route_steps(cfg, routing, B, STEPS, layer, pos0, route_ids)[1:]
                 pu = G.p_used(cfg, routing, B, layer, route_ids)
-                for conf, hw in hws.items():
-                    for cap in CAPS:
-                        res = lay.place(cap, order)
+                for conf, hw, place, cap in ((c, h, p, k) for c, h in hws.items()
+                                             for p in PLACES for k in CAPS):
+                        res = lay.place(cap, order, place)
                         costs = [G.step_cost(hw, lay.program(B, pos0 + 1 + i, ids, res), B, ids)
                                  for i, ids in enumerate(ids_all)]
                         sp_e, hbm_e = lay.expected_bytes(res, pu)
                         row = dict(piece="layer", model=model, layer=layer,
                                    attn="sliding" if cfg.sliding(layer) else "full", pos0=pos0,
-                                   routing=routing, B=B, hbm=conf, hbm_Bpc=hw.hbm_bytes,
+                                   routing=routing, B=B, hbm=conf, place=place, hbm_Bpc=hw.hbm_bytes,
                                    C_layer=cap, C_layer_MiB=round(cap / MiB, 4),
                                    C_chip_MiB=round(cfg.layers * cap / MiB, 2),
                                    resident_bytes=sum(lay.mats[k].resident_bytes(r) for k, r in res.items()),
@@ -103,7 +106,7 @@ def layer_rows(model, cfg, route_ids):
                         row.update(summarize(costs, B))
                         row.update(hbm_bytes_exp=round(hbm_e), sp_bytes_exp=round(sp_e))
                         rows.append(row)
-                        print(f"{model} L{layer} pos0={pos0:4d} {routing:7s} B={B} {conf:3s} "
+                        print(f"{model} L{layer} pos0={pos0:4d} {routing:7s} B={B} {conf:3s} P={place} "
                               f"C={cap / MiB:7.3f} MiB  FWD {row['fwd_cycles']:9d}  hbm {row['hbm_bytes']:10d}  "
                               f"{row['bound']}", flush=True)
     return rows
@@ -118,7 +121,7 @@ def cls_rows(model, cfg):
             for cap in CAPS:
                 res = G.place_priority({"cls": g}, ["cls"], cap)["cls"]
                 c = G.step_cost(hw, G.cls_program(cfg, B, res), B)
-                row = dict(piece="cls", model=model, layer=-1, attn="", pos0="", routing="", B=B, hbm=conf,
+                row = dict(piece="cls", model=model, layer=-1, attn="", pos0="", routing="", B=B, hbm=conf, place="",
                            hbm_Bpc=hw.hbm_bytes, C_layer=cap, C_layer_MiB=round(cap / MiB, 4),
                            C_chip_MiB=round(cap / MiB, 2), resident_bytes=g.resident_bytes(res),
                            experts_mean="", experts_exp="")
