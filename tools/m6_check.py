@@ -2,9 +2,16 @@
 """M6 gates 4-5: check F2 gptoss runs against the Spike goldens and the model.
 
 For every POINT in each uartlog:
-  - correctness: the point's ROUTE/RECX (layer) or RECB (classifier) lines must be
-    identical to the Spike golden for the same (image, window, B, route, steps)
-    (llm-bm/build-fpga/m6-gate5/golden/<image>-w<w>-B<B>-r<r>-n<n>.txt, or --golden);
+  - correctness, two parts (plans/M4.md gate 3: Spike and Saturn reduce vfredusum in a
+    different order, so F2 is not bit-identical to Spike; the bit-identity reference is
+    the same hardware):
+    * xpoint: points of one run that differ only in placement (C, -P) must print
+      bit-identical ROUTE/RECX/RECB lines (staging must not change any result);
+    * check: against the Spike golden for the same (image, window, B, route, steps)
+      (llm-bm/build-fpga/m6-gate5/golden/<image>-w<w>-B<B>-r<r>-n<n>.txt, or --golden):
+      "identical", or "tol" when every step is present, ROUTE expert ids agree and
+      sum|x| (RECX field 6; RECB likewise) is within TOL relative; otherwise FAIL
+      (x[0] can move ~1e-2 when a Q8 activation rounding flips, so it is reported only);
   - timing: FWD mean over steps 1.. (step 0 is the warm-up), min, max; DMA bytes from
     scratchpad and HBM (last step); per-phase cycles per step;
   - model: the matching results/m6/predict-gos.csv row (piece, layer, pos0, routing,
@@ -15,7 +22,9 @@ Writes a CSV (one row per point) and prints a summary.
   m6_check.py --log results/m6/gate4-f2/g4-L13.uartlog --image 20b-L13 --hbm q32 --steps 17 \
       --golden llm-bm/build-fpga/m6-gate4/spike-golden.txt -o results/m6/gate4-f2/points.csv
 """
-import argparse, csv, os, re, sys
+import argparse, csv, os, re, struct, sys
+
+TOL = 1e-3
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOLD = f"{R}/llm-bm/build-fpga/m6-gate5/golden"
@@ -41,6 +50,41 @@ def rec_lines(lines):
     return [l for l in lines if l.startswith(("ROUTE", "RECX", "RECB"))]
 
 
+def fbits(h):
+    return struct.unpack("<f", int(h, 16).to_bytes(4, "little"))[0]
+
+
+def compare(got, want):
+    """identical | tol | FAIL(<why>); plus max relative errors of sum|x| and x[0]."""
+    if got == want:
+        return "identical", 0.0, 0.0
+    if len(got) != len(want):
+        return f"FAIL(lines {len(got)}/{len(want)})", None, None
+    es = ex = 0.0
+    for g, w in zip(got, want):
+        g, w = g.split(), w.split()
+        if g[0] != w[0] or g[1:3] != w[1:3]:
+            return "FAIL(order)", None, None
+        if g[0] == "ROUTE":
+            k = (len(g) - 3) // 2
+            if g[3:3 + k] != w[3:3 + k]:
+                return f"FAIL(route {g[2]})", None, None
+            continue
+        if g[0] == "RECX":
+            sg, sw = fbits(g[5]), fbits(w[5])
+            es = max(es, abs(sg - sw) / max(abs(sw), 1e-30))
+            ex = max(ex, abs(fbits(g[4]) - fbits(w[4])) / max(abs(fbits(w[4])), 1e-30))
+        elif g[3:] != w[3:]:            # RECB: compare numerically field by field
+            for a, b in zip(g[3:], w[3:]):
+                try:
+                    fa, fb = fbits(a), fbits(b)
+                    es = max(es, abs(fa - fb) / max(abs(fb), 1e-30))
+                except ValueError:
+                    if a != b:
+                        return "FAIL(recb)", None, None
+    return ("tol" if es <= TOL else "FAIL(tol)"), es, ex
+
+
 def golden_lines(path):
     pts = points(path)
     if len(pts) != 1:
@@ -61,13 +105,19 @@ def check_log(log, image, hbm, steps, golden, model, rows):
     layer, attn = INFO[image]
     cls = layer is None
     nbad = 0
+    seen = {}                           # (win, B, route, only) -> first point's lines
     for hdr, lines in points(log):
         w, B, r, C, P = hdr["win"], hdr["B"], hdr.get("route", 0), hdr["C"], hdr.get("place", 0)
         gpath = golden or f"{GOLD}/{image}-w{w}-B{B}-r{0 if cls else r}-n{steps}.txt"
         got = rec_lines(lines)
         want = golden_lines(gpath) if os.path.exists(gpath) else None
-        ok = "nogold" if want is None else ("identical" if got == want else "DIFF")
-        if ok == "DIFF":
+        ok, es, ex = ("nogold", None, None) if want is None else compare(got, want)
+        xk = (w, B, r, hdr.get("only", 0))
+        if xk in seen:
+            xp = "same" if seen[xk] == got else "XDIFF"
+        else:
+            seen[xk] = got; xp = "first"
+        if ok.startswith("FAIL") or xp == "XDIFF":
             nbad += 1
         fwd = [int(l.split()[2]) for l in lines if l.startswith("FWD")]
         dma = [l.split() for l in lines if l.startswith("DMA")]
@@ -82,7 +132,8 @@ def check_log(log, image, hbm, steps, golden, model, rows):
             key = ("layer", str(layer), str(hdr["pos0"]), ROUTES[r], str(B), hbm, str(P), C)
         m = model.get(key)
         row = dict(log=os.path.basename(log), image=image, hbm=hbm, win=w, pos0=hdr["pos0"], B=B,
-                   routing="" if cls else ROUTES[r], place="" if cls else P, C=C, steps=len(fwd), check=ok,
+                   routing="" if cls else ROUTES[r], place="" if cls else P, C=C, steps=len(fwd), check=ok, xpoint=xp,
+                   sum_rel=f"{es:.1e}" if es is not None else "", x0_rel=f"{ex:.1e}" if ex is not None else "",
                    fwd_mean=round(mean), fwd_min=min(timed) if timed else 0, fwd_max=max(timed) if timed else 0,
                    dma_busy=int(dma[-1][1]) if dma else 0, sp_bytes=int(dma[-1][2]) if dma else 0,
                    hbm_bytes=int(dma[-1][3]) if dma else 0,
@@ -91,9 +142,9 @@ def check_log(log, image, hbm, steps, golden, model, rows):
                    **{f"ph_{k}": round(v / n) for k, v in ph.items() if v},
                    **{f"wait_{k}": round(v / n) for k, v in wt.items() if v})
         rows.append(row)
-        print(f"{row['log']} {image} {hbm} pos0={hdr['pos0']} B={B} {row['routing']} P={row['place']} C={C}: {ok}; "
+        print(f"{row['log']} {image} {hbm} pos0={hdr['pos0']} B={B} {row['routing']} P={row['place']} C={C}: {ok} xpoint={xp} sum_rel={row['sum_rel']}; "
               f"FWD {mean/1e6:.2f}M (model {float(m['fwd_cycles'])/1e6:.2f}M, x{row['f2_over_model']})" if m else
-              f"{row['log']} {image} {hbm} pos0={hdr['pos0']} B={B} C={C}: {ok}; FWD {mean/1e6:.2f}M (no model row)")
+              f"{row['log']} {image} {hbm} pos0={hdr['pos0']} B={B} C={C}: {ok} xpoint={xp}; FWD {mean/1e6:.2f}M (no model row)")
     return nbad
 
 
@@ -123,7 +174,7 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(a.o)), exist_ok=True)
     with open(a.o, "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=keys); wr.writeheader(); wr.writerows(rows)
-    print(f"{len(rows)} points, {bad} DIFF -> {a.o}")
+    print(f"{len(rows)} points, {bad} FAIL/XDIFF -> {a.o}")
     return 1 if bad else 0
 
 

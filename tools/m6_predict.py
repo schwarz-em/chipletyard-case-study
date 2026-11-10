@@ -4,7 +4,7 @@
 
 Assumptions (details in results/m6/predict-gos.md):
   - Hardware: iris_nominal + iris_measured + iris_m6 (q32 HBM conf, 13.7 B/cycle)
-    or + iris_m6_q8 (5.11 B/cycle), then gptoss_layer.yaml (attention at
+    or + iris_m6_q8 (4.21 B/cycle, F2), then gptoss_layer.yaml (attention at
     head_dim 64, KV read from DRAM, small-op rates: derived/assumed, unmeasured).
   - Bytes, chunks, placement and staging order mirror the binary exactly
     (perfmodel/gptoss.py); DMA bytes equal the binary's DMA counters.
