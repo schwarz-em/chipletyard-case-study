@@ -59,7 +59,12 @@ def main():
     ap.add_argument("--cls-n", type=int, default=17, help="tokens per timed window (warm-up + 16)")
     ap.add_argument("--threads", type=int, default=32)
     ap.add_argument("--no-cls", action="store_true", help="stop after max(--layers): skip the classifier dump")
+    ap.add_argument("--per-layer", action="store_true",
+                    help="load one decoder layer at a time (120B: the fp32 model doesn't fit in RAM); "
+                         "runs all layers for routing statistics, no classifier dump")
     a = ap.parse_args()
+    if a.per_layer:
+        return per_layer(a)
 
     import torch
     from transformers import AutoTokenizer, AutoConfig, GptOssForCausalLM, Mxfp4Config
@@ -145,6 +150,108 @@ def main():
                 layers_run=lmax + 1, cls_t=cls_t, layer_types=cfg.layer_types,
                 torch=torch.__version__, transformers=__import__("transformers").__version__,
                 precision="fp32 compute; MXFP4 experts dequantized (exact in bf16), bf16 tensors upcast")
+    json.dump(meta, open(f"{a.out}/meta.json", "w"), indent=1)
+    print("done", flush=True)
+
+
+def per_layer(a):
+    """Same dumps as main() (minus the classifier), one fp32 decoder layer at a time.
+    Each layer runs inside a one-layer GptOssModel shell (HF's own masks, rotary and
+    layer code), fed the previous layer's outputs for every passage."""
+    import torch, copy
+    from safetensors import safe_open
+    from transformers import AutoTokenizer, AutoConfig
+    from transformers.models.gpt_oss import modeling_gpt_oss as mg
+    from transformers.integrations.mxfp4 import convert_moe_packed_tensors
+    torch.set_num_threads(a.threads)
+    os.makedirs(a.out, exist_ok=True)
+    tok = AutoTokenizer.from_pretrained(a.model)
+    ids, names = passages(a.text, tok, a.passages, a.tokens)
+    P, T = ids.shape
+    np.save(f"{a.out}/tokens.npy", ids)
+    cfg = AutoConfig.from_pretrained(a.model)
+    cfg._attn_implementation = "eager"
+    L, H = cfg.num_hidden_layers, cfg.hidden_size
+    KV, E, K = cfg.num_key_value_heads * cfg.head_dim, cfg.num_local_experts, cfg.num_experts_per_tok
+    idx = json.load(open(f"{a.model}/model.safetensors.index.json"))["weight_map"]
+    handles = {}
+    def get(name):
+        f = f"{a.model}/{idx[name]}"
+        if f not in handles: handles[f] = safe_open(f, "pt")
+        return handles[f].get_tensor(name)
+    emb = get("model.embed_tokens.weight").float()
+    hs = emb[torch.from_numpy(ids)]                       # [P, T, H] fp32
+    del emb
+    keep = set(a.layers)
+    r_ids = np.zeros((L, P, T, K), np.int16)
+    r_gates = np.zeros((L, P, T, K), np.float32)
+    c1 = copy.deepcopy(cfg); c1.num_hidden_layers = 1
+    for l in range(L):
+        t0 = time.time()
+        c1.layer_types = [cfg.layer_types[l]]
+        with torch.device("meta"):
+            shell = mg.GptOssModel(c1)
+        shell.embed_tokens = None
+        layer = mg.GptOssDecoderLayer(cfg, l).float()
+        pre = f"model.layers.{l}."
+        sd = {}
+        for k in layer.state_dict():
+            if k.startswith("mlp.experts.") and not k.endswith("_bias"):
+                base = pre + k
+                sd[k] = convert_moe_packed_tensors(get(base + "_blocks"), get(base + "_scales")).float()
+            else:
+                sd[k] = get(pre + k).float()
+        layer.load_state_dict(sd)
+        del sd
+        shell.layers = torch.nn.ModuleList([layer])
+        shell.norm = mg.GptOssRMSNorm(H, eps=cfg.rms_norm_eps)
+        shell.rotary_emb = mg.GptOssRotaryEmbedding(config=c1)
+        shell.eval()
+        cur = {"p": 0, "cs": None}
+        out = torch.empty_like(hs)
+        buf = {n: np.zeros((P, T, w), np.float32) for n, w in
+               (("k", KV), ("v", KV), ("rlog", E))} if l in keep else None
+        hk = []
+        def pre_h(mod, args, kwargs):
+            cur["cs"] = kwargs["position_embeddings"]
+        def post_h(mod, args, kwargs, o):
+            out[cur["p"]] = (o[0] if isinstance(o, tuple) else o)[0]
+        def rhook(mod, args, o):
+            logits, scores, ix = o
+            r_ids[l, cur["p"]] = ix.numpy(); r_gates[l, cur["p"]] = scores.numpy()
+            if buf is not None: buf["rlog"][cur["p"]] = logits.numpy()
+        hk += [layer.register_forward_pre_hook(pre_h, with_kwargs=True),
+               layer.register_forward_hook(post_h, with_kwargs=True),
+               layer.mlp.router.register_forward_hook(rhook)]
+        if buf is not None:
+            hd = cfg.head_dim
+            def khook(mod, args, o):
+                k = o.view(1, T, -1, hd).transpose(1, 2)
+                cos, sin = cur["cs"]
+                k = mg._apply_rotary_emb(k, cos.unsqueeze(1), sin.unsqueeze(1))
+                buf["k"][cur["p"]] = k.transpose(1, 2).reshape(T, -1).numpy()
+            def vhook(mod, args, o):
+                buf["v"][cur["p"]] = o[0].numpy()
+            hk += [layer.self_attn.k_proj.register_forward_hook(khook),
+                   layer.self_attn.v_proj.register_forward_hook(vhook)]
+        with torch.no_grad():
+            for p in range(P):
+                cur["p"] = p
+                shell(inputs_embeds=hs[p:p + 1], use_cache=False)
+        if buf is not None:
+            np.save(f"{a.out}/L{l}_x_in.npy", hs.numpy())
+            np.save(f"{a.out}/L{l}_x_out.npy", out.numpy())
+            for n, arr in buf.items(): np.save(f"{a.out}/L{l}_{n}.npy", arr)
+        for h_ in hk: h_.remove()
+        hs = out
+        del layer, shell
+        print(f"layer {l} ({cfg.layer_types[l]}) {time.time() - t0:.0f} s", flush=True)
+    np.save(f"{a.out}/route_ids.npy", r_ids)
+    np.save(f"{a.out}/route_gates.npy", r_gates)
+    meta = dict(model=a.model, text=a.text, passages=names, P=P, T=T, layers=sorted(keep), layers_run=L,
+                cls_t=[], layer_types=cfg.layer_types, per_layer=True,
+                torch=torch.__version__, transformers=__import__("transformers").__version__,
+                precision="fp32 compute, one decoder layer at a time; MXFP4 experts dequantized (exact)")
     json.dump(meta, open(f"{a.out}/meta.json", "w"), indent=1)
     print("done", flush=True)
 
