@@ -19,6 +19,7 @@
 #include "stage.h"
 #include "stage_gos.h"
 #include "tp.h"
+#include "bc.h"
 
 static const BlobTensor2 *gfind(const GosModel *m, int kind, int layer) {
     const BlobTensor2 *t = (const BlobTensor2 *)(m->img + sizeof(GosHeader));
@@ -157,6 +158,7 @@ void gos_layer(const GosModel *m, GosState *s, int pos) {
 #ifdef GOS_TRACE_POS
     trace_pos = pos;
 #endif
+    BC(0, pos); BC(3, 0);
     const GosHeader *h = m->h;
     const int B = s->B, S = s->S, H = h->hidden, QD = m->q_dim, KVD = m->kv_dim, I = h->inter;
     const int E = h->n_experts, K = h->top_k, hs = h->head_dim;

@@ -4,6 +4,7 @@
 //
 // Assumes VLEN >= 256 (Iris Shuttle: VLEN 256, DLEN 128): one e8m1 register holds
 // the 32 rows of a packed block.
+#include "bc.h"
 #include <math.h>
 #include <riscv_vector.h>
 #include <string.h>
@@ -355,6 +356,7 @@ void k_attention_sink(float *xb_all, int ldx, const float *q_all, int ldq,
         const float *kc = kcache + (long)b * seq_stride * kv_dim;
         const float *vc = vcache + (long)b * seq_stride * kv_dim;
         for (int h = h0; h < h1; h++) {
+            BC(2, ((uint64_t)b << 16) | h); BC(3, 1);
             const float *q = q_all + (long)b * ldq + h * head_size;
             float *att = att_all + ((long)b * n_heads + h) * seq_stride;
             const int kvo = (h / kv_mul) * head_size;
@@ -367,12 +369,14 @@ void k_attention_sink(float *xb_all, int ldx, const float *q_all, int ldq,
                 __riscv_vse32_v_f32m8(att + t0, __riscv_vfmul_vf_f32m8(acc, inv_sqrt, vl), vl);
                 t0 += vl;
             }
+            BC(3, 2);
             vfloat32m1_t mx = __riscv_vfmv_s_f_f32m1(sinks[h], 1);
             for (int t = ts; t <= pos;) {
                 size_t vl = __riscv_vsetvl_e32m8(pos + 1 - t);
                 mx = __riscv_vfredmax_vs_f32m8_f32m1(__riscv_vle32_v_f32m8(att + t, vl), mx, vl);
                 t += vl;
             }
+            BC(3, 3);
             const float m = vfirst_f32(mx);
             float se, sx = sinks[h] - m;
             k_vexp(&se, &sx, 1);
@@ -384,12 +388,14 @@ void k_attention_sink(float *xb_all, int ldx, const float *q_all, int ldq,
                 sum = __riscv_vfredusum_vs_f32m8_f32m1(e, sum, vl);
                 t += vl;
             }
+            BC(3, 4);
             const float inv = 1.0f / vfirst_f32(sum);
             size_t vh = __riscv_vsetvl_e32m8(head_size);
             vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vh);
             for (int t = ts; t <= pos; t++)
                 acc = __riscv_vfmacc_vf_f32m8(acc, att[t] * inv, __riscv_vle32_v_f32m8(vc + (long)t * kv_dim + kvo, vh), vh);
             __riscv_vse32_v_f32m8(xb_all + (long)b * ldx + h * head_size, acc, vh);
+            BC(3, 5);
         }
     }
 }

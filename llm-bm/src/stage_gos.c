@@ -8,6 +8,11 @@
 #include "stage.h"
 #include "phase.h"
 #include "platform.h"
+#include "bc.h"
+
+#ifdef GOS_BC
+volatile uint64_t gos_bc[8];
+#endif
 
 #ifndef LLM_STAGE
 void stage_post_experts(const unsigned char *used, int E) { (void)used; (void)E; }
@@ -48,8 +53,35 @@ static uint64_t q_head;                 // hart 0: next queue slot to post
 static uint64_t cons_seq;               // hart 0: next chunk to consume
 static uint64_t last_busy, last_bsp, last_bhbm;
 uint64_t stage_wait_cycles[PH_N];
+static volatile uint64_t h1_state, h1_i;   // hart 1: 1 in copy, 2 wait posted, 3 wait slot; chunk index
 
 static inline uint64_t cycles(void) { uint64_t c; __asm__ volatile("rdcycle %0" : "=r"(c)); return c; }
+// Hart-1 watchdog (GOS_BC): hart 1 spins in its waits while hart 0 computes;
+// if hart 0 shows no progress (consumed, posted, breadcrumb seq) for
+// GOS_WD_CYCLES, print where hart 0 is, then again every GOS_WD_CYCLES (8 times).
+#ifdef GOS_BC
+#ifndef GOS_WD_CYCLES
+#define GOS_WD_CYCLES 300000000UL
+#endif
+extern int phase_cur;
+static uint64_t wd_sig, wd_t, wd_n;
+static void wd_poll(void) {
+    const uint64_t sig = consumed.v * 0x9E3779B97F4A7C15ull ^ posted.v * 0xC2B2AE3D27D4EB4Full ^ gos_bc[5];
+    const uint64_t now = cycles();
+    if (sig != wd_sig) { wd_sig = sig; wd_t = now; return; }
+    if (now - wd_t > GOS_WD_CYCLES && wd_n < 8) {
+        wd_n++; wd_t = now;
+        plat_printf("H1WD %lu pos %lu phase %d bh %lx stage %lu bcseq %lu consumed %lu produced %lu posted %lu marks %lu h1 %lu/%lu cyc %lu\n",
+               (unsigned long)wd_n, (unsigned long)gos_bc[0], *(volatile int *)&phase_cur, (unsigned long)gos_bc[2],
+               (unsigned long)gos_bc[3], (unsigned long)gos_bc[5], (unsigned long)consumed.v,
+               (unsigned long)produced.v, (unsigned long)posted.v, (unsigned long)marks.v,
+               (unsigned long)h1_state, (unsigned long)h1_i, (unsigned long)now);
+    }
+}
+#else
+#define wd_poll() do { } while (0)
+#endif
+
 static inline uint8_t *slot(uint64_t i) { return (uint8_t *)TCM_BASE + (i % STAGE_DEPTH) * slot_bytes; }
 
 static void copy(uint64_t dst, uint64_t src, size_t n) {
@@ -103,7 +135,8 @@ void __main(void) {
         init_done.v = ep;
         uint64_t busy = 0, bsp = 0, bhbm = 0, i = 0, nmark = 0;
         for (uint64_t qi = 0;; qi++) {
-            while (posted.v <= qi) if (stop.v == ep) goto stopped_;
+            h1_state = 2;
+            while (posted.v <= qi) { if (stop.v == ep) goto stopped_; wd_poll(); }
             FENCE();
             const int32_t id = queue[qi % QN];
             if (id < 0) {                       // step marker: snapshot totals
@@ -114,8 +147,10 @@ void __main(void) {
             }
             for (uint32_t k = mat_first[id]; k < mat_first[id + 1]; k++, i++) {
                 const Chunk *c = &ch[k];
-                while (consumed.v + STAGE_DEPTH <= i) if (stop.v == ep) goto stopped_;
+                h1_state = 3; h1_i = i;
+                while (consumed.v + STAGE_DEPTH <= i) { if (stop.v == ep) goto stopped_; wd_poll(); }
                 FENCE();
+                h1_state = 1;
                 uint64_t t0 = cycles();
                 copy((uint64_t)slot(i), c->src, c->bytes);
                 busy += cycles() - t0;
@@ -193,9 +228,11 @@ void gos_matmul(const GosModel *m, int id, float *out, int ldo, QBuf x, int B) {
             int told = 0;
             while (produced.v <= i)
                 if (!told && cycles() - t0 > 100000000UL) {     // watchdog (gate 8 N=4 hunt)
-                    plat_printf("STGHANG mat %d chunk %d i %lu produced %lu consumed %lu posted %lu marks %lu epoch %lu\n",
+                    plat_printf("STGHANG mat %d chunk %d i %lu produced %lu consumed %lu posted %lu marks %lu epoch %lu h1 %lu/%lu src %lx bytes %u\n",
                                 id, c, (unsigned long)i, (unsigned long)produced.v, (unsigned long)consumed.v,
-                                (unsigned long)posted.v, (unsigned long)marks.v, (unsigned long)epoch);
+                                (unsigned long)posted.v, (unsigned long)marks.v, (unsigned long)epoch,
+                                (unsigned long)h1_state, (unsigned long)h1_i,
+                                (unsigned long)ch[mat_first[id] + c].src, ch[mat_first[id] + c].bytes);
                     told = 1;
                 }
             stage_wait_cycles[phase_cur] += cycles() - t0;
@@ -216,7 +253,17 @@ void gos_matmul(const GosModel *m, int id, float *out, int ldo, QBuf x, int B) {
 void stage_gos_step_dma(uint64_t *busy, uint64_t *bsp, uint64_t *bhbm) {
     if (gm->h->kind == GOS_CLS) stage_post_experts((const unsigned char *)"", 0);
     dma_step++;
-    while (marks.v < dma_step) ;
+    {
+        uint64_t t0 = cycles(); int told = 0;
+        while (marks.v < dma_step)
+            if (!told && cycles() - t0 > 100000000UL) {
+                plat_printf("MARKHANG step %lu marks %lu posted %lu produced %lu consumed %lu h1 %lu/%lu\n",
+                            (unsigned long)dma_step, (unsigned long)marks.v, (unsigned long)posted.v,
+                            (unsigned long)produced.v, (unsigned long)consumed.v,
+                            (unsigned long)h1_state, (unsigned long)h1_i);
+                told = 1;
+            }
+    }
     FENCE();
     *busy = snap.busy - last_busy; *bsp = snap.bsp - last_bsp; *bhbm = snap.bhbm - last_bhbm;
     last_busy = snap.busy; last_bsp = snap.bsp; last_bhbm = snap.bhbm;
