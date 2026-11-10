@@ -93,21 +93,59 @@ def q8_arrays(raw, qo, so, rows, cols, gs, sl=None):
     return np.ascontiguousarray(q), np.ascontiguousarray(sc)
 
 
+CHUNK_MAX = 48 * 1024        # llm-bm/include/place.h
+CHUNK_P_MAX = 4
+CHUNK_SPLIT_RB = 64 * 1024
+
+
+def rb_bytes(ng):
+    """blob.h BLOB_PK_RB_BYTES: ng KiB of int8, then ng*128 B of scales padded to 256 B."""
+    return ng * 1024 + ((ng * 128 + 255) & ~255)
+
+
+def chunking(rows, cols):
+    """place.c place_chunking: (P row blocks per chunk, ns groups per slice, nsl slices).
+    Row blocks over CHUNK_SPLIT_RB are split along n (plans/M6.md S1)."""
+    nb, ng = (rows + RB - 1) // RB, cols // RB
+    if rb_bytes(ng) <= CHUNK_SPLIT_RB:
+        return max(1, min(CHUNK_P_MAX, CHUNK_MAX // rb_bytes(ng))), ng, 1
+    P = min(nb, CHUNK_P_MAX)
+    ns = 1
+    while ns < ng and P * rb_bytes(ns + 1) <= CHUNK_MAX:
+        ns += 1
+    return P, ns, -(-ng // ns)
+
+
 def pack_q8(q_in, sc_in, gs):
-    """Packed record bytes for one Q8_0 matrix (see the module docstring)."""
+    """Packed record bytes for one Q8_0 matrix (see the module docstring), in chunk
+    order: for each group of P row blocks, for each slice of ns groups, the P
+    records of that slice (format above with ng = the slice's groups). Unsplit
+    (nsl = 1) this is the plain record sequence. Returns (bytes, full-row-block
+    record size)."""
     import numpy as np
     assert gs == RB, "packed layout needs group_size 32"
     rows, cols = q_in.shape
     ng, nb = cols // gs, (rows + RB - 1) // RB
+    P, ns, nsl = chunking(rows, cols)
     q = np.zeros((nb * RB, cols), np.int8)
     q[:rows] = q_in
     sc = np.zeros((nb * RB, ng), np.float32)
     sc[:rows] = sc_in
-    qp = q.reshape(nb, RB, ng, gs).transpose(0, 2, 3, 1).reshape(nb, -1)      # [rb][g][k][r]
-    sp = sc.reshape(nb, RB, ng).transpose(0, 2, 1).reshape(nb, -1).view(np.int8)  # [rb][g][r]
-    pad = (-sp.shape[1]) % 256             # scales padded to 256 B (blob.h BLOB_PK_RB_BYTES)
-    rec = np.concatenate([qp, sp, np.zeros((nb, pad), np.int8)], axis=1)
-    return rec.tobytes(), rec.shape[1]
+    q4 = q.reshape(nb, RB, ng, gs).transpose(0, 2, 3, 1)       # [rb][g][k][r]
+    s3 = sc.reshape(nb, RB, ng).transpose(0, 2, 1)              # [rb][g][r]
+    def recs(rb0, rb1, g0, g1):
+        n = rb1 - rb0
+        qp = q4[rb0:rb1, g0:g1].reshape(n, -1)
+        sp = np.ascontiguousarray(s3[rb0:rb1, g0:g1]).reshape(n, -1).view(np.int8)
+        pad = (-sp.shape[1]) % 256         # scales padded to 256 B (blob.h BLOB_PK_RB_BYTES)
+        return np.concatenate([qp, sp, np.zeros((n, pad), np.int8)], axis=1).tobytes()
+    if nsl == 1:
+        return recs(0, nb, 0, ng), rb_bytes(ng)
+    out = []
+    for rb0 in range(0, nb, P):
+        for g0 in range(0, ng, ns):
+            out.append(recs(rb0, min(rb0 + P, nb), g0, min(g0 + ns, ng)))
+    return b"".join(out), rb_bytes(ng)
 
 
 def main():

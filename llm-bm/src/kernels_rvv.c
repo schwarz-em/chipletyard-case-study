@@ -84,15 +84,16 @@ void matmul_scalar(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, 
 // int16 (|q| <= 127, so two products fit), widened into the int32 accumulator;
 // then the fused epilogue acc += float(ival) * (ws * xs).
 void gemv_rvv_packed(float *out, int ldo, QBuf x, const Packed *p, int r0, int r1, int B) {
-    const int ng = p->ng, n = p->n;
+    const int ng = p->ng, n = p->n, xng = pk_xng(p), xg0 = p->xg0;
     for (int rb = r0 / RB; rb * RB < r1; rb++) {
         int rows = r1 - rb * RB;
         if (rows > RB) rows = RB;
         size_t vl = __riscv_vsetvl_e8m1(rows);
         for (int b = 0; b < B; b++) {
-            const int8_t *xq = x.q + (long)b * n;
-            const float *xs = x.s + (long)b * ng;
-            vfloat32m4_t acc = __riscv_vfmv_v_f_f32m4(0.0f, vl);
+            const int8_t *xq = x.q + (long)b * n + xg0 * RB;
+            const float *xs = x.s + (long)b * xng + xg0;
+            float *o = out + (long)b * ldo + rb * RB;
+            vfloat32m4_t acc = p->acc ? __riscv_vle32_v_f32m4(o, vl) : __riscv_vfmv_v_f_f32m4(0.0f, vl);
             for (int g = 0; g < ng; g++) {
                 const int8_t *wk = pk_q(p, rb, g);
                 const int8_t *xg = xq + g * RB;
@@ -112,7 +113,7 @@ void gemv_rvv_packed(float *out, int ldo, QBuf x, const Packed *p, int r0, int r
                 s = __riscv_vfmul_vf_f32m4(s, xs[g], vl);
                 acc = __riscv_vfmacc_vv_f32m4(acc, f, s, vl);
             }
-            __riscv_vse32_v_f32m4(out + (long)b * ldo + rb * RB, acc, vl);
+            __riscv_vse32_v_f32m4(o, acc, vl);
         }
     }
 }
@@ -136,6 +137,11 @@ void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, in
 void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int rows, int B, int gs) {
     const int ng = n / gs;
     Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ng, PK_RB_BYTES(ng) };
+    gemv_rvv_packed(out, ldo, x, &p, 0, rows, B);
+}
+void k_matmul_q8_packed_sl(float *out, int ldo, QBuf x, const void *rbs, int n, int g0, int ngs,
+                           int rows, int B, int gs, int acc) {
+    Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ngs, PK_RB_BYTES(ngs), g0, n / gs, acc };
     gemv_rvv_packed(out, ldo, x, &p, 0, rows, B);
 }
 #endif
@@ -331,6 +337,57 @@ void k_attention(float *xb_all, int ldx, const float *q_all, int ldq,
             size_t vh = __riscv_vsetvl_e32m8(head_size);
             vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vh);
             for (int t = 0; t < T; t++)
+                acc = __riscv_vfmacc_vf_f32m8(acc, att[t] * inv, __riscv_vle32_v_f32m8(vc + (long)t * kv_dim + kvo, vh), vh);
+            __riscv_vse32_v_f32m8(xb_all + (long)b * ldx + h * head_size, acc, vh);
+        }
+    }
+}
+
+// GPT-OSS attention (plans/M6.md S2): k_attention above plus the sink logit
+// (joins max and sum, then dropped) and a sliding window [t0, pos].
+void k_attention_sink(float *xb_all, int ldx, const float *q_all, int ldq,
+                      const float *kcache, const float *vcache, int seq_stride,
+                      float *att_all, int pos, int n_heads, int kv_mul, int head_size, int kv_dim,
+                      int h0, int h1, int B, const float *sinks, int window) {
+    const float inv_sqrt = 1.0f / sqrtf(head_size);
+    const int ts = window > 0 && pos - window + 1 > 0 ? pos - window + 1 : 0;
+    for (int b = 0; b < B; b++) {
+        const float *kc = kcache + (long)b * seq_stride * kv_dim;
+        const float *vc = vcache + (long)b * seq_stride * kv_dim;
+        for (int h = h0; h < h1; h++) {
+            const float *q = q_all + (long)b * ldq + h * head_size;
+            float *att = att_all + ((long)b * n_heads + h) * seq_stride;
+            const int kvo = (h / kv_mul) * head_size;
+            const float *kt = kc + (long)kvo * seq_stride;
+            for (int t0 = ts; t0 <= pos;) {
+                size_t vl = __riscv_vsetvl_e32m8(pos + 1 - t0);
+                vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vl);
+                for (int d = 0; d < head_size; d++)
+                    acc = __riscv_vfmacc_vf_f32m8(acc, q[d], __riscv_vle32_v_f32m8(kt + (long)d * seq_stride + t0, vl), vl);
+                __riscv_vse32_v_f32m8(att + t0, __riscv_vfmul_vf_f32m8(acc, inv_sqrt, vl), vl);
+                t0 += vl;
+            }
+            vfloat32m1_t mx = __riscv_vfmv_s_f_f32m1(sinks[h], 1);
+            for (int t = ts; t <= pos;) {
+                size_t vl = __riscv_vsetvl_e32m8(pos + 1 - t);
+                mx = __riscv_vfredmax_vs_f32m8_f32m1(__riscv_vle32_v_f32m8(att + t, vl), mx, vl);
+                t += vl;
+            }
+            const float m = vfirst_f32(mx);
+            float se, sx = sinks[h] - m;
+            k_vexp(&se, &sx, 1);
+            vfloat32m1_t sum = __riscv_vfmv_s_f_f32m1(se, 1);
+            for (int t = ts; t <= pos;) {
+                size_t vl = __riscv_vsetvl_e32m8(pos + 1 - t);
+                vfloat32m8_t e = vexp_f32m8(__riscv_vfsub_vf_f32m8(__riscv_vle32_v_f32m8(att + t, vl), m, vl), vl);
+                __riscv_vse32_v_f32m8(att + t, e, vl);
+                sum = __riscv_vfredusum_vs_f32m8_f32m1(e, sum, vl);
+                t += vl;
+            }
+            const float inv = 1.0f / vfirst_f32(sum);
+            size_t vh = __riscv_vsetvl_e32m8(head_size);
+            vfloat32m8_t acc = __riscv_vfmv_v_f_f32m8(0.0f, vh);
+            for (int t = ts; t <= pos; t++)
                 acc = __riscv_vfmacc_vf_f32m8(acc, att[t] * inv, __riscv_vle32_v_f32m8(vc + (long)t * kv_dim + kvo, vh), vh);
             __riscv_vse32_v_f32m8(xb_all + (long)b * ldx + h * head_size, acc, vh);
         }

@@ -59,9 +59,10 @@ static int bind_mat(const Model *m, int kind, int layer, int rows, int cols, Mat
         return err;
     }
     const BlobTensor2 *t = (const BlobTensor2 *)find(m, kind, layer);
-    uint64_t nb = (uint64_t)(rows + 31) / 32, rbb = BLOB_PK_RB_BYTES(cols / m->gs);
+    uint64_t rbb = BLOB_PK_RB_BYTES(cols / m->gs);
+    place_chunking(&out->geo, rows, cols);
     if (!t || t->rows != (uint64_t)rows || t->cols != (uint64_t)cols || m->gs != 32 ||
-        t->pk_rb_bytes != rbb || t->pk_bytes != nb * rbb || t->pk_off % BLOB_ALIGN) {
+        t->pk_rb_bytes != rbb || t->pk_bytes != out->geo.bytes || t->pk_off % BLOB_ALIGN) {
         plat_printf("blob: bad packed tensor kind=%d layer=%d\n", kind, layer);
         return 1;
     }

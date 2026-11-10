@@ -121,15 +121,31 @@ static inline void w_load(const int8_t *w) {
     } while (0)
 #define STORE_ACC(acc, o) asm volatile("vse32.v " acc ", (%0)" :: "r"(o) : "memory")
 
+#define LOAD_ACC(acc, o) asm volatile("vle32.v " acc ", (%0)" :: "r"(o) : "memory", "v8", "v9", "v10", "v11", \
+                                       "v12", "v13", "v14", "v15", "v24", "v25", "v26", "v27", "v28", "v29", "v30", "v31")
+
 static void matmul_b1(float *out, QBuf x, const Packed *p, int n, int r0, int r1) {
-    const int ng = p->ng;
+    const int ng = p->ng, xg0 = p->xg0;
     for (int rb0 = r0 / RB; rb0 * RB < r1; rb0 += NT) {
         int nt = (r1 - rb0 * RB + RB - 1) / RB;
         if (nt > NT) nt = NT;
-        vme_vsettnt_e32w1(TE);
-        asm volatile("vmv.v.i v8, 0\n" "vmv.v.i v12, 0\n" "vmv.v.i v24, 0\n" "vmv.v.i v28, 0\n"
-                     ::: "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15",
-                         "v24", "v25", "v26", "v27", "v28", "v29", "v30", "v31");
+        if (!p->acc) {
+            vme_vsettnt_e32w1(TE);
+            asm volatile("vmv.v.i v8, 0\n" "vmv.v.i v12, 0\n" "vmv.v.i v24, 0\n" "vmv.v.i v28, 0\n"
+                         ::: "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15",
+                             "v24", "v25", "v26", "v27", "v28", "v29", "v30", "v31");
+        } else {                        // continue the partial sums of earlier slices
+            for (int t = 0; t < nt; t++) {
+                int rows = r1 - (rb0 + t) * RB;
+                if (rows > RB) rows = RB;
+                vme_vsettnt_e32w1(rows);
+                const float *o = out + (rb0 + t) * RB;
+                if (t == 0) LOAD_ACC("v8", o);
+                else if (t == 1) LOAD_ACC("v12", o);
+                else if (t == 2) LOAD_ACC("v24", o);
+                else LOAD_ACC("v28", o);
+            }
+        }
         for (int g = 0; g < ng; g++) {
             const int8_t *wb[NT];
             const float *wsp[NT];
@@ -140,7 +156,7 @@ static void matmul_b1(float *out, QBuf x, const Packed *p, int n, int r0, int r1
             vme_cfg_mm(TE, 1);
             for (int t = 0; t < nt; t++) tzero(t);
             for (int kk = 0; kk < 4; kk++) {
-                a_load(x.q + g * RB + kk * 8, n, 1, TE);
+                a_load(x.q + (xg0 + g) * RB + kk * 8, n, 1, TE);
                 for (int t = 0; t < nt; t++) { w_load(wb[t] + kk * 8 * RB); mm_pair(t); }
             }
 #if defined(VME_PROFILE) && VME_PROFILE <= 2 && VME_PROFILE >= 1
@@ -150,7 +166,7 @@ static void matmul_b1(float *out, QBuf x, const Packed *p, int n, int r0, int r1
 #if defined(VME_PROFILE) && VME_PROFILE == 1
             continue;
 #endif
-            const float xs = x.s[g];
+            const float xs = x.s[xg0 + g];
             EPI_B1(0, "v8");
             if (nt > 1) EPI_B1(1, "v12");
             if (nt > 2) EPI_B1(2, "v24");
@@ -182,7 +198,7 @@ static inline void tread(int t, int b) {
 }
 
 static void matmul_bn(float *out, int ldo, QBuf x, const Packed *p, int n, int r0, int r1, int B) {
-    const int ng = p->ng;
+    const int ng = p->ng, xng = pk_xng(p), xg0 = p->xg0;
     for (int rb = r0 / RB; rb * RB < r1; rb++) {
         int rows = r1 - rb * RB;
         if (rows > RB) rows = RB;
@@ -194,7 +210,7 @@ static void matmul_bn(float *out, int ldo, QBuf x, const Packed *p, int n, int r
                 const int8_t *wb = pk_q(p, rb, g);
                 tzero(t);
                 for (int kk = 0; kk < 4; kk++) {
-                    a_load(x.q + g * RB + kk * 8, n, B, rows);
+                    a_load(x.q + (xg0 + g) * RB + kk * 8, n, B, rows);
                     w_load(wb + kk * 8 * RB);
                     mm_pair(t);
                 }
@@ -206,7 +222,7 @@ static void matmul_bn(float *out, int ldo, QBuf x, const Packed *p, int n, int r
             vme_vsettnt_e32w1(rows);
             for (int b = 0; b < B; b++) {
                 float *o = out + (long)b * ldo + rb * RB;
-                if (g0 == 0) asm volatile("vmv.v.i v24, 0" ::: "v24", "v25", "v26", "v27");
+                if (g0 == 0 && !p->acc) asm volatile("vmv.v.i v24, 0" ::: "v24", "v25", "v26", "v27");
                 else asm volatile("vle32.v v24, (%0)" :: "r"(o) : "memory", "v24", "v25", "v26", "v27");
                 for (int t = 0; t < nt; t++) {
                     const int g = g0 + t;
@@ -220,7 +236,7 @@ static void matmul_bn(float *out, int ldo, QBuf x, const Packed *p, int n, int r
                         "vfmul.vf v12, v12, %[xs]\n"
                         "vfmacc.vv v24, v8, v12\n"
                         :
-                        : [ws] "r"(pk_s(p, rb, g)), [xs] "f"(x.s[(long)b * ng + g])
+                        : [ws] "r"(pk_s(p, rb, g)), [xs] "f"(x.s[(long)b * xng + xg0 + g])
                         : "memory", "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15",
                           "v24", "v25", "v26", "v27");
                 }
@@ -247,6 +263,13 @@ void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int
     const int ng = n / gs;
     if (gs != RB || B > MAX_BV) { plat_printf("k_matmul_q8_packed: gs %d B %d unsupported\n", gs, B); plat_exit(3); }
     Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ng, PK_RB_BYTES(ng) };
+    matmul_packed(out, ldo, x, &p, n, 0, rows, B);
+}
+
+void k_matmul_q8_packed_sl(float *out, int ldo, QBuf x, const void *rbs, int n, int g0, int ngs,
+                           int rows, int B, int gs, int acc) {
+    if (gs != RB || B > MAX_BV) { plat_printf("k_matmul_q8_packed_sl: gs %d B %d unsupported\n", gs, B); plat_exit(3); }
+    Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ngs, PK_RB_BYTES(ngs), g0, n / gs, acc };
     matmul_packed(out, ldo, x, &p, n, 0, rows, B);
 }
 

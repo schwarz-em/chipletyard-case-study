@@ -25,7 +25,11 @@ typedef struct {
     const uint8_t *base;                // record of block 0
     int d, n, nb, ng;
     size_t rb_bytes;
+    // Split along n (k_matmul_q8_packed_sl): the records hold activation groups
+    // [xg0, xg0 + ng) of xng per sequence (0: xng = ng); acc: add to out.
+    int xg0, xng, acc;
 } Packed;
+static inline int pk_xng(const Packed *p) { return p->xng ? p->xng : p->ng; }
 
 static inline const int8_t *pk_q(const Packed *p, int rb, int g) {
     return (const int8_t *)(p->base + (size_t)rb * p->rb_bytes) + (size_t)g * RB * RB;

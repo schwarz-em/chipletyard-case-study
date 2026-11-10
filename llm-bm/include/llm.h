@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include "blob.h"
 #include "kernels.h"
+#include "place.h"
 
 // Per-layer weights, bound to tensors in the blob. In a v2 (packed) blob the
 // matmul QViews are empty; the weights are in Model.mats.
@@ -21,9 +22,10 @@ enum { M_WQ, M_WK, M_WV, M_WO, M_W1, M_W3, M_W2, M_PER_LAYER };
 
 typedef struct {
     QView w;                   // v1 form (q == NULL in a v2 blob)
-    const uint8_t *pk;         // v2 packed row-block records (NULL in a v1 blob)
+    const uint8_t *pk;         // v2 packed records, in chunk order (NULL in a v1 blob)
     size_t rb_bytes;           // bytes per packed 32-row block
     int d, n;                  // rows, cols
+    MatPlace geo;              // chunking (place_chunking; v2 only), resident unused
 } MatW;
 
 typedef struct {

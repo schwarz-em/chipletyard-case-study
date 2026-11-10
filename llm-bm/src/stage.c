@@ -9,16 +9,34 @@
 #include "phase.h"
 #include "platform.h"
 
+// Chunk c of a weight with geometry g, from records at src.
+static inline void chunk_matmul(const MatPlace *g, int c, const void *src, float *out, int ldo, QBuf x, int B, int gs) {
+    const int g0 = place_chunk_g0(g, c);
+    k_matmul_q8_packed_sl(out + place_chunk_row0(g, c), ldo, x, src, g->n, g0, place_chunk_ngs(g, c),
+                          place_chunk_rows(g, c), B, gs, g0 > 0);
+}
+
+void stage_matmul_direct(const MatPlace *g, const uint8_t *pk, float *out, int ldo, QBuf x, int B, int gs) {
+    size_t off = 0;
+    for (int c = 0; c < g->nchunks; c++) {
+        chunk_matmul(g, c, pk + off, out, ldo, x, B, gs);
+        off += place_chunk_bytes(g, c);
+    }
+}
+
 void stage_chunking(const Model *m, Placement *pl) {
     pl->n = m->n_mats;
     for (int i = 0; i < m->n_mats; i++) place_chunking(&pl->mats[i], m->mats[i].d, m->mats[i].n);
 }
 
 #ifndef LLM_STAGE
+void stage_post_experts(const unsigned char *used, int E) { (void)used; (void)E; }
+
 void stage_matmul(const Model *m, int id, float *out, int ldo, QBuf x, int B) {
     const MatW *w = &m->mats[id];
     if (!w->pk) { par_matmul(out, ldo, x, w->w, w->n, 0, w->d, B, m->gs); return; }
-    k_matmul_q8_packed(out, ldo, x, w->pk, w->n, w->d, B, m->gs);
+    if (w->geo.nsl == 1) { k_matmul_q8_packed(out, ldo, x, w->pk, w->n, w->d, B, m->gs); return; }
+    stage_matmul_direct(&w->geo, w->pk, out, ldo, x, B, m->gs);
 }
 #else
 
@@ -175,13 +193,9 @@ static Snap sync_snap[2];
 void stage_matmul(const Model *m, int id, float *out, int ldo, QBuf x, int B) {
     const MatW *w = &m->mats[id];
     const int nch = (id + 1 < m->n_mats ? (int)mat_first[id + 1] : n_sched) - (int)mat_first[id];
-    int row0 = 0;
     for (int c = 0; c < nch; c++) {
         const uint64_t i = cons_seq;
         const Chunk *ch = &sched[i % n_sched];
-        const int nbc = (int)(ch->bytes / w->rb_bytes);
-        int rows = w->d - row0;
-        if (rows > nbc * 32) rows = nbc * 32;
 #if LLM_STAGE == 3
         uint64_t t0 = cycles();
         copy((uint64_t)slot(i), ch->src, ch->bytes);
@@ -209,9 +223,12 @@ void stage_matmul(const Model *m, int id, float *out, int ldo, QBuf x, int B) {
         FENCE();
 #endif
 #ifdef STAGE_DEBUG
-        if (i < STAGE_DEBUG) plat_printf("SD %lu got slot=%lx rows=%d n=%d B=%d cyc=%lu\n", (unsigned long)i, (unsigned long)slot(i), rows, w->n, B, (unsigned long)cycles());
+        if (i < STAGE_DEBUG) plat_printf("SD %lu got slot=%lx chunk=%d n=%d B=%d cyc=%lu\n", (unsigned long)i, (unsigned long)slot(i), c, w->n, B, (unsigned long)cycles());
 #endif
-        k_matmul_q8_packed(out + row0, ldo, x, slot(i), w->n, rows, B, m->gs);
+        if (w->geo.nsl == 1)
+            k_matmul_q8_packed(out + place_chunk_row0(&w->geo, c), ldo, x, slot(i), w->n, place_chunk_rows(&w->geo, c), B, m->gs);
+        else
+            chunk_matmul(&w->geo, c, slot(i), out, ldo, x, B, m->gs);
 #ifdef STAGE_DEBUG
         if (i < STAGE_DEBUG) plat_printf("SD %lu done cyc=%lu\n", (unsigned long)i, (unsigned long)cycles());
 #endif
@@ -220,7 +237,6 @@ void stage_matmul(const Model *m, int id, float *out, int ldo, QBuf x, int B) {
         consumed.v = i + 1;
 #endif
         cons_seq = i + 1;
-        row0 += rows;
     }
 }
 

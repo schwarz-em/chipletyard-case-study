@@ -1,0 +1,4 @@
+L13 pos0=2048 qw=0 qx=0: rel err max 9.43e-07 mean 4.71e-07 top-k agree 68/68
+L13 pos0=2048 qw=1 qx=0: rel err max 7.80e-03 mean 4.96e-03 top-k agree 68/68
+L13 pos0=2048 qw=0 qx=1: rel err max 1.25e-02 mean 7.66e-03 top-k agree 68/68
+L13 pos0=2048 qw=1 qx=1: rel err max 1.68e-02 mean 9.23e-03 top-k agree 68/68

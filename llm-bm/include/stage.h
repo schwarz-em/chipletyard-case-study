@@ -44,6 +44,12 @@
 #endif
 
 void stage_matmul(const Model *m, int id, float *out, int ldo, QBuf x, int B);
+// Whole weight (records at pk, geometry g) chunk by chunk, straight from memory.
+void stage_matmul_direct(const MatPlace *g, const uint8_t *pk, float *out, int ldo, QBuf x, int B, int gs);
+
+// GPT-OSS dynamic schedule (gptoss.c): after the router, the experts this step
+// uses (used[e] != 0, e < E). No-op without staging.
+void stage_post_experts(const unsigned char *used, int E);
 
 // Chunking of every matmul (pl->mats must hold m->n_mats entries).
 void stage_chunking(const Model *m, Placement *pl);

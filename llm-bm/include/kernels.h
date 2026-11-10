@@ -87,4 +87,41 @@ void kernels_pack(QView w, int d, int n, int gs, void *buf);
 // floating-point order as k_matmul_q8 on the same rows: bit-identical.
 void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int rows, int B, int gs);
 
+// Split along n (plans/M6.md S1): records at rbs hold groups [g0, g0 + ngs) of
+// each row block (record format with ng = ngs). x is the full activation (n
+// columns). acc = 0: out = the slice's partial sum; acc = 1: the slice's groups
+// continue the sum already in out, in group order, so consecutive slices give the
+// same floating-point result as one unsplit pass.
+void k_matmul_q8_packed_sl(float *out, int ldo, QBuf x, const void *rbs, int n, int g0, int ngs,
+                           int rows, int B, int gs, int acc);
+
+// ---- GPT-OSS (plans/M6.md S2). Reference versions in kernels_ref.c; only
+// k_attention_sink has a fast (RVV) version.
+
+// x_b[i] += bias[i]
+void k_bias_add(float *x, int ld, const float *bias, int n, int B);
+
+// Half-split (NeoX) rotation of nqh q heads and nkh k heads of head_size hs:
+// (x1, x2) = (x[i], x[i + hs/2]) -> (x1 c - x2 s, x2 c + x1 s), c = cs[i], s = sn[i].
+void k_rope_neox(float *q, int ldq, int nqh, float *k, int ldk, int nkh, int hs,
+                 const float *cs, const float *sn, int B);
+
+// k_attention plus a per-head sink logit (sinks[h], joins the softmax and is
+// dropped) and a sliding window (window > 0: timesteps pos - window + 1 .. pos).
+void k_attention_sink(float *xb, int ldx, const float *q, int ldq,
+                      const float *kcache, const float *vcache, int seq_stride,
+                      float *att, int pos, int n_heads, int kv_mul, int head_size, int kv_dim,
+                      int h0, int h1, int B, const float *sinks, int window);
+
+// Top-k of E router logits (descending, first index wins ties), then softmax
+// over those k: ids[0..k), w[0..k).
+void k_topk_softmax(const float *logits, int E, int k, int *ids, float *w);
+
+// GPT-OSS SwiGLU: g = min(gate, limit), u = clamp(up, -limit, limit),
+// out = (u + 1) * (g * sigmoid(alpha * g)); gu_b holds gate [0, n) then up [n, 2n).
+void k_swiglu_clamp(float *out, int ldo, const float *gu, int ldg, int n, float alpha, float limit, int B);
+
+// acc[i] += y[i] * w
+void k_axpy(float *acc, const float *y, float w, int n);
+
 #endif
