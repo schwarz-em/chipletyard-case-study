@@ -48,6 +48,7 @@ from perfmodel.hw import HW  # noqa: E402
 KiB, MiB = 1 << 10, 1 << 20
 CAPS = [0, 256 * KiB, 16 * MiB // 24, 2 * MiB, 4 * MiB, 8 * MiB, 16 * MiB]
 LAYER_POINTS = [(12, 2048), (13, 128), (13, 2048)]     # (layer, pos0): sliding@2048, full@128, full@2048
+LAYER_POINTS_BY_MODEL = {"20b": LAYER_POINTS, "120b": [(18, 2048), (19, 128), (19, 2048)]}   # the dumped layers
 ROUTINGS = ["model", "fixed", "uniform"]
 PLACES = [0, 1]
 TP_N = [3, 4]
@@ -91,7 +92,7 @@ def layer_rows(model, cfg, route_ids, tp=1, points=None, routings=None, batches=
     which is the critical path: both all-reduces wait for it."""
     rows = []
     hws = {k: load_hw(k) for k in HBM}
-    for layer, pos0 in points or LAYER_POINTS:
+    for layer, pos0 in points or LAYER_POINTS_BY_MODEL[model]:
         lay = G.GosLayer(cfg, layer, tp, 0)
         order = G.expert_order(cfg, layer, route_ids)
         for routing in routings or ROUTINGS:

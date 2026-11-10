@@ -29,7 +29,8 @@ TOL = 1e-3
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOLD = f"{R}/llm-bm/build-fpga/m6-gate5/golden"
 ROUTES = {0: "model", 1: "fixed", 2: "uniform"}
-INFO = {"20b-L13": (13, "full"), "20b-L12": (12, "sliding"), "20b-cls": (None, None)}
+INFO = {"20b-L13": (13, "full"), "20b-L12": (12, "sliding"), "20b-cls": (None, None),
+        "120b-L19": (19, "full"), "120b-L18": (18, "sliding")}
 
 
 def points(path):
@@ -96,19 +97,19 @@ def load_model():
     rows = list(csv.DictReader(open(f"{R}/results/m6/predict-gos.csv")))
     idx = {}
     for r in rows:
-        key = (r["piece"], r["layer"], r["pos0"], r["routing"], r["B"], r["hbm"], r["place"], int(r["C_layer"]))
+        key = (r["model"], r["piece"], r["layer"], r["pos0"], r["routing"], r["B"], r["hbm"], r["place"], int(r["C_layer"]))
         idx[key] = r
     return idx
 
 
-def check_log(log, image, hbm, steps, golden, model, rows):
+def check_log(log, image, hbm, steps, golden, model, rows, golddir=GOLD):
     layer, attn = INFO[image]
     cls = layer is None
     nbad = 0
     seen = {}                           # (win, B, route, only) -> first point's lines
     for hdr, lines in points(log):
         w, B, r, C, P = hdr["win"], hdr["B"], hdr.get("route", 0), hdr["C"], hdr.get("place", 0)
-        gpath = golden or f"{GOLD}/{image}-w{w}-B{B}-r{0 if cls else r}-n{steps}.txt"
+        gpath = golden or f"{golddir}/{image}-w{w}-B{B}-r{0 if cls else r}-n{steps}.txt"
         got = rec_lines(lines)
         want = golden_lines(gpath) if os.path.exists(gpath) else None
         ok, es, ex = ("nogold", None, None) if want is None else compare(got, want)
@@ -127,9 +128,9 @@ def check_log(log, image, hbm, steps, golden, model, rows):
         mean = sum(timed) / len(timed) if timed else 0
         n = len(fwd) or 1
         if cls:
-            key = ("cls", "", "", "", str(B), hbm, "", C)
+            key = (image.split("-")[0], "cls", "-1", "", "", str(B), hbm, "", C)
         else:
-            key = ("layer", str(layer), str(hdr["pos0"]), ROUTES[r], str(B), hbm, str(P), C)
+            key = (image.split("-")[0], "layer", str(layer), str(hdr["pos0"]), ROUTES[r], str(B), hbm, str(P), C)
         m = model.get(key)
         row = dict(log=os.path.basename(log), image=image, hbm=hbm, win=w, pos0=hdr["pos0"], B=B,
                    routing="" if cls else ROUTES[r], place="" if cls else P, C=C, steps=len(fwd), check=ok, xpoint=xp,
@@ -165,7 +166,8 @@ def main():
             log = f"{a.logs}/{job}.uartlog"
             if not os.path.exists(log):
                 print(f"{job}: no log yet"); continue
-            bad += check_log(log, img, conf, int(n), None, model, rows)
+            bad += check_log(log, img, conf, int(n), None, model, rows,
+                             os.path.join(os.path.dirname(os.path.abspath(a.jobs)), "golden"))
     else:
         bad += check_log(a.log, a.image, a.hbm, a.steps, a.golden, model, rows)
     keys = []
