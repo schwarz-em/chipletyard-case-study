@@ -87,7 +87,7 @@ ARGS     ?= "-n","16","-p","1"
 CHECK    ?=
 CHECKDEF := $(if $(CHECK),'-DCHECK_PATH="$(abspath $(CHECK))"',)
 
-.PHONY: all pk host bare bench d2d clean tpblobs
+.PHONY: all pk host bare bench d2d clean tpblobs noc_probes
 all: pk host
 
 # TP shard blobs: make tpblobs MODEL=<m> TP=<N> [BLOBV=2]
@@ -151,6 +151,14 @@ $(BUILD)/bench/%-iris2.riscv: bench/%.c
 $(BUILD)/bench/%.riscv: bench/%.c
 	@mkdir -p $(dir $@)
 	$(RVCC) $(BENCH_FLAGS) $(BENCH_STUDY) $< -o $@
+
+# NoC investigation (plans/NOC-investigation.md): one ELF per probe, run in parallel by
+# bench/run_noc_probe.sh. noc_probe-<probe>-iris2.riscv, <probe> in NOC_PROBES.
+NOC_PROBES := size_tcm0 size_tcm1 sat_spad sat_tcm0 sat_tcm1
+noc_probes: $(foreach p,$(NOC_PROBES),$(BUILD)/bench/noc_probe-$(p)-iris2.riscv)
+$(BUILD)/bench/noc_probe-%-iris2.riscv: bench/noc_probe.c
+	@mkdir -p $(dir $@)
+	$(RVCC) $(BENCH_FLAGS) $(BENCH_IRIS2) -DHAVE_MEMPRESS -DPROBE_$* $< -o $@
 
 # M5 gate 0: d2d_bench-n<N>-c<chip>.riscv (one ELF per chip). D2D_EXTRA=-DREPS=200 -DROUNDS=10000 for FPGA.
 $(BUILD)/bench/d2d_bench-n%.riscv: bench/d2d_bench.c include/d2d.h
