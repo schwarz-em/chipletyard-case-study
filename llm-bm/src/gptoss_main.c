@@ -18,6 +18,8 @@
 //   RECX <b> <pos> <fnv1a64 of x_b> <x_b[0] bits> <sum |x_b| bits>
 //   FWD <pos> <cycles>     (gos_layer only)   PHASE / WAIT / DMA / TOTAL as llm
 // Classifier image: RECB lines as llm (logits stats), CLSARG <b> <i> <argmax>.
+// No auto-vectorization: GCC emits vfmv.f.s for float reductions (tools/check_vfmv.py).
+#pragma GCC optimize ("no-tree-vectorize")
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,6 +28,7 @@
 #include "place.h"
 #include "platform.h"
 #include "stage.h"
+#include "stage_gos.h"
 
 const char *const phase_names[PH_N] = {
     "router", "rmsnorm", "quant", "qkv", "rope", "attn", "wo", "gate_up", "down", "eltwise", "cls", "comm"
@@ -79,7 +82,7 @@ static void parse(Args *a, int argc, char **argv) {
 #define LLM_ARGS "-n", "2"
 #endif
 #ifndef DATA_BASE
-#define DATA_BASE 0x90000000UL
+#define DATA_BASE 0x84000000UL
 #endif
 #endif
 
@@ -186,7 +189,7 @@ int main(int argc, char **argv) {
     if ((size_t)(p - p0) > need) { plat_printf("arena overflow %lu > %lu\n", (unsigned long)(p - p0), (unsigned long)need); return 1; }
 
 #ifdef LLM_STAGE
-    if (stage_init_gos(&m, &pl)) return 1;
+    if (stage_init_gos(&m, &pl, a.only)) return 1;
 #endif
     plat_printf("gptoss: %s layer=%d %s hidden=%d heads=%d/%d experts=%d/%d B=%d win=%d pos0=%d steps=%d route=%d only=%d\n",
                 cls ? "classifier" : "layer", h->layer, h->sliding_window ? "sliding" : "full", H, h->n_heads,

@@ -84,6 +84,8 @@ def main():
     ap.add_argument("--ntok", type=int, default=17)
     ap.add_argument("--tp", type=int, default=1)
     ap.add_argument("--rank", type=int, default=0)
+    ap.add_argument("--experts", type=int, nargs="+", help="pack only these experts (gate 3 reduced image; "
+                    "the binary stops if routing picks another)")
     ap.add_argument("-o", required=True)
     a = ap.parse_args()
 
@@ -162,7 +164,7 @@ def main():
         dns = ck.get(pre + "mlp.experts.down_proj_scales")
         dnbias = ck.get(pre + "mlp.experts.down_proj_bias")
         rows = np.concatenate([np.arange(0, 2 * I, 2)[i0:i1], np.arange(1, 2 * I, 2)[i0:i1]])  # gate, then up
-        for e in range(E):
+        for e in (a.experts if a.experts else range(E)):
             q, sc = mxfp4_q8(gub[e][rows], gus[e][rows])
             mat("gu", q, sc, e)
             vec("bgu", gubias[e][rows], e)

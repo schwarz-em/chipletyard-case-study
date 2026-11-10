@@ -41,7 +41,7 @@ size_t kernels_pack_bytes(int d, int n, int gs) {
 void kernels_pack(QView w, int d, int n, int gs, void *buf) {
     if (n_packed == MAX_PACKED) { plat_printf("kernels_pack: registry full\n"); plat_exit(3); }
     const int nb = (d + RB - 1) / RB, ng = n / gs;
-    Packed p = { w.q, (const uint8_t *)buf, d, n, nb, ng, PK_RB_BYTES(ng) };
+    Packed p = { w.q, (const uint8_t *)buf, d, n, nb, ng, PK_RB_BYTES(ng), 0, 0, 0 };
     for (int rb = 0; rb < nb; rb++)
         for (int g = 0; g < ng; g++) {
             int8_t *qd = (int8_t *)pk_q(&p, rb, g);
@@ -136,7 +136,7 @@ void k_matmul_q8(float *out, int ldo, QBuf x, QView w, int n, int r0, int r1, in
 }
 void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int rows, int B, int gs) {
     const int ng = n / gs;
-    Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ng, PK_RB_BYTES(ng) };
+    Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ng, PK_RB_BYTES(ng), 0, 0, 0 };
     gemv_rvv_packed(out, ldo, x, &p, 0, rows, B);
 }
 void k_matmul_q8_packed_sl(float *out, int ldo, QBuf x, const void *rbs, int n, int g0, int ngs,

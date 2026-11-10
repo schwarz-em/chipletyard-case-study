@@ -26,14 +26,13 @@ MAX_BLOCKS = (HDR - 32) // 8
 
 
 def rotxor(buf):
+    """s = rotl(s, 1) ^ w over LE u64 words; closed form: XOR_k rotl(w_k, (n-1-k) mod 64)."""
     import numpy as np
     w = np.frombuffer(buf, dtype="<u8")
-    s = 0
-    M = (1 << 64) - 1
-    # rotl1-xor is sequential; do it in Python ints over numpy chunks
-    for x in w.tolist():
-        s = ((s << 1) & M | (s >> 63)) ^ x
-    return s
+    n = w.size
+    r = ((n - 1 - np.arange(n)) % 64).astype(np.uint64)
+    rot = (w << r) | (w >> ((np.uint64(64) - r) % np.uint64(64)))
+    return int(np.bitwise_xor.reduce(rot)) if n else 0
 
 
 def cmd_image(a):
@@ -42,7 +41,8 @@ def cmd_image(a):
         data = f.read(a.bytes) if a.bytes else f.read()
     data += b"\0" * (-len(data) % 64)
     n = len(data)
-    block = max(1 << 20, -(-n // MAX_BLOCKS + 63) // 64 * 64)
+    block = max(1 << 20, (-(-n // MAX_BLOCKS) + 63) // 64 * 64)
+    assert -(-n // block) <= MAX_BLOCKS
     nb = -(-n // block)
     sums = [rotxor(data[i * block:(i + 1) * block]) for i in range(nb)]
     hdr = struct.pack("<IIQQQ", MAGIC, VERSION, n, block, nb) + struct.pack(f"<{nb}Q", *sums)

@@ -60,7 +60,7 @@ STAGE_ID := $(if $(filter memcpy,$(STAGE)),1,$(if $(filter mempress,$(STAGE)),2,
 KDEFS    += $(if $(STAGE_ID),-DLLM_STAGE=$(STAGE_ID),) $(if $(SPAD_MIB),'-DSPAD_BYTES=($(SPAD_MIB)u<<20)',)
 # EXTRA: appended last (e.g. EXTRA=-ffp-contract=fast for the --check negative test).
 RVFLAGS  := $(COMMON) -march=$(KARCH) -mabi=lp64d $(KDEFS) $(EXTRA)
-SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c src/par.c src/stage.c src/place.c src/tp.c
+SRCS     := src/kernels_ref.c $(KSRCS) src/model.c src/forward.c src/main.c src/check.c src/par.c src/stage.c src/stage_direct.c src/place.c src/tp.c
 HDRS     := $(wildcard include/*.h) $(GEN)/prompts.h
 
 # BLOBV=2: blob v2 (tools/pack_blob.py --packed, models/blob/<model>.lbm2): matmul
@@ -87,7 +87,7 @@ ARGS     ?= "-n","16","-p","1"
 CHECK    ?=
 CHECKDEF := $(if $(CHECK),'-DCHECK_PATH="$(abspath $(CHECK))"',)
 
-.PHONY: all pk host bare bench d2d clean tpblobs noc_probes gptoss-host
+.PHONY: all pk host bare bench d2d clean tpblobs noc_probes gptoss-host gptoss-bare
 all: pk host
 
 # TP shard blobs: make tpblobs MODEL=<m> TP=<N> [BLOBV=2]
@@ -132,11 +132,27 @@ $(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF)$(BSUF).riscv: $(SRCS) src/platform_bare
 # htif.specs (full newlib), not htif_nano.specs: the shared toolchain's newlib-nano
 # faults in __call_exitprocs at exit (load at 0x200, mcause 5) on Spike and RTL alike.
 # GPT-OSS one-layer binary (plans/M6.md). Host: reference kernels, image from argv.
-GOS_SRCS := src/gptoss.c src/gptoss_main.c src/stage.c src/place.c src/par.c
+GOS_SRCS := src/gptoss.c src/gptoss_main.c src/stage_gos.c src/stage_direct.c src/place.c
 gptoss-host: $(BUILD)/host/gptoss
 $(BUILD)/host/gptoss: $(GOS_SRCS) src/kernels_ref.c src/platform_hosted.c $(wildcard include/*.h)
 	@mkdir -p $(dir $@)
 	$(HOSTCC) $(COMMON) -g $(GOS_SRCS) src/kernels_ref.c src/platform_hosted.c -lm -o $@
+
+# Bare gptoss (KERNELS=vme, optionally STAGE=memcpy|mempress). The data image
+# (tools/mkimage.py of a .gos) sits at DATA_BASE; GOS_IMG=<.img> links it into
+# the ELF as its own segment (Spike, TSI); without GOS_IMG it is loaded separately.
+DATA_BASE ?= 0x84000000
+GOS_OUT  ?= $(BUILD)/bare/gptoss$(KSUF)$(if $(STAGE),-$(STAGE),).riscv
+GOS_ASM  := $(if $(GOS_IMG),$(BUILD)/gosimg/$(notdir $(GOS_IMG)).S,)
+$(BUILD)/gosimg/%.S: FORCE
+	@mkdir -p $(dir $@)
+	$(PY) $(ROOT)/tools/mkimage.py elf-asm $(abspath $(GOS_IMG)) -o $@
+gptoss-bare: $(GOS_ASM) $(GOS_SRCS) src/platform_bare.c src/kernels_ref.c $(KSRCS) $(wildcard include/*.h src/*.h)
+	@mkdir -p $(dir $(GOS_OUT))
+	$(RVCC) $(RVFLAGS) -mcmodel=medany -specs=htif.specs -DLLM_BARE -DDATA_BASE=$(DATA_BASE) '-DLLM_ARGS=$(ARGS)' \
+	  $(GOS_SRCS) src/platform_bare.c src/kernels_ref.c $(KSRCS) $(GOS_ASM) -lm \
+	  $(if $(GOS_ASM),-Wl$(comma)--section-start=.dataimg=$(DATA_BASE),) -o $(GOS_OUT)
+comma := ,
 
 BENCH_FLAGS := -O2 -std=gnu11 -Wall -march=rv64gcv -mabi=lp64d -mcmodel=medany -specs=htif.specs
 # Two variants (the copy engine's hart and tile differ):
@@ -233,9 +249,9 @@ $(BUILD)/test/test_split.riscv: test/test_split.c $(TESTSRCS) src/kernels_ref.c 
 	@mkdir -p $(dir $@)
 	$(RVCC) -O2 -std=gnu11 -march=rv64gcv -mabi=lp64d -mcmodel=medany -specs=htif.specs \
 	  -DLLM_BARE -DKVME -DKREF_WEAK -Iinclude -Isrc test/test_split.c $(TESTSRCS) src/kernels_ref.c src/place.c -lm -o $@
-$(BUILD)/test/test_split-host: test/test_split.c src/kernels_ref.c src/place.c src/stage.c src/par.c $(wildcard include/*.h src/*.h)
+$(BUILD)/test/test_split-host: test/test_split.c src/kernels_ref.c src/place.c src/stage_direct.c $(wildcard include/*.h src/*.h)
 	@mkdir -p $(dir $@)
-	$(HOSTCC) $(COMMON) test/test_split.c src/kernels_ref.c src/place.c src/stage.c src/par.c -lm -o $@
+	$(HOSTCC) $(COMMON) test/test_split.c src/kernels_ref.c src/place.c src/stage_direct.c -lm -o $@
 .PHONY: test-split
 test-split: $(BUILD)/test/test_split.riscv $(BUILD)/test/test_split-host
 	$(BUILD)/test/test_split-host

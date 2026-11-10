@@ -1,0 +1,201 @@
+// GPT-OSS staging with a dynamic schedule. See include/stage_gos.h.
+//
+// Hart 1 (Rocket, no vector unit) runs __main here: nothing may be
+// auto-vectorized, so this file is plain scalar C.
+#pragma GCC optimize ("no-tree-vectorize")
+#include <string.h>
+#include "stage_gos.h"
+#include "stage.h"
+#include "phase.h"
+#include "platform.h"
+
+#ifndef LLM_STAGE
+void stage_post_experts(const unsigned char *used, int E) { (void)used; (void)E; }
+void gos_matmul(const GosModel *m, int id, float *out, int ldo, QBuf x, int B) {
+    const GosMat *g = &m->mats[id];
+    stage_matmul_direct(&g->geo, g->pk, out, ldo, x, B, 32);
+}
+#else
+
+#if !defined(LLM_BARE)
+#error "staging needs a bare build"
+#endif
+
+#define MAX_GCHUNKS 98304               // 120B layer: ~79k chunks
+#define QN 1024                         // queue ring (matmul ids; -1 = step marker)
+#define FENCE() __asm__ volatile("fence" ::: "memory")
+
+typedef struct {
+    uint64_t src;
+    uint32_t bytes, from_sp;
+} Chunk;
+
+static Chunk ch[MAX_GCHUNKS];
+static uint32_t mat_first[GM_EXPERT0 + 2 * GOS_MAX_E + 1];
+static size_t slot_bytes;
+static int prefix[8], n_prefix;
+
+typedef struct { volatile uint64_t v; uint64_t pad[7]; } __attribute__((aligned(64))) Line;
+typedef struct { volatile uint64_t busy, bsp, bhbm, step; uint64_t pad[4]; } __attribute__((aligned(64))) Snap;
+static Line produced, consumed, posted, go, init_done, marks;
+static volatile int32_t queue[QN];
+static Snap snap;
+static uint64_t q_head;                 // hart 0: next queue slot to post
+static uint64_t cons_seq;               // hart 0: next chunk to consume
+static uint64_t last_busy, last_bsp, last_bhbm;
+uint64_t stage_wait_cycles[PH_N];
+
+static inline uint64_t cycles(void) { uint64_t c; __asm__ volatile("rdcycle %0" : "=r"(c)); return c; }
+static inline uint8_t *slot(uint64_t i) { return (uint8_t *)TCM_BASE + (i % STAGE_DEPTH) * slot_bytes; }
+
+static void copy(uint64_t dst, uint64_t src, size_t n) {
+#if LLM_STAGE == 2
+    uint64_t one = 1, len = n, cyc;
+    FENCE();
+    __asm__ volatile(".insn r 0x5b, 3, 1, x0, %0, %1" :: "r"(one), "r"(len));
+    __asm__ volatile(".insn r 0x5b, 3, 2, x0, %0, %1" :: "r"(dst), "r"(src));
+    __asm__ volatile(".insn r 0x5b, 4, 3, %0, x0, x0" : "=r"(cyc));
+    FENCE();
+    (void)cyc;
+#else
+    volatile uint64_t *d = (volatile uint64_t *)dst;
+    const volatile uint64_t *s = (const volatile uint64_t *)src;
+    for (size_t k = 0; k < n / 8; k++) d[k] = s[k];
+#endif
+}
+
+// Resident-chunk initial copies (untimed), done by hart 1 before the ring starts.
+static const GosModel *gm;
+static const Placement *gpl;
+
+static void post(int32_t v) {
+    queue[q_head % QN] = v;
+    FENCE();
+    posted.v = ++q_head;
+}
+
+#if LLM_STAGE == 3
+#error "STAGE=sync is not supported for gptoss"
+#endif
+
+void __main(void) {
+    uint64_t h;
+    __asm__ volatile("csrr %0, mhartid" : "=r"(h));
+    if (h != 1) for (;;) __asm__ volatile("wfi");
+    while (!go.v) ;
+    FENCE();
+    for (int id = 0; id < gpl->n; id++) {
+        const MatPlace *mp = &gpl->mats[id];
+        size_t off = 0;
+        for (int c = 0; c < mp->resident; c++) {
+            size_t b = place_chunk_bytes(mp, c);
+            copy(SPAD_BASE + mp->spad_off + off, (uint64_t)(gm->mats[id].pk + off) + HBM_ALIAS, b);
+            off += b;
+        }
+    }
+    FENCE();
+    init_done.v = 1;
+    uint64_t busy = 0, bsp = 0, bhbm = 0, i = 0, nmark = 0;
+    for (uint64_t qi = 0;; qi++) {
+        while (posted.v <= qi) ;
+        FENCE();
+        const int32_t id = queue[qi % QN];
+        if (id < 0) {                       // step marker: snapshot totals
+            snap.busy = busy; snap.bsp = bsp; snap.bhbm = bhbm;
+            FENCE();
+            marks.v = ++nmark;
+            continue;
+        }
+        for (uint32_t k = mat_first[id]; k < mat_first[id + 1]; k++, i++) {
+            const Chunk *c = &ch[k];
+            while (consumed.v + STAGE_DEPTH <= i) ;
+            FENCE();
+            uint64_t t0 = cycles();
+            copy((uint64_t)slot(i), c->src, c->bytes);
+            busy += cycles() - t0;
+            if (c->from_sp) bsp += c->bytes; else bhbm += c->bytes;
+            FENCE();
+            produced.v = i + 1;
+        }
+    }
+}
+
+int stage_init_gos(const GosModel *m, const Placement *pl, int only) {
+    gm = m; gpl = pl;
+    slot_bytes = pl->chunk_max_bytes;
+    if (STAGE_DEPTH * slot_bytes > TCM_BYTES) {
+        plat_printf("stage: %d slots of %lu bytes do not fit the TCM\n", STAGE_DEPTH, (unsigned long)slot_bytes);
+        return 1;
+    }
+    uint32_t n = 0;
+    for (int id = 0; id < pl->n; id++) {
+        const MatPlace *mp = &pl->mats[id];
+        mat_first[id] = n;
+        size_t off = 0;
+        for (int c = 0; c < mp->nchunks; c++) {
+            if (n == MAX_GCHUNKS) { plat_printf("stage: too many chunks\n"); return 1; }
+            size_t b = place_chunk_bytes(mp, c);
+            ch[n].bytes = (uint32_t)b;
+            ch[n].from_sp = c < mp->resident;
+            ch[n].src = ch[n].from_sp ? SPAD_BASE + mp->spad_off + off : (uint64_t)(m->mats[id].pk + off) + HBM_ALIAS;
+            off += b;
+            n++;
+        }
+    }
+    mat_first[pl->n] = n;
+    n_prefix = 0;
+    if (m->h->kind == GOS_CLS) prefix[n_prefix++] = 0;
+    else {
+        if (only != ONLY_EXPERT) for (int i = GM_WQ; i <= GM_WO; i++) prefix[n_prefix++] = i;
+        if (only != ONLY_ATTN) prefix[n_prefix++] = GM_WR;
+    }
+    produced.v = consumed.v = posted.v = init_done.v = marks.v = 0;
+    q_head = 0; cons_seq = 0;
+    for (int k = 0; k < n_prefix; k++) post(prefix[k]);
+    FENCE();
+    go.v = 1;
+    while (!init_done.v) ;
+    FENCE();
+    return 0;
+}
+
+void stage_post_experts(const unsigned char *used, int E) {
+    for (int e = 0; e < E; e++)
+        if (used[e]) { post(GM_GU(e)); post(GM_DN(e)); }
+    post(-1);
+    for (int k = 0; k < n_prefix; k++) post(prefix[k]);
+}
+
+void gos_matmul(const GosModel *m, int id, float *out, int ldo, QBuf x, int B) {
+    const GosMat *g = &m->mats[id];
+    const int nch = (int)(mat_first[id + 1] - mat_first[id]);
+    for (int c = 0; c < nch; c++) {
+        const uint64_t i = cons_seq;
+        if (produced.v <= i) {
+            uint64_t t0 = cycles();
+            while (produced.v <= i) ;
+            stage_wait_cycles[phase_cur] += cycles() - t0;
+        }
+        FENCE();
+        if (g->geo.nsl == 1)
+            k_matmul_q8_packed(out + place_chunk_row0(&g->geo, c), ldo, x, slot(i), g->n,
+                               place_chunk_rows(&g->geo, c), B, 32);
+        else
+            chunk_matmul(&g->geo, c, slot(i), out, ldo, x, B, 32);
+        FENCE();
+        consumed.v = i + 1;
+        cons_seq = i + 1;
+    }
+}
+
+// The classifier binary has no router: its step ends after the matmul.
+void stage_gos_step_dma(uint64_t *busy, uint64_t *bsp, uint64_t *bhbm) {
+    static uint64_t step;
+    if (gm->h->kind == GOS_CLS) stage_post_experts((const unsigned char *)"", 0);
+    step++;
+    while (marks.v < step) ;
+    FENCE();
+    *busy = snap.busy - last_busy; *bsp = snap.bsp - last_bsp; *bhbm = snap.bhbm - last_bhbm;
+    last_busy = snap.busy; last_bsp = snap.bsp; last_bhbm = snap.bhbm;
+}
+#endif

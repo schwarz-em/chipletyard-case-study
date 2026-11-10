@@ -1,0 +1,99 @@
+PLACE_T 0 45/288 P=4 ns=10 nsl=9 bytes=13271040
+PLACE_T 1 0/36 P=4 ns=10 nsl=9 bytes=1658880
+PLACE_T 2 0/36 P=4 ns=10 nsl=9 bytes=1658880
+PLACE_T 3 0/299 P=4 ns=10 nsl=13 bytes=13271040
+PLACE_T 4 0/3 P=1 ns=42 nsl=3 bytes=103680
+PLACE_T 5 0/405 P=4 ns=10 nsl=9 bytes=18662400
+PLACE_T 6 0/207 P=4 ns=10 nsl=9 bytes=9331200
+PLACE_T 7 0/405 P=4 ns=10 nsl=9 bytes=18662400
+PLACE_T 8 0/207 P=4 ns=10 nsl=9 bytes=9331200
+PLACE_T 9 0/405 P=4 ns=10 nsl=9 bytes=18662400
+PLACE_T 10 0/207 P=4 ns=10 nsl=9 bytes=9331200
+PLACE_T 11 0/405 P=4 ns=10 nsl=9 bytes=18662400
+PLACE_T 12 0/207 P=4 ns=10 nsl=9 bytes=9331200
+PLACE_T 13 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 14 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 15 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 16 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 17 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 18 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 19 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 20 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 21 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 22 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 23 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 24 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 25 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 26 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 27 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 28 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 29 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 30 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 31 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 32 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 33 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 34 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 35 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 36 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 37 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 38 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 39 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 40 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 41 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 42 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 43 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 44 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 45 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 46 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 47 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 48 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 49 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 50 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 51 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 52 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 53 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 54 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 55 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 56 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 57 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 58 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 59 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 60 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 61 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 62 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 63 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 64 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 65 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 66 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 67 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE_T 68 0/-1 P=0 ns=90 nsl=1 bytes=0
+PLACE C=2097152 resident=2073600 spilled=139864320 weights=141937920 chunks=3054 slot=48384 depth=2
+gptoss: layer layer=13 full hidden=2880 heads=64/8 experts=4/32 B=1 win=1 pos0=2048 steps=1 route=0 only=1
+RECX 0 2048 057792a6c2d01fee c1b4c118 47279f2e
+FWD 2048 20609918
+DMA 18674262 2073600 27786240
+PHASE router 0
+PHASE rmsnorm 1123
+PHASE quant 4982
+PHASE qkv 10366958
+PHASE rope 49979
+PHASE attn 1880369
+PHASE wo 8249441
+PHASE gate_up 0
+PHASE down 0
+PHASE eltwise 56631
+PHASE cls 0
+PHASE comm 0
+WAIT router 0
+WAIT rmsnorm 0
+WAIT quant 0
+WAIT qkv 9341382
+WAIT rope 0
+WAIT attn 0
+WAIT wo 7422525
+WAIT gate_up 0
+WAIT down 0
+WAIT eltwise 0
+WAIT cls 0
+WAIT comm 0
+TOTAL 20710008 1 1

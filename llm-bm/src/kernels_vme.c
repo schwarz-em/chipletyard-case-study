@@ -262,7 +262,7 @@ static void matmul_packed(float *out, int ldo, QBuf x, const Packed *p, int n, i
 void k_matmul_q8_packed(float *out, int ldo, QBuf x, const void *rbs, int n, int rows, int B, int gs) {
     const int ng = n / gs;
     if (gs != RB || B > MAX_BV) { plat_printf("k_matmul_q8_packed: gs %d B %d unsupported\n", gs, B); plat_exit(3); }
-    Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ng, PK_RB_BYTES(ng) };
+    Packed p = { 0, (const uint8_t *)rbs, rows, n, (rows + RB - 1) / RB, ng, PK_RB_BYTES(ng), 0, 0, 0 };
     matmul_packed(out, ldo, x, &p, n, 0, rows, B);
 }
 

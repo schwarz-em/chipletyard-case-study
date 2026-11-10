@@ -17,6 +17,7 @@
 #include "phase.h"
 #include "platform.h"
 #include "stage.h"
+#include "stage_gos.h"
 
 static const BlobTensor2 *gfind(const GosModel *m, int kind, int layer) {
     const BlobTensor2 *t = (const BlobTensor2 *)(m->img + sizeof(GosHeader));
@@ -88,6 +89,12 @@ int gos_bind(GosModel *m, const void *img) {
     err |= gmat(m, GM_WO, GT_WO, 0, H, m->q_dim);
     err |= gmat(m, GM_WR, GT_WR, 0, h->n_experts, H);
     for (int e = 0; e < h->n_experts && !err; e++) {
+        if (!gfind(m, GT_GU, e)) {          // reduced image (pack_gptoss.py --experts): absent expert
+            place_chunking(&m->mats[GM_GU(e)].geo, 0, H);
+            place_chunking(&m->mats[GM_DN(e)].geo, 0, h->inter);
+            m->n_mats = GM_DN(e) + 1;
+            continue;
+        }
         err |= gmat(m, GM_GU(e), GT_GU, e, 2 * h->inter, H);
         err |= gmat(m, GM_DN(e), GT_DN, e, H, h->inter);
         err |= gvec(m, GT_BGU, e, 2 * h->inter, &m->bgu[e]);
@@ -110,12 +117,6 @@ size_t gos_state_bytes(const GosModel *m, int B, int S) {
     return f * 4 + q + 64 * 64;
 }
 
-#ifndef LLM_STAGE
-void gos_matmul(const GosModel *m, int id, float *out, int ldo, QBuf x, int B) {
-    const GosMat *g = &m->mats[id];
-    stage_matmul_direct(&g->geo, g->pk, out, ldo, x, B, 32);
-}
-#endif
 
 static uint64_t xorshift(uint64_t *s) {
     uint64_t x = *s;
@@ -191,7 +192,11 @@ void gos_layer(const GosModel *m, GosState *s, int pos) {
         k_bias_add(s->xb2, H, m->bo, H, B);
         k_residual_add(s->x, s->xb2, H, H, B);
         PHASE_END(PH_ELTWISE);
-        if (s->only == ONLY_ATTN) return;
+        if (s->only == ONLY_ATTN) {
+            unsigned char none[GOS_MAX_E] = { 0 };
+            stage_post_experts(none, E);        // ends the step in the staging queue
+            return;
+        }
     }
 
     PHASE_BEGIN(PH_RMSNORM);
@@ -216,6 +221,8 @@ void gos_layer(const GosModel *m, GosState *s, int pos) {
         int first = -1;
         for (int e = 0; e < E; e++) if (used[e]) { if (first < 0) first = e; else used[e] = 0; }
     }
+    for (int e = 0; e < E; e++)
+        if (used[e] && !m->mats[GM_GU(e)].pk) { plat_printf("gos: expert %d not in this image\n", e); plat_exit(4); }
     stage_post_experts(used, E);
 
     memset(s->moe, 0, sizeof(float) * (size_t)B * H);

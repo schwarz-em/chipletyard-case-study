@@ -12,7 +12,7 @@
 
 #define ARENA_MAX_HARTS 16
 
-extern const unsigned char llm_blob_start[];
+extern const unsigned char llm_blob_start[] __attribute__((weak));
 extern char __stack_start[];
 extern char __stack_size[];  // absolute symbol: its address is the size
 
