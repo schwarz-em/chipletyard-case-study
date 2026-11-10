@@ -4,7 +4,7 @@ Plan: `plans/M6.md`. All numbers below are F2 target cycles: D1 image `f2_iris_s
 
 - HBM confs: q32 = 13.7 B/cycle; q8 = 4.21 B/cycle (F2 1 MiB stream).
 - C is the scratchpad budget for this layer's weights. Placement P0 puts attention first, P1 hottest experts first.
-- Status: **draft**. Still pending: the b3/d4 reruns (b3r, d4r) and gate 9.
+- Status: **draft**. Gates 5-6 are done (b3 partial: see below). Gate 9 (N = 4) is queued.
 
 ## Gates
 | gate | result |
@@ -13,8 +13,8 @@ Plan: `plans/M6.md`. All numbers below are F2 target cycles: D1 image `f2_iris_s
 | 1 | semantics exact (fp64 9e-7 vs HF); Q8 layer output within the Q8 bound; top-4 agreement 271/272 (20B), 268/272 (120B) (`gate1/`) |
 | 2 | PASS: Spike staged runs identical to unstaged (`gate2/`) |
 | 4 | PASS: placement points bit-identical; sum\|x\| within 5.7e-5 of Spike (`gate4-f2/`) |
-| 5 | 73 points + b3r pending: 0 FAIL/XDIFF (`gate5-f2/points.csv`) |
-| 6 | 24 points + d4r pending: 0 FAIL/XDIFF (`gate6-f2/points.csv`) |
+| 5 | 73 points: 0 FAIL/XDIFF (`gate5-f2/points.csv`). b3 is partial: it hung twice on q8, and 4 points from b3r pass (`points-b3r-partial.csv`); C = 0 and C = 4 MiB route model/fixed are missing |
+| 6 | complete: 27 points, 0 FAIL/XDIFF (`gate6-f2/points.csv`, `points-d4.csv`) |
 | 8 | PASS on the gate-8 ELFs (N=3, N=4 ring); predates the hang fixes (`gate8-f2/`) |
 
 Correctness rule (gates 4-6):
@@ -31,6 +31,7 @@ Correctness rule (gates 4-6):
 | 20B L12 (sliding) | q8 | 37.30M | 37.22M | 35.23M | 5.6% | x1.004 |
 | 120B L19 (full) | q32 | 34.10M | — | 34.11M | 0 | x1.002 |
 | 120B L19 (full) | q8 | 51.60M | 51.52M | 49.55M | 4.0% | x1.005 |
+| 120B L18 (sliding) | q8 | 37.39M | 37.30M | 35.31M | 5.6% | x1.004 |
 | classifier | q32 | 75.03M | — | 75.05M | 0 | x0.996 |
 | classifier | q8 | 155.26M | — | 153.19M | 1.3% | x1.000 |
 
@@ -39,6 +40,7 @@ Correctness rule (gates 4-6):
 - **Attention is 14.65M cycles per step at pos 2048,** whichever HBM conf. That's about 112 cycles per head-timestep with the tiled kernel; the sliding layer takes 0.63M.
 
 ## Placement and routing (q8, B = 1, L13)
+- Experts-first (P1) with **model** routing on 20B L12 (sliding) matches attention-first: 35.22M at 16 MiB, against 37.30M at C = 0 (b3r).
 - Experts-first (P1) with **model** routing gains nothing on the 20B L13 tokens (a2: HBM bytes stay at 141.9 MB at every C). The hottest experts over the whole dump aren't the ones these 17 tokens pick.
 - On the 120B L19 tokens they are picked: d2 at 16 MiB saves 16.8 MB per step and 4.0%.
 - **Fixed** routing (experts 0-3) never hits the hot set under P1 (a3 flat).
@@ -54,6 +56,8 @@ Correctness rule (gates 4-6):
 |---|---|---|---|
 | q32 | 719.7M | ~719.6M | 719.4M |
 | q8 | 1218.9M | 1216.9M (-0.16%) | 1169.1M (-4.1%) |
+
+120B (18 full + 18 sliding + classifier), q8: 1757.1M at C = 0; 1754.1M at 0.67 MiB per layer (-0.17%; 16 MiB over 36 layers is only 0.44 MiB each).
 
 **One chip's 16 MiB scratchpad is negligible for GPT-OSS-20B,** whose weights are about 13 GB: 0.16% per token at q8, and nothing at q32. The SRAM lever only matters when the per-layer budget grows by orders of magnitude, through multi-chip (gate 9, M7) or much larger SRAM.
 
