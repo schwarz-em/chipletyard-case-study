@@ -1,0 +1,18 @@
+M6 gate 8 (plans/M6.md D6), F2 multi-node. 20B layer 13 TP shards (tools/pack_gptoss.py --tp N --rank r; mkimage), pos 2048, B=1, model routing, -C 0,16777216 (clamped to 16 MiB - 512 KiB TP RX area), 17 steps.
+n3-c<k>.riscv: N=3, chip k (rank k-1), M5 wiring (all pairs), direct-push all-reduce. Image: models/gos/20b-L13-tp3-r<k-1>.img at host 0x04000000.
+n4-c<k>.riscv: N=4 ring (TP_RING), node r port1 <-> node r+1 port0, no link to the opposite node. Image: models/gos/20b-L13-tp4-r<k-1>.img.
+Pass: XH lines identical on every chip; RECX of chip 1 vs hosted TP emulation (llm-bm/test/run_m6_tp_host.sh) within tolerance; COLL lines give the collective splits.
+121b5e4177c6dabc  llm-bm/build-fpga/m6-gate8/n3-c1.riscv
+96bb07de197ae272  llm-bm/build-fpga/m6-gate8/n3-c2.riscv
+54b21206f2006fff  llm-bm/build-fpga/m6-gate8/n3-c3.riscv
+ab29d45832d02673  llm-bm/build-fpga/m6-gate8/n4-c1.riscv
+c30599314ab8e329  llm-bm/build-fpga/m6-gate8/n4-c2.riscv
+6abbb71770e71235  llm-bm/build-fpga/m6-gate8/n4-c3.riscv
+e8c6b9e75b3ecbab  llm-bm/build-fpga/m6-gate8/n4-c4.riscv
+c53edce474bab15d  models/gos/20b-L13-tp3-r0.img
+497bb1bf662e7eb8  models/gos/20b-L13-tp3-r1.img
+28220bd2590ec488  models/gos/20b-L13-tp3-r2.img
+2c3e10769c1e3ce1  models/gos/20b-L13-tp4-r0.img
+f6a119b13a422689  models/gos/20b-L13-tp4-r1.img
+405b4a8b174e3447  models/gos/20b-L13-tp4-r2.img
+9e7e3156fc7862fb  models/gos/20b-L13-tp4-r3.img
