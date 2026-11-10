@@ -22,6 +22,10 @@
 //   -o  0 whole layer, 1 attention only, 2 router + one expert (gate 3)
 //   -C  scratchpad bytes for this layer's weights (placement, D4); default all
 //   -O  hosted: write each step's layer output x [B][hidden] fp32 to this file
+//   -T N -R r -M <file>   hosted TP emulation (plans/M6.md D6): rank r of N, a shard
+//       image from pack_gptoss.py --tp N --rank r; bare: make TP=N CHIP=k
+// TP extra lines (per step): XH <pos> <fnv1a32 of x> (must agree on every chip),
+//   COLL <pos> <ar_att|ar_ffn|top1|gather> <push> <wait> <reduce>; classifier: TOP1 <b> <pos> <global argmax>
 // Output:
 //   ROUTE <b> <pos> <e0> <e1> .. <g0 bits> ..   chosen experts and gates
 //   RECX <b> <pos> <fnv1a64 of x_b> <x_b[0] bits> <sum |x_b| bits>
@@ -38,6 +42,7 @@
 #include "platform.h"
 #include "stage.h"
 #include "stage_gos.h"
+#include "tp.h"
 
 const char *const phase_names[PH_N] = {
     "router", "rmsnorm", "quant", "qkv", "rope", "attn", "wo", "gate_up", "down", "eltwise", "cls", "comm"
@@ -60,7 +65,8 @@ typedef struct {
     int wins[MAXL], nw, Bs[MAXL], nb, routes[MAXL], nr;
     long long caps[MAXL];
     int pols[MAXL], np;
-    int nc, steps, only, place_only, quiet;
+    int nc, steps, only, place_only, quiet, tp_n, tp_rank;
+    const char *tp_shm;
     unsigned long long seed;
 } Args;
 
@@ -74,6 +80,11 @@ static void parse(Args *a, int argc, char **argv) {
     memset(a, 0, sizeof *a);
     a->nw = a->nb = a->nr = a->nc = a->np = 1;
     a->Bs[0] = 1; a->steps = -1; a->caps[0] = -1; a->seed = 1;
+#ifdef TP_D2D
+    a->tp_n = NCHIP; a->tp_rank = CHIP_ID - 1;
+#else
+    a->tp_n = 1; a->tp_rank = 0;
+#endif
     int i = 1;
     if (i < argc && argv[i][0] != '-') a->img = argv[i++];
     for (; i < argc; i++) {
@@ -96,6 +107,9 @@ static void parse(Args *a, int argc, char **argv) {
             case 'X': a->place_only = atoi(v); break;
             case 's': a->seed = strtoull(v, 0, 0); break;
             case 'O': a->out = v; break;
+            case 'T': a->tp_n = atoi(v); break;
+            case 'R': a->tp_rank = atoi(v); break;
+            case 'M': a->tp_shm = v; break;
             default: plat_printf("unknown option %s\n", o); plat_exit(1);
         }
     }
@@ -133,6 +147,9 @@ int main(int argc, char **argv) {
     argc = (int)(sizeof bare_argv / sizeof bare_argv[0]) - 1;
     argv = bare_argv;
 #endif
+#ifdef TP_D2D
+    tp_early_init();                    // first thing (include/tp.h)
+#endif
     parse(&a, argc, argv);
 #ifdef LLM_BARE
     const void *img = (const void *)(DATA_BASE + 4096);
@@ -154,6 +171,12 @@ int main(int argc, char **argv) {
         if (!cls && h->win_pos[a.wins[k]] > maxpos0) maxpos0 = h->win_pos[a.wins[k]];
     }
     if (cls) a.nr = 1;
+    const int htp = h->tp_n < 1 ? 1 : h->tp_n, tp = htp > 1;
+    if (htp != a.tp_n || h->tp_rank != a.tp_rank) {
+        plat_printf("tp: image is shard %d of %d, run is rank %d of %d\n", h->tp_rank, htp, a.tp_rank, a.tp_n);
+        return 1;
+    }
+    if (tp && tp_init(htp, h->tp_rank, (size_t)GOS_MAX_B * H, GOS_MAX_B, a.tp_shm)) return 1;
     const int steps = a.steps < 0 || a.steps > h->n_tok ? h->n_tok : a.steps;
     const int S = maxpos0 + steps;
 
@@ -207,6 +230,9 @@ int main(int argc, char **argv) {
         for (int i = 0; i < m.n_mats; i++) mp[i] = m.mats[i].geo;
         size_t cap = a.caps[ic] < 0 ? (size_t)SPAD_BYTES : (size_t)a.caps[ic];
 #ifdef LLM_STAGE
+#ifdef TP_SPAD_RESERVE
+        if (cap > (size_t)SPAD_BYTES - TP_SPAD_RESERVE) cap = SPAD_BYTES - TP_SPAD_RESERVE;   // tp.c RX area
+#endif
         if (cap > (size_t)SPAD_BYTES) {
             plat_printf("warning: -C %lu larger than the scratchpad, clamped\n", (unsigned long)cap);
             cap = SPAD_BYTES;
@@ -251,10 +277,31 @@ int main(int argc, char **argv) {
                 const float *src = cls ? m.cls_x : m.x_in[w];
                 for (int b = 0; b < B; b++)
                     memcpy(s.x + (size_t)b * H, src + ((size_t)b * h->n_tok + i) * H, 4L * H);
+                if (tp) tp_barrier();          // every chip starts the step together (untimed)
+                int top[GOS_MAX_B];
                 uint64_t t0 = plat_cycles();
-                if (cls) gos_cls(&m, &s, s.x, logits);
-                else gos_layer(&m, &s, pos);
+                if (cls) {
+                    gos_cls(&m, &s, s.x, logits);
+                    if (tp) {                   // global argmax: part of the step (M5 T3)
+                        PHASE_BEGIN(PH_COMM);
+                        tp_argmax(logits, h->vocab, h->vocab, h->vocab_off, B, top);
+                        PHASE_END(PH_COMM);
+                    }
+                } else gos_layer(&m, &s, pos);
                 uint64_t dt = plat_cycles() - t0;
+                if (tp) {
+                    if (cls) for (int b = 0; b < B; b++) plat_printf("TOP1 %d %d %d\n", b, pos, top[b]);
+                    else {
+                        const uint8_t *xb8 = (const uint8_t *)s.x;
+                        uint32_t hh = 2166136261u;
+                        for (size_t k = 0; k < (size_t)B * H * 4; k++) hh = (hh ^ xb8[k]) * 16777619u;
+                        plat_printf("XH %d %08lx\n", pos, (unsigned long)hh);
+                    }
+                    for (int k = 0; k < TC_N; k++)
+                        plat_printf("COLL %d %s %lu %lu %lu\n", pos, tp_coll_names[k], (unsigned long)tp_coll[k].push,
+                                    (unsigned long)tp_coll[k].wait, (unsigned long)tp_coll[k].red);
+                    tp_reset_stats();
+                }
                 for (int b = 0; b < B; b++) {
                     if (cls) { record_logits(b, logits + (size_t)b * h->vocab, h->vocab, pos); continue; }
                     const float *xb = s.x + (size_t)b * H;
@@ -294,5 +341,6 @@ int main(int argc, char **argv) {
     if (fo) fclose(fo);
 #endif
     plat_printf("DONE %d\n", point);
+    if (tp) tp_barrier();               // print before the final barrier (M5: peers abort when one exits)
     return 0;
 }

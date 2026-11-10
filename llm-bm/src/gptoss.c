@@ -18,6 +18,7 @@
 #include "platform.h"
 #include "stage.h"
 #include "stage_gos.h"
+#include "tp.h"
 
 static const BlobTensor2 *gfind(const GosModel *m, int kind, int layer) {
     const BlobTensor2 *t = (const BlobTensor2 *)(m->img + sizeof(GosHeader));
@@ -189,9 +190,14 @@ void gos_layer(const GosModel *m, GosState *s, int pos) {
         gos_matmul(m, GM_WO, s->xb2, H, s->aq, B);
         PHASE_END(PH_WO);
         PHASE_BEGIN(PH_ELTWISE);
-        k_bias_add(s->xb2, H, m->bo, H, B);
-        k_residual_add(s->x, s->xb2, H, H, B);
+        k_bias_add(s->xb2, H, m->bo, H, B);         // bo is zero on ranks > 0 (pack_gptoss --tp)
+        if (h->tp_n <= 1) k_residual_add(s->x, s->xb2, H, H, B);
         PHASE_END(PH_ELTWISE);
+        if (h->tp_n > 1) {                          // D6: all-reduce of the wo partials
+            PHASE_BEGIN(PH_COMM);
+            tp_allreduce_add(TC_AR_ATT, s->x, s->xb2, (size_t)B * H);
+            PHASE_END(PH_COMM);
+        }
         if (s->only == ONLY_ATTN) {
             unsigned char none[GOS_MAX_E] = { 0 };
             stage_post_experts(none, E);        // ends the step in the staging queue
@@ -248,9 +254,15 @@ void gos_layer(const GosModel *m, GosState *s, int pos) {
                 if (s->ids[b][j] == e) k_axpy(s->moe + (long)b * H, s->y + (long)b * H, s->gates[b][j], H);
         PHASE_END(PH_ELTWISE);
     }
-    PHASE_BEGIN(PH_ELTWISE);
-    k_residual_add(s->x, s->moe, H, H, B);
-    PHASE_END(PH_ELTWISE);
+    if (h->tp_n > 1) {                              // D6: all-reduce of the MoE partials
+        PHASE_BEGIN(PH_COMM);
+        tp_allreduce_add(TC_AR_FFN, s->x, s->moe, (size_t)B * H);
+        PHASE_END(PH_COMM);
+    } else {
+        PHASE_BEGIN(PH_ELTWISE);
+        k_residual_add(s->x, s->moe, H, H, B);
+        PHASE_END(PH_ELTWISE);
+    }
 }
 
 void gos_cls(const GosModel *m, GosState *s, const float *x, float *logits) {

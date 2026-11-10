@@ -38,5 +38,12 @@ float *tp_gather(const float *logits, int ld, int vl, int voff, int V, int B);
 // Rank 0's gather buffer must hold B * V floats; bare builds use a fixed address.
 uintptr_t tp_gather_addr(void);
 void tp_reset_stats(void);
+#ifdef TP_RING
+// Ring versions (plans/M6.md D6; -DTP_RING): neighbour-only remote writes.
+// scratch: count floats of local memory.
+void tp_ring_allreduce_add(int which, float *x, const float *part, size_t count, float *scratch);
+void tp_ring_barrier(void);
+void tp_ring_argmax(const float *logits, int ld, int vl, int voff, int B, int *next);
+#endif
 
 #endif

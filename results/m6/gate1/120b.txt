@@ -1,0 +1,6 @@
+L19 pos0=128: x_out rel err max 8.57e-03 mean 4.76e-03; update rel err max 2.04e-02 mean 1.38e-02; top-k agree 68/68
+L19 pos0=2048: x_out rel err max 6.97e-02 mean 6.44e-03; update rel err max 2.17e-01 mean 1.80e-02; top-k agree 67/68
+GATE1 L19 FAIL rel_max 6.97e-02 top-k 135/136
+L18 pos0=128: x_out rel err max 9.05e-02 mean 5.91e-03; update rel err max 2.05e-01 mean 1.35e-02; top-k agree 66/68
+L18 pos0=2048: x_out rel err max 5.85e-02 mean 5.73e-03; update rel err max 1.40e-01 mean 1.36e-02; top-k agree 67/68
+GATE1 L18 FAIL rel_max 9.05e-02 top-k 133/136

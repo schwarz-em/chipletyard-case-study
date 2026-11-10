@@ -132,11 +132,16 @@ $(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF)$(BSUF).riscv: $(SRCS) src/platform_bare
 # htif.specs (full newlib), not htif_nano.specs: the shared toolchain's newlib-nano
 # faults in __call_exitprocs at exit (load at 0x200, mcause 5) on Spike and RTL alike.
 # GPT-OSS one-layer binary (plans/M6.md). Host: reference kernels, image from argv.
-GOS_SRCS := src/gptoss.c src/gptoss_main.c src/stage_gos.c src/stage_direct.c src/place.c
-gptoss-host: $(BUILD)/host/gptoss
-$(BUILD)/host/gptoss: $(GOS_SRCS) src/kernels_ref.c src/platform_hosted.c $(wildcard include/*.h)
+GOS_SRCS := src/gptoss.c src/gptoss_main.c src/stage_gos.c src/stage_direct.c src/place.c src/tp.c
+# tp.c RX area for gptoss (plans/M6.md D6): 512 KiB; bare builds put it at the top of
+# the scratchpad and placement keeps out of it. RING=1: ring collectives (N = 4).
+GOS_TPDEFS := '-DTP_DATA_BYTES=(508u*1024u)' $(if $(RING),-DTP_RING,)
+GOS_TPRX   = $(shell printf 0x%x $$((0x580000000 + ($(or $(SPAD_MIB),8) << 20) - 0x80000)))
+GOS_TPBARE = $(if $(TP),-DTP_SPAD_RESERVE=0x80000u -DTP_RX=$(GOS_TPRX)UL,)
+gptoss-host: $(BUILD)/host/gptoss$(if $(RING),-ring,)
+$(BUILD)/host/gptoss$(if $(RING),-ring,): $(GOS_SRCS) src/kernels_ref.c src/platform_hosted.c $(wildcard include/*.h)
 	@mkdir -p $(dir $@)
-	$(HOSTCC) $(COMMON) -g $(GOS_SRCS) src/kernels_ref.c src/platform_hosted.c -lm -o $@
+	$(HOSTCC) $(COMMON) -g $(GOS_TPDEFS) $(GOS_SRCS) src/kernels_ref.c src/platform_hosted.c -lm -o $@
 
 # Bare gptoss (KERNELS=vme, optionally STAGE=memcpy|mempress). The data image
 # (tools/mkimage.py of a .gos) sits at DATA_BASE; GOS_IMG=<.img> links it into
@@ -149,7 +154,7 @@ $(BUILD)/gosimg/%.S: FORCE
 	$(PY) $(ROOT)/tools/mkimage.py elf-asm $(abspath $(GOS_IMG)) -o $@
 gptoss-bare: $(GOS_ASM) $(GOS_SRCS) src/platform_bare.c src/kernels_ref.c $(KSRCS) $(wildcard include/*.h src/*.h)
 	@mkdir -p $(dir $(GOS_OUT))
-	$(RVCC) $(RVFLAGS) -mcmodel=medany -specs=htif.specs -DLLM_BARE -DDATA_BASE=$(DATA_BASE) '-DLLM_ARGS=$(ARGS)' \
+	$(RVCC) $(RVFLAGS) $(GOS_TPDEFS) $(GOS_TPBARE) -mcmodel=medany -specs=htif.specs -DLLM_BARE -DDATA_BASE=$(DATA_BASE) '-DLLM_ARGS=$(ARGS)' \
 	  $(GOS_SRCS) src/platform_bare.c src/kernels_ref.c $(KSRCS) $(GOS_ASM) -lm \
 	  $(if $(GOS_ASM),-Wl$(comma)--section-start=.dataimg=$(DATA_BASE),) -o $(GOS_OUT)
 comma := ,

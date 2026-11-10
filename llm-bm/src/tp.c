@@ -16,11 +16,19 @@
 #include "platform.h"
 
 #define NMAX 4
-#define TP_RX_BYTES   (32u * 1024u)
+// TP_DATA_BYTES is overridable (gptoss: larger payloads, RX area in the scratchpad).
+#ifndef TP_DATA_BYTES
 #define TP_DATA_BYTES (28u * 1024u)
+#endif
+#define TP_RX_BYTES   (TP_DATA_BYTES + 4096u)
 #define TP_FLAGS_OFF  TP_DATA_BYTES                    // 3 kinds x 2 sets x 3 slots x 64 = 1152 B
+#ifndef TP_RING
 #define TP_BAR_OFF    (TP_DATA_BYTES + 1536u)          // NMAX x 64 = 256 B
 #define TP_TOP1_OFF   (TP_DATA_BYTES + 2048u)          // 2 sets x 3 slots x 256 B = 1536 B
+#else                                                  // ring flags: 2 kinds x 2 sets x 8 steps x 64 = 2048 B
+#define TP_BAR_OFF    (TP_DATA_BYTES + 2048u)
+#define TP_TOP1_OFF   (TP_DATA_BYTES + 2304u)          // ends at + 3840
+#endif
 #define TP_TOP1_LINE  256u                             // up to 32 sequences x 8 B
 enum { FK_AR, FK_TOP1, FK_GATHER, FK_N };
 
@@ -158,6 +166,23 @@ static void hello(void) {
     for (uintptr_t o = TP_FLAGS_OFF; o < TP_RX_BYTES; o += 8) wflag(me + o, 0);
     fence();
     hello_delay();
+#ifdef TP_RING
+    {   // neighbour-only handshake: right neighbour's slot for us, then the left's for us
+        const int rt = (tp_rank + 1) % tp_n, lf = (tp_rank + tp_n - 1) % tp_n;
+        for (;;) {
+            wflag(rx_of(rt) + bar_off(tp_rank), 1);
+            fence();
+            if (rflag(me + bar_off(lf)) >= 1) break;
+            for (volatile int i = 0; i < 2000; i++) ;
+        }
+        wflag(rx_of(rt) + bar_off(tp_rank), 2);
+        fence();
+        while (rflag(me + bar_off(lf)) < 2) ;
+        fence();
+        bar_epoch = 2;
+        return;
+    }
+#endif
     for (;;) {
         for (int p = 0; p < tp_n; p++) if (p != tp_rank) wflag(rx_of(p) + bar_off(tp_rank), 1);
         fence();
@@ -175,6 +200,9 @@ static void hello(void) {
 
 void tp_barrier(void) {
     if (tp_n == 1) return;
+#ifdef TP_RING
+    tp_ring_barrier(); return;
+#endif
     uint64_t e = ++bar_epoch;
     fence();
     for (int p = 0; p < tp_n; p++) if (p != tp_rank) wflag(rx_of(p) + bar_off(tp_rank), e);
@@ -189,7 +217,12 @@ int tp_init(int n, int rank, size_t slot_floats, int max_b, const char *shm_path
     if (n == 1) return 0;
     if (n < 2 || n > NMAX - 1 + 1 || rank < 0 || rank >= n) { plat_printf("tp: bad N=%d rank=%d\n", n, rank); return 1; }
     slot_bytes = (slot_floats * sizeof(float) + 63) & ~(size_t)63;
-    if (2 * (size_t)(n - 1) * slot_bytes > TP_DATA_BYTES) {
+#ifdef TP_RING
+    const size_t need = 2 * (size_t)(2 * n - 2) * ((((slot_floats + n - 1) / n) + 15) & ~(size_t)15) * sizeof(float);
+#else
+    const size_t need = 2 * (size_t)(n - 1) * slot_bytes;
+#endif
+    if (need > TP_DATA_BYTES) {
         plat_printf("tp: all-reduce payload %lu B too large for the RX area\n", (unsigned long)slot_bytes);
         return 1;
     }
@@ -207,6 +240,12 @@ void tp_reset_stats(void) {
 
 // ------------------------------------------------------------------ collectives
 void tp_allreduce_add(int which, float *x, const float *part, size_t count) {
+#ifdef TP_RING
+    static float scratch[16384];
+    if (count > 16384) { plat_printf("tp: ring all-reduce of %lu floats too large\n", (unsigned long)count); plat_exit(5); }
+    tp_ring_allreduce_add(which, x, part, count, scratch);
+    return;
+#endif
     CollStat *st = &tp_coll[which];
     uint64_t t0 = plat_cycles();
     uint64_t q = ++seq[FK_AR];
@@ -229,6 +268,10 @@ void tp_allreduce_add(int which, float *x, const float *part, size_t count) {
 typedef struct { float v; int32_t i; } Top1;
 
 void tp_argmax(const float *logits, int ld, int vl, int voff, int B, int *next) {
+#ifdef TP_RING
+    tp_ring_argmax(logits, ld, vl, voff, B, next);
+    return;
+#endif
     CollStat *st = &tp_coll[TC_TOP1];
     uint64_t t0 = plat_cycles();
     Top1 mine[32];
@@ -264,6 +307,10 @@ void tp_argmax(const float *logits, int ld, int vl, int voff, int B, int *next) 
 }
 
 float *tp_gather(const float *logits, int ld, int vl, int voff, int V, int B) {
+#ifdef TP_RING
+    (void)logits; (void)ld; (void)vl; (void)voff; (void)V; (void)B;
+    return NULL;                        // not on a ring (non-neighbour writes)
+#endif
     CollStat *st = &tp_coll[TC_GATHER];
     uint64_t t0 = plat_cycles();
     uint64_t q = ++seq[FK_GATHER];
@@ -285,3 +332,119 @@ float *tp_gather(const float *logits, int ld, int vl, int voff, int V, int B) {
     st->push += t1 - t0; st->wait += t2 - t1; st->n++;
     return tp_rank == 0 ? (float *)g : NULL;
 }
+
+// ------------------------------------------------------------------ ring (plans/M6.md D6)
+// -DTP_RING: N chips on a ring, each linked only to its two neighbours, so every
+// remote write goes to the right neighbour (rank + 1). The all-reduce is
+// reduce-scatter + all-gather over N chunks; chunk c's sum is formed once (on rank
+// c - 1 mod N) and then copied around, so every chip ends with the same x.
+// RX layout (data area): set s, step j (0 .. 2N - 3): slot (s * (2N - 2) + j) * cs.
+// Flags: kind FK_AR line (set, j) on the receiver, written by its left neighbour.
+#ifdef TP_RING
+static int right(void) { return (tp_rank + 1) % tp_n; }
+static uintptr_t rflag_off(int kind, int set, int j) { return TP_FLAGS_OFF + (((uintptr_t)kind * 2 + (uintptr_t)set) * 8 + (uintptr_t)j) * 64; }
+
+static void ring_send(int kind, int set, int j, uintptr_t data_off_r, const void *src, size_t bytes, uint64_t q) {
+    if (bytes) put(rx_of(right()) + data_off_r, src, bytes);
+    fence();
+    wflag(rx_of(right()) + rflag_off(kind, set, j), q);
+    fence();
+}
+static void ring_wait(int kind, int set, int j, uint64_t q) {
+    while (rflag(rx_of(tp_rank) + rflag_off(kind, set, j)) != q) ;
+    fence();
+}
+
+void tp_ring_allreduce_add(int which, float *x, const float *part, size_t count, float *scratch) {
+    CollStat *st = &tp_coll[which];
+    uint64_t t0 = plat_cycles(), tw = 0;
+    const int N = tp_n;
+    uint64_t q = ++seq[FK_AR];
+    int set = (int)(q & 1);
+    const size_t cs = ((count + N - 1) / N + 15) & ~(size_t)15;    // chunk floats
+    const uintptr_t rx = rx_of(tp_rank);
+    #define CH0(c) ((size_t)(c) * cs)
+    #define CHN(c) (CH0(c) >= count ? 0 : (CH0(c) + cs > count ? count - CH0(c) : cs))
+    #define SLOT(j) ((((uintptr_t)set * (uintptr_t)(2 * N - 2)) + (uintptr_t)(j)) * cs * sizeof(float))
+    // reduce-scatter: step j sends chunk (r - j) (own part at j = 0, else the sum
+    // received at j - 1 plus own part), receives chunk (r - j - 1) from the left
+    for (int j = 0; j < N - 1; j++) {
+        const int cs_send = (tp_rank - j + 2 * N) % N, cs_recv = (tp_rank - j - 1 + 2 * N) % N;
+        const float *src = j == 0 ? part + CH0(cs_send) : scratch + CH0(cs_send);
+        ring_send(FK_AR, set, j, SLOT(j), src, CHN(cs_send) * sizeof(float), q);
+        uint64_t a = plat_cycles();
+        ring_wait(FK_AR, set, j, q);
+        tw += plat_cycles() - a;
+        const float *in = (const float *)(rx + SLOT(j));
+        float *acc = scratch + CH0(cs_recv);
+        const float *own = part + CH0(cs_recv);
+        for (size_t i = 0; i < CHN(cs_recv); i++) acc[i] = in[i] + own[i];
+    }
+    // all-gather: rank r owns the full sum of chunk (r + 1); step j sends chunk
+    // (r + 1 - j), receives chunk (r - j)
+    for (int j = 0; j < N - 1; j++) {
+        const int c_send = (tp_rank + 1 - j + 2 * N) % N, c_recv = (tp_rank - j + 2 * N) % N;
+        ring_send(FK_AR, set, N - 1 + j, SLOT(N - 1 + j), scratch + CH0(c_send), CHN(c_send) * sizeof(float), q);
+        uint64_t a = plat_cycles();
+        ring_wait(FK_AR, set, N - 1 + j, q);
+        tw += plat_cycles() - a;
+        memcpy(scratch + CH0(c_recv), (const void *)(rx + SLOT(N - 1 + j)), CHN(c_recv) * sizeof(float));
+    }
+    for (size_t i = 0; i < count; i++) x[i] = x[i] + scratch[i];
+    #undef CH0
+    #undef CHN
+    #undef SLOT
+    uint64_t t3 = plat_cycles();
+    st->wait += tw; st->push += t3 - t0 - tw; st->n++;
+}
+
+// Barrier on the ring: a token goes around twice (arrive, then release), rank 0 leads.
+void tp_ring_barrier(void) {
+    if (tp_n == 1) return;
+    uint64_t e = ++bar_epoch;
+    for (int pass = 0; pass < 2; pass++) {
+        const uint64_t v = 2 * e + (uint64_t)pass;
+        if (tp_rank == 0) {
+            fence(); wflag(rx_of(right()) + bar_off(0), v); fence();
+            while (rflag(rx_of(0) + bar_off(0)) != v) ;
+        } else {
+            while (rflag(rx_of(tp_rank) + bar_off(0)) != v) ;
+            fence(); wflag(rx_of(right()) + bar_off(0), v); fence();
+        }
+    }
+    fence();
+}
+
+// Global argmax on the ring: the (value, row) candidates are all-gathered in N - 1
+// steps, then every rank picks the first maximum in rank (= row) order.
+void tp_ring_argmax(const float *logits, int ld, int vl, int voff, int B, int *next) {
+    CollStat *st = &tp_coll[TC_TOP1];
+    uint64_t t0 = plat_cycles();
+    typedef struct { float v; int32_t i; } T1;
+    static T1 all[NMAX][32];
+    for (int b = 0; b < B; b++) {
+        const float *l = logits + (long)b * ld;
+        int t = k_argmax(l, vl);
+        all[tp_rank][b].v = l[t]; all[tp_rank][b].i = t + voff;
+    }
+    uint64_t q = ++seq[FK_TOP1];
+    int set = (int)(q & 1);
+    for (int j = 0; j < tp_n - 1; j++) {
+        const int c_send = (tp_rank - j + 2 * tp_n) % tp_n, c_recv = (tp_rank - j - 1 + 2 * tp_n) % tp_n;
+        const uintptr_t off = TP_TOP1_OFF + ((uintptr_t)set * (NMAX - 1) + (uintptr_t)j) * TP_TOP1_LINE;
+        uintptr_t d = rx_of(right()) + off;
+        for (int b = 0; b < B; b++) { uint64_t w; memcpy(&w, &all[c_send][b], 8); wflag(d + 8 * (uintptr_t)b, w); }
+        fence();
+        wflag(rx_of(right()) + rflag_off(FK_TOP1, set, j), q);
+        fence();
+        ring_wait(FK_TOP1, set, j, q);
+        for (int b = 0; b < B; b++) { uint64_t w = rflag(rx_of(tp_rank) + off + 8 * (uintptr_t)b); memcpy(&all[c_recv][b], &w, 8); }
+    }
+    for (int b = 0; b < B; b++) {
+        T1 best = all[0][b];
+        for (int r = 1; r < tp_n; r++) if (all[r][b].v > best.v) best = all[r][b];
+        next[b] = best.i;
+    }
+    st->push += plat_cycles() - t0; st->n++;
+}
+#endif

@@ -1,0 +1,28 @@
+{
+ "layer": 18,
+ "image": "models/gos/120b-L18.gos",
+ "windows": [
+  {
+   "pos0": 128,
+   "tokens": 68,
+   "rel_max": 0.09046202177867459,
+   "rel_mean": 0.005914968225389367,
+   "upd_rel_max": 0.20462176183946015,
+   "upd_rel_mean": 0.01352434855139895,
+   "topk_agree": 66
+  },
+  {
+   "pos0": 2048,
+   "tokens": 68,
+   "rel_max": 0.05846426107071982,
+   "rel_mean": 0.005727664832023814,
+   "upd_rel_max": 0.1397185895292047,
+   "upd_rel_mean": 0.013615983329790034,
+   "topk_agree": 67
+  }
+ ],
+ "rel_max": 0.09046202177867459,
+ "topk_agree": 133,
+ "tokens": 136,
+ "passed": false
+}
