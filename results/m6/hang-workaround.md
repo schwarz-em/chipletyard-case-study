@@ -25,3 +25,8 @@ Fixes 3 and 5 are kept: they are bit-identical, and tiling makes attention about
 No hang has ever landed in **steps 0-3 of a point**: the earliest was step 4 (pos 2052), and the count restarts at every new point in the same run. So the layer jobs run **4 steps per point** (1 warm-up + 3 timed); the classifier, which never hung, keeps 5. FireSim is cycle-deterministic and FWD varies about 0.2% between steps, so 3 timed steps suffice. Every ELF keeps the hart-1 watchdog. A hang still costs only the rest of that job, and the job can be rerun with its points reordered.
 
 This is a deviation from plans/M6.md D5 (17 steps), made after six F2 waves failed to remove the hang.
+
+## Outcome (final ELFs)
+- Wave 7 (q32): 7/7 clean, including a stress run of 42 points × 4 steps.
+- Batch A (q8): 7/8 clean. a4 hung at step 1 of its first point (pos 2049, uniform routing, experts first), so the step-count rule is a strong tendency, not a guarantee. a4 is rerun as a4r with its capacities reversed.
+- From here on, a hang costs only its own job: the reaper kills it, the chain continues, and the job is rerun with its points reordered.
