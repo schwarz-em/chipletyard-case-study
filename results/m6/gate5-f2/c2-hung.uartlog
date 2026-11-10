@@ -1,0 +1,180 @@
+Script started on 2026-11-10 10:51:15+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=32 +mm_transactionQueueDepth_0=32 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0   +macaddr0=00:12:6D:00:00:05 +niclog0=niclog0  +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=c2-c2.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE  +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_peer_1_0=loopback +d2d_peer_1_1=loopback +d2d_peer_2_0=loopback +d2d_peer_2_1=loopback +d2d_peer_3_0=loopback +d2d_peer_3_1=loopback +d2d_peer_4_0=loopback +d2d_peer_4_1=loopback +d2d_peer_5_0=loopback +d2d_peer_5_1=loopback +d2d_peer_6_0=loopback +d2d_peer_6_1=loopback +d2d_peer_7_0=loopback +d2d_peer_7_1=loopback +d2d_latency=3072 +fesvr-step-size=3072 +d2d_heartbeat=0 +loadmem-bin=*.img@0x04000000 +slotid=3 +permissive-off +prog0=c2-c2.riscv   && stty intr ^c" TERM="screen" TTY="/dev/pts/15" COLUMNS="80" LINES="24"]
+AFI ID for Slot  3: agfi-03368b7c40f7f38c6
+AFI PCI  Vendor ID: 0x1d0f, Device ID 0xf002
+Enabled PCIe bus mastering on 0000:a5:00.0 (COMMAND 0x0002 -> 0x0006).
+Attached to BAR0 (OCL)
+Attached to BAR4 (PCIS)
+Stream buffer: 262144 bytes at va 0x7e4f47800000 -> pa 0x104d9a00000
+Stream buffer: 262144 bytes at va 0x7e4f47600000 -> pa 0x104d9c00000
+Stream buffer: 393216 bytes at va 0x7e4f47400000 -> pa 0x104d9e00000
+Stream buffer: 393216 bytes at va 0x7e4f47200000 -> pa 0x104da000000
+widget_registry_t::add_widget(HostStreamEngine)
+cpu2fpga: 2, fpga2cpu: 2
+UART0 is here (stdin/stdout).
+[D2D node 3 link 0] 387-bit tokens, 1 per beat, latency 3072 cycles (3072 beats), loopback
+[D2D node 3 link 1] 387-bit tokens, 1 per beat, latency 3072 cycles (3072 beats), loopback
+command line for program 0. argc=79:
++permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=32 +mm_transactionQueueDepth_0=32 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0 +macaddr0=00:12:6D:00:00:05 +niclog0=niclog0 +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=c2-c2.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_peer_1_0=loopback +d2d_peer_1_1=loopback +d2d_peer_2_0=loopback +d2d_peer_2_1=loopback +d2d_peer_3_0=loopback +d2d_peer_3_1=loopback +d2d_peer_4_0=loopback +d2d_peer_4_1=loopback +d2d_peer_5_0=loopback +d2d_peer_5_1=loopback +d2d_peer_6_0=loopback +d2d_peer_6_1=loopback +d2d_peer_7_0=loopback +d2d_peer_7_1=loopback +d2d_latency=3072 +fesvr-step-size=3072 +d2d_heartbeat=0 +loadmem-bin=*.img@0x04000000 +slotid=3 +permissive-off c2-c2.riscv 
+entered simulation flow execution
+finished waiting
+FireSim fingerprint: 0x46697265
+PCIM Peer Base Addr: 0x104d9a00000
+PCIM Peer Base Addr: 0x104d9c00000
+[loadmem] start loading binary c2-20b-L13.img at host offset 0x4000000
+[loadmem] binary done: 964208640 B in 103.611 s (9.31 MB/s)
+[FASED] Model 0 accepted 41 explicit runtime settings; hardware defaults disabled
+Commencing simulation.
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+[tsi-loadmem] drained 1652368 B in 0.181 s (9.12 MB/s); 0.829 s since bridge init
+gptoss: layer layer=13 full hidden=2880 heads=64/8 experts=4/32 steps=17 only=0 points=6
+PLACE C=0 resident=0 spilled=925758720 weights=925758720 chunks=20246 slot=48384 depth=2
+POINT 0 C=0 win=1 pos0=2048 B=1 route=0 only=0 place=1
+ROUTE 0 2048 0 16 8 5 3e92436c 3e91f201 3e5cf8cf 3e5a9c58
+RECX 0 2048 4ebc94d91061294d c1196b5f 473f1762
+FWD 2048 37532072
+DMA 10795322 0 141937920
+ROUTE 0 2049 16 21 0 1 3e9d7550 3e812612 3e61bfd6 3e61096a
+RECX 0 2049 47c9c2c0ce2a0dba c19f26e8 4732a1b9
+FWD 2049 37511664
+DMA 10791216 0 141937920
+ROUTE 0 2050 16 1 0 8 3ea21b6b 3e88a130 3e883563 3e1a1c04
+RECX 0 2050 80abcc86fcf9a84d c1f3529a 47355ab6
+FWD 2050 37509373
+DMA 10792587 0 141937920
+ROUTE 0 2051 8 0 16 19 3e952c49 3e83d1f0 3e7a8bbe 3e5377d2
+RECX 0 2051 9b6d81c05c8296f6 41281498 472c50c5
+FWD 2051 37528324
+DMA 10793792 0 141937920
+ROUTE 0 2052 16 1 0 11 3eb1b3b7 3e657ec2 3e5fdc7b 3e573d52
+RECX 0 2052 b1ce640ceef8df54 c14be0ac 473cee5d
+FWD 2052 37497737
+DMA 10797366 0 141937920
+ROUTE 0 2053 16 0 8 5 3e928a80 3e899c29 3e7f462d 3e486c84
+RECX 0 2053 121e6cfd6c7d7de4 421fa2ce 473e33aa
+FWD 2053 37523484
+DMA 10787688 0 141937920
+ROUTE 0 2054 16 0 25 5 3eb312c3 3e8be36a 3e467641 3e3b9d63
+RECX 0 2054 0adabebd0fc2a199 c16363c1 4732e9e1
+FWD 2054 37520860
+DMA 10790217 0 141937920
+ROUTE 0 2055 16 1 0 24 3e98b5c6 3e8a572a 3e72e944 3e46fcdb
+RECX 0 2055 cb95396023710903 c11e3640 4739c393
+FWD 2055 37545267
+DMA 10791367 0 141937920
+ROUTE 0 2056 16 0 7 5 3ea546ef 3e8ee1b9 3e4d6265 3e4a4c4d
+RECX 0 2056 bd447fe4dfb956bd c012bd76 473d53e6
+FWD 2056 37577133
+DMA 10793287 0 141937920
+ROUTE 0 2057 5 16 24 0 3e8815a4 3e880b3c 3e878b72 3e50a75b
+RECX 0 2057 7bbaec326b83dbc4 41647b80 47432e00
+FWD 2057 37535345
+DMA 10790361 0 141937920
+ROUTE 0 2058 16 19 0 8 3e865cda 3e851f39 3e833ccb 3e628e45
+RECX 0 2058 5aee23e6e4202fa5 41e1c7b9 4743f74f
+FWD 2058 37561144
+DMA 10790959 0 141937920
+ROUTE 0 2059 19 8 21 0 3e86baa6 3e860a63 3e82471d 3e61e7b6
+RECX 0 2059 7794fa4db364cebf 4138f561 472fc5de
+FWD 2059 37592412
+DMA 10789323 0 141937920
+ROUTE 0 2060 16 0 8 5 3e8fa8fd 3e8d3806 3e6992bf 3e5cab3e
+RECX 0 2060 35ad862a54504912 410b4791 473e7f9a
+FWD 2060 37573007
+DMA 10794194 0 141937920
+ROUTE 0 2061 16 30 0 11 3e92f3d0 3e7da551 3e7b30c2 3e614251
+RECX 0 2061 3520658bdb053a48 c0d4b8d8 474a6cff
+FWD 2061 37592513
+DMA 10800390 0 141937920
+ROUTE 0 2062 0 8 16 19 3e92144b 3e85339e 3e69f827 3e677807
+RECX 0 2062 ae5643a0448fd0b0 c14ffe96 474247f3
+FWD 2062 37586682
+DMA 10786249 0 141937920
+ROUTE 0 2063 16 0 27 1 3e9e47bc 3e9d190a 3e50f5b5 3e3848c3
+RECX 0 2063 0b05dca2acfeedcf c22eee74 47335760
+FWD 2063 37617015
+DMA 10790576 0 141937920
+ROUTE 0 2064 0 16 27 8 3eae636c 3e9399e9 3e3f7401 3e3c9155
+RECX 0 2064 651f053848b1c4bf c159c8aa 4750fe34
+FWD 2064 37589119
+DMA 10795762 0 141937920
+PHASE router 369894
+PHASE rmsnorm 324070
+PHASE quant 1949672
+PHASE qkv 32700682
+PHASE rope 1673812
+PHASE attn 310648253
+PHASE wo 26162198
+PHASE gate_up 146798274
+PHASE down 73564180
+PHASE eltwise 43927132
+PHASE cls 0
+PHASE comm 0
+WAIT router 0
+WAIT rmsnorm 0
+WAIT quant 0
+WAIT qkv 0
+WAIT rope 0
+WAIT attn 0
+WAIT wo 0
+WAIT gate_up 0
+WAIT down 0
+WAIT eltwise 0
+WAIT cls 0
+WAIT comm 0
+TOTAL 673167359 17 1
+POINT 1 C=0 win=1 pos0=2048 B=1 route=1 only=0 place=1
+ROUTE 0 2048 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2048 2173eb77ae470462 c1febeb5 47348794
+FWD 2048 37544267
+DMA 10797880 0 141937920
+ROUTE 0 2049 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2049 b61635b4ee23f535 c1a36c18 472b51c3
+FWD 2049 37517896
+DMA 10797166 0 141937920
+ROUTE 0 2050 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2050 0b382180edafc71e c2119d95 472c8806
+FWD 2050 37527976
+DMA 10790758 0 141937920
+ROUTE 0 2051 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2051 9b25d740833832e3 bf53c340 4720398e
+FWD 2051 37541203
+DMA 10795543 0 141937920
+ROUTE 0 2052 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2052 1904fb3dff564d31 c1980c46 47300d12
+FWD 2052 37550226
+DMA 10792869 0 141937920
+ROUTE 0 2053 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2053 850bd82faa996b51 40b2586b 472e6219
+FWD 2053 37546158
+DMA 10790601 0 141937920
+ROUTE 0 2054 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2054 a6764e0eaff84ac0 c18971bc 47262cbe
+FWD 2054 37567488
+DMA 10794983 0 141937920
+ROUTE 0 2055 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2055 1e8a6a5f8b5ade77 c0fe083a 473033a8
+FWD 2055 37554407
+DMA 10792084 0 141937920
+ROUTE 0 2056 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2056 20419bc115dc3f0b c0415040 473061a2
+FWD 2056 37571507
+DMA 10790301 0 141937920
+ROUTE 0 2057 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2057 627ed57e18dad1d7 409b0aa3 4733cb1b
+FWD 2057 37549346
+DMA 10796077 0 141937920
+ROUTE 0 2058 0 1 2 3 3e800000 3e800000 3e800000 3e800000
+RECX 0 2058 81a9463b1b9d46d7 404a7088 4731a054
+FWD 2058 37572309
+DMA 10786977 0 141937920
+H1WD 1 pos 2059 phase 5 bh 14 stage 3 bcseq 10934 consumed 87440 produced 87442 posted 397 marks 28 h1 3/87442 cyc 1459710507
+H1WD 2 pos 2059 phase 5 bh 14 stage 3 bcseq 10934 consumed 87440 produced 87442 posted 397 marks 28 h1 3/87442 cyc 1759710525
+H1WD 3 pos 2059 phase 5 bh 14 stage 3 bcseq 10934 consumed 87440 produced 87442 posted 397 marks 28 h1 3/87442 cyc 2059710548
+H1WD 4 pos 2059 phase 5 bh 14 stage 3 bcseq 10934 consumed 87440 produced 87442 posted 397 marks 28 h1 3/87442 cyc 2359710559
