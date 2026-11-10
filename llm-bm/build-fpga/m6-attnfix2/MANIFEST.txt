@@ -1,0 +1,11 @@
+M6 attention-hang fix 2 (2026-11-10). Fix 1 (m6-attnfix: no att reload for the max, no vfmv.s.f, fences) moved the
+F2 wedge to stage 3 (the first vector reload of att); 4/8 wave-1 jobs hung, all full attention at pos 2058-2059.
+Sliding attention never hung: its chunks are full VLMAX and its rows aligned. Fix 2 gives full attention the same:
+  - S (KV / score row stride) padded to a multiple of 64 floats (gptoss_main.c): rows 256-B aligned;
+  - score and exp loops run full-VLMAX chunks whenever the padded row has room, lanes past pos masked
+    (score -inf, weight 0) (kernels_rvv.c k_attention_sink).
+Spike (s13.txt, s12.txt): L13 pos 2048 B=1/4 x C 0/16 MiB identical to the gate-5 goldens; pos 128 points identical
+across C; L12 identical.
+g4-L13-fix2.riscv: exact gate-4 config. stress-L13.riscv: 14 points x 17 steps. Gate 5/6 ELFs rebuilt (their SHA256SUMS).
+f84b3033de1e6df6c72a84c51a16725cc8f1b8db02635bb7bd22e3d646202bff  g4-L13-fix2.riscv
+ad91b76b45001952cd1fe6f47d1fa73f29a9707589bc5e9fc305668e1ad2e6ec  stress-L13.riscv

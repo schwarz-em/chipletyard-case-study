@@ -181,7 +181,10 @@ int main(int argc, char **argv) {
     }
     if (tp && tp_init(htp, h->tp_rank, (size_t)GOS_MAX_B * H, GOS_MAX_B, a.tp_shm)) return 1;
     const int steps = a.steps < 0 || a.steps > h->n_tok ? h->n_tok : a.steps;
-    const int S = maxpos0 + steps;
+    // KV / score row stride, padded to 64 floats: rows 256-B aligned, and attention
+    // can run full-VLMAX chunks up to the padded end (M6 gate 4 F2 hang: partial
+    // tails on unaligned rows at pos 2048+11).
+    const int S = (maxpos0 + steps + 63) & ~63;
 
     static MatPlace mp[GM_EXPERT0 + 2 * GOS_MAX_E];
     static int order[GM_EXPERT0 + 2 * GOS_MAX_E];
