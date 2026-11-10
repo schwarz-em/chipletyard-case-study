@@ -52,7 +52,7 @@ LAYER_POINTS_BY_MODEL = {"20b": LAYER_POINTS, "120b": [(18, 2048), (19, 128), (1
 ROUTINGS = ["model", "fixed", "uniform"]
 PLACES = [0, 1]
 TP_N = [3, 4]
-TP_CAPS = [0, 16 * MiB - 512 * KiB]   # gate 8: C = 0 and the scratchpad less the TP RX area     # gptoss -P: 0 attention first (D4), 1 experts first
+TP_CAPS = [0, 4 * MiB, 8 * MiB, 16 * MiB - 512 * KiB]   # gates 8/9: per chip; the top point is the scratchpad less the TP RX area     # gptoss -P: 0 attention first (D4), 1 experts first
 BATCHES = [1, 4]
 HBM = {"q32": ["iris_m6.yaml"], "q8": ["iris_m6.yaml", "iris_m6_q8.yaml"]}
 CFGS = {"20b": G.GOS_20B, "120b": G.GOS_120B}
@@ -166,7 +166,7 @@ def main():
             rows += layer_rows(model, cfg, route_ids)
             for n in TP_N:    # gate 8 point (D6): 20B L13 pos 2048, B=1, model routing
                 rows += layer_rows(model, cfg, route_ids, tp=n, points=[(13, 2048)], routings=["model"],
-                                   batches=[1], caps=TP_CAPS, places=[0])
+                                   batches=[1, 4], caps=TP_CAPS, places=[0])
         if not a.no_cls:
             rows += cls_rows(model, cfg)
     keys = []
