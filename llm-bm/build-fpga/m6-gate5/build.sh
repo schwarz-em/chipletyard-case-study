@@ -2,6 +2,7 @@
 # Build the gate-5 ELFs from jobs.txt (STAGE=mempress, SPAD_MIB=16, data separate) and
 # the Spike goldens (unstaged VME, image linked in) for every distinct (image, win, B,
 # route, steps): ROUTE/RECX/RECB depend on neither capacity nor placement (gate 2).
+# -DGOS_BC (2026-11-10): breadcrumbs + hart-1 watchdog (H1WD), silent unless hart 0 stalls 300M cycles.
 set -eo pipefail
 D="$(cd "$(dirname "$0")" && pwd)"; H="$(cd "$D/../.." && pwd)"; R="$(dirname "$H")"
 source /scratch/schwarzem/chipyard-study-iris/env.sh >/dev/null 2>&1
@@ -12,7 +13,7 @@ q() { local out=""; for x in "$@"; do out+="\"$x\","; done; echo "${out%,}"; }
 : > "$D/MANIFEST.txt"
 grep -v '^#' "$D/jobs.txt" | while read -r job conf img w B r P caps n; do
   A=$(q -w $w -b $B -r $r -P $P -C $caps -n $n -q)
-  make -s -C "$H" gptoss-bare KERNELS=vme STAGE=mempress SPAD_MIB=16 BUILD="$H/build/g5-$job" \
+  make -s -C "$H" gptoss-bare KERNELS=vme STAGE=mempress SPAD_MIB=16 EXTRA=-DGOS_BC BUILD="$H/build/g5-$job" \
     GOS_OUT="$D/$job.riscv" ARGS="$A" 2>&1 | grep -v RWX || true
   rm -rf "$H/build/g5-$job"
   "$R/.venv/bin/python" "$R/tools/check_vfmv.py" "$D/$job.riscv" | tail -1
