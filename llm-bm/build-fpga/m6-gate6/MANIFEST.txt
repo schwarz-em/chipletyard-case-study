@@ -5,3 +5,4 @@ d4 conf=q8 image=120b-L18.img args: "-w","1","-b","1","-r","0","-P","0","-C","0,
 d5 conf=q32 image=120b-L19.img args: "-w","1","-b","1","-r","0,1,2","-P","0","-C","0,16777216","-n","4","-q" sha256=3f168630865352cf
 120b-L19.img sha256=b65d304b9b0a19cb
 120b-L18.img sha256=46b7c32f94d9ea8f
+d4r conf=q8 image=120b-L18.img (d4 rerun: the two capacities d4 did not finish, reversed) sha256=97f3c6a751cb96e0

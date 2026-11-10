@@ -19,3 +19,4 @@ c5 conf=q32 image=20b-cls.img args: "-w","0","-b","1,4","-r","0","-P","0","-C","
 20b-L12.img sha256=00899fb9b06d1693
 20b-cls.img sha256=3d84280f145fb1d2
 a4r conf=q8 image=20b-L13.img (a4 rerun, capacities reversed after a4 hung at step 1) sha256=396fa1a985090097
+b3r conf=q8 image=20b-L12.img (b3 rerun: routes and capacities reversed) sha256=4beeb48e68bc181a

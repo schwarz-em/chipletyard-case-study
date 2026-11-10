@@ -153,7 +153,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs"); ap.add_argument("--logs")
     ap.add_argument("--log"); ap.add_argument("--image"); ap.add_argument("--hbm"); ap.add_argument("--steps", type=int)
-    ap.add_argument("--golden")
+    ap.add_argument("--golden"); ap.add_argument("--golddir")
     ap.add_argument("-o", required=True)
     a = ap.parse_args()
     model = load_model()
@@ -167,7 +167,7 @@ def main():
             if not os.path.exists(log):
                 print(f"{job}: no log yet"); continue
             bad += check_log(log, img, conf, int(n), None, model, rows,
-                             os.path.join(os.path.dirname(os.path.abspath(a.jobs)), "golden"))
+                             a.golddir or os.path.join(os.path.dirname(os.path.abspath(a.jobs)), "golden"))
     else:
         bad += check_log(a.log, a.image, a.hbm, a.steps, a.golden, model, rows)
     keys = []
