@@ -69,7 +69,11 @@ def compute_cycles(hw: HW, task: Task, B: int) -> float:
         core = max(mac, epi) if hw.epilogue_overlap else mac + epi
     elif op.kind == "attn" and _measured(hw, "attn_head_step_cycles"):
         # measured kernel: cycles per (sequence, head, timestep), all phases together
-        core = op.extra["head_steps"] * hw.attn_head_step_cycles / nt
+        rate = hw.attn_head_step_cycles
+        short, rs = _measured(hw, "attn_short_ctx"), _measured(hw, "attn_head_step_cycles_short")
+        if short is not None and rs is not None and op.extra.get("ctx", 1 << 30) <= short:
+            rate = rs                                    # cache-resident K/V (short context)
+        core = op.extra["head_steps"] * rate / nt
     elif op.kind == "attn":
         core = (op.attn_macs * hw.fp_ops_per_mac + op.fp_ops) / (hw.fp32_ops * nt) \
             + op.exps * hw.exp_cycles / nt
