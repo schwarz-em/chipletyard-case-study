@@ -1,0 +1,45 @@
+# Extracted from chipyard-study-iris/sims/firesim/sim/generated-src/corigine_mimicturbo_gt/*/FireSim-generated.sv (2026-11-09)
+
+## variant I: AXI4ToTL source encoding
+39:  output [10:0]  auto_out_a_bits_source, // @[diplomacy/diplomacy/src/diplomacy/lazymodule/LazyModuleImp.scala 107:25]
+173:  reg [5:0] r_count_0; // @[rocket-chip/src/main/scala/amba/axi4/ToTL.scala 107:28]
+204:  wire [10:0] r_id = {auto_in_ar_bits_id,_GEN_15,1'h0}; // @[rocket-chip/src/main/scala/amba/axi4/ToTL.scala 111:12]
+## variant I: TLToAXI4_0 source -> host AXI ID (first source of each run)
+  source 106 -> host id 4'h1
+  source 212 -> host id 4'h2
+  source 318 -> host id 4'h3
+  source 424 -> host id 4'h4
+  source 530 -> host id 4'h5
+  source 636 -> host id 4'h6
+  source 742 -> host id 4'h7
+  source 848 -> host id 4'h8
+  source 954 -> host id 4'h9
+  source 1060 -> host id 4'ha
+  source 1166 -> host id 4'hb
+  source 1272 -> host id 4'hc
+  source 1378 -> host id 4'hd
+  source 1484 -> host id 4'he
+  source 1590 -> host id 4'hf
+  last source in table 1695 (sources beyond fall to the mux default)
+
+## variant H: AXI4ToTL source encoding
+39:  output [10:0]  auto_out_a_bits_source, // @[diplomacy/diplomacy/src/diplomacy/lazymodule/LazyModuleImp.scala 107:25]
+173:  reg [5:0] r_count_0; // @[rocket-chip/src/main/scala/amba/axi4/ToTL.scala 107:28]
+204:  wire [10:0] r_id = {auto_in_ar_bits_id,_GEN_15,1'h0}; // @[rocket-chip/src/main/scala/amba/axi4/ToTL.scala 111:12]
+## variant H: TLToAXI4_0 source -> host AXI ID (first source of each run)
+  source 82 -> host id 4'h1
+  source 164 -> host id 4'h2
+  source 246 -> host id 4'h3
+  source 328 -> host id 4'h4
+  source 410 -> host id 4'h5
+  source 492 -> host id 4'h6
+  source 574 -> host id 4'h7
+  source 656 -> host id 4'h8
+  source 738 -> host id 4'h9
+  source 820 -> host id 4'ha
+  source 902 -> host id 4'hb
+  source 984 -> host id 4'hc
+  source 1066 -> host id 4'hd
+  source 1148 -> host id 4'he
+  source 1230 -> host id 4'hf
+  last source in table 1311 (sources beyond fall to the mux default)
