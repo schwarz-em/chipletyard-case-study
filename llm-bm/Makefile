@@ -135,7 +135,7 @@ $(BUILD)/bare/llm-$(MODEL)$(KSUF)$(PSUF)$(BSUF).riscv: $(SRCS) src/platform_bare
 GOS_SRCS := src/gptoss.c src/gptoss_main.c src/stage_gos.c src/stage_direct.c src/place.c src/tp.c
 # tp.c RX area for gptoss (plans/M6.md D6): 512 KiB; bare builds put it at the top of
 # the scratchpad and placement keeps out of it. RING=1: ring collectives (N = 4).
-GOS_TPDEFS := '-DTP_DATA_BYTES=(508u*1024u)' $(if $(RING),-DTP_RING,)
+GOS_TPDEFS := '-DTP_DATA_BYTES=(508u*1024u)' $(if $(RING),-DTP_RING -DTP_RING_READY,)
 GOS_TPRX   = $(shell printf 0x%x $$((0x580000000 + ($(or $(SPAD_MIB),8) << 20) - 0x80000)))
 GOS_TPBARE = $(if $(TP),-DTP_SPAD_RESERVE=0x80000u -DTP_RX=$(GOS_TPRX)UL,)
 gptoss-host: $(BUILD)/host/gptoss$(if $(RING),-ring,)
