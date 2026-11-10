@@ -144,28 +144,46 @@ static void route(const GosModel *m, GosState *s, int B) {
     }
 }
 
+// GOS_TRACE_POS (debug): from this position on, print every phase entry, so a
+// hung chip's last line names the operation it is stuck in.
+#ifdef GOS_TRACE_POS
+static int trace_pos;
+#define TR(name) do { if (trace_pos >= GOS_TRACE_POS) plat_printf("TR %d %s\n", trace_pos, name); } while (0)
+#else
+#define TR(name) ((void)0)
+#endif
+
 void gos_layer(const GosModel *m, GosState *s, int pos) {
+#ifdef GOS_TRACE_POS
+    trace_pos = pos;
+#endif
     const GosHeader *h = m->h;
     const int B = s->B, S = s->S, H = h->hidden, QD = m->q_dim, KVD = m->kv_dim, I = h->inter;
     const int E = h->n_experts, K = h->top_k, hs = h->head_dim;
 
     if (s->only != ONLY_EXPERT) {
+        TR("PH_RMSNORM");
         PHASE_BEGIN(PH_RMSNORM);
         k_rmsnorm(s->xb, s->x, m->rms_att, H, H, B);
         PHASE_END(PH_RMSNORM);
+        TR("PH_QUANT");
         PHASE_BEGIN(PH_QUANT);
         k_quantize_q8(s->xq, s->xb, H, H, B, 32);
         PHASE_END(PH_QUANT);
+        TR("PH_QKV");
         PHASE_BEGIN(PH_QKV);
         gos_matmul(m, GM_WQ, s->q, QD, s->xq, B);
         gos_matmul(m, GM_WK, s->k, KVD, s->xq, B);
         gos_matmul(m, GM_WV, s->v, KVD, s->xq, B);
         PHASE_END(PH_QKV);
+        TR("PH_ELTWISE");
         PHASE_BEGIN(PH_ELTWISE);
         k_bias_add(s->q, QD, m->bq, QD, B);
         k_bias_add(s->k, KVD, m->bk, KVD, B);
         k_bias_add(s->v, KVD, m->bv, KVD, B);
         PHASE_END(PH_ELTWISE);
+
+        TR("PH_ROPE");
 
         PHASE_BEGIN(PH_ROPE);
         // HF: freqs = float(pos) * inv_freq; cos/sin(freqs) * attention_scaling
@@ -177,25 +195,32 @@ void gos_layer(const GosModel *m, GosState *s, int pos) {
         k_rope_neox(s->q, QD, h->n_heads, s->k, KVD, h->n_kv_heads, hs, s->rope_cos, s->rope_sin, B);
         PHASE_END(PH_ROPE);
 
+        TR("PH_ATTN");
+
         PHASE_BEGIN(PH_ATTN);
         k_kv_store(s->kc, s->vc, s->k, s->v, pos, S, KVD, B);
         k_attention_sink(s->xb, QD, s->q, QD, s->kc, s->vc, S, s->att, pos, h->n_heads, m->kv_mul, hs, KVD,
                          0, h->n_heads, B, m->sinks, h->sliding_window);
         PHASE_END(PH_ATTN);
 
+        TR("PH_QUANT");
+
         PHASE_BEGIN(PH_QUANT);
         k_quantize_q8(s->aq, s->xb, QD, QD, B, 32);
         PHASE_END(PH_QUANT);
+        TR("PH_WO");
         PHASE_BEGIN(PH_WO);
         gos_matmul(m, GM_WO, s->xb2, H, s->aq, B);
         PHASE_END(PH_WO);
+        TR("PH_ELTWISE");
         PHASE_BEGIN(PH_ELTWISE);
         k_bias_add(s->xb2, H, m->bo, H, B);         // bo is zero on ranks > 0 (pack_gptoss --tp)
         if (h->tp_n <= 1) k_residual_add(s->x, s->xb2, H, H, B);
         PHASE_END(PH_ELTWISE);
         if (h->tp_n > 1) {                          // D6: all-reduce of the wo partials
+            TR("PH_COMM");
             PHASE_BEGIN(PH_COMM);
-            tp_allreduce_add(TC_AR_ATT, s->x, s->xb2, (size_t)B * H);
+            TR("ar_att"); tp_allreduce_add(TC_AR_ATT, s->x, s->xb2, (size_t)B * H);
             PHASE_END(PH_COMM);
         }
         if (s->only == ONLY_ATTN) {
@@ -205,14 +230,18 @@ void gos_layer(const GosModel *m, GosState *s, int pos) {
         }
     }
 
+    TR("PH_RMSNORM");
+
     PHASE_BEGIN(PH_RMSNORM);
     k_rmsnorm(s->xb, s->x, m->rms_ffn, H, H, B);
     PHASE_END(PH_RMSNORM);
+    TR("PH_QUANT");
     PHASE_BEGIN(PH_QUANT);
     k_quantize_q8(s->xq, s->xb, H, H, B, 32);
     PHASE_END(PH_QUANT);
 
     // router (always runs)
+    TR("PH_EMBED");
     PHASE_BEGIN(PH_EMBED);              // "router" in the gptoss binary
     gos_matmul(m, GM_WR, s->rlog, E, s->xq, B);
     k_bias_add(s->rlog, E, m->br, E, B);
@@ -234,19 +263,24 @@ void gos_layer(const GosModel *m, GosState *s, int pos) {
     memset(s->moe, 0, sizeof(float) * (size_t)B * H);
     for (int e = 0; e < E; e++) {
         if (!used[e]) continue;
+        TR("PH_W13");
         PHASE_BEGIN(PH_W13);
         gos_matmul(m, GM_GU(e), s->hb, 2 * I, s->xq, B);
         PHASE_END(PH_W13);
+        TR("PH_ELTWISE");
         PHASE_BEGIN(PH_ELTWISE);
         k_bias_add(s->hb, 2 * I, m->bgu[e], 2 * I, B);
         k_swiglu_clamp(s->hact, I, s->hb, 2 * I, I, h->swiglu_alpha, h->swiglu_limit, B);
         PHASE_END(PH_ELTWISE);
+        TR("PH_QUANT");
         PHASE_BEGIN(PH_QUANT);
         k_quantize_q8(s->hq, s->hact, I, I, B, 32);
         PHASE_END(PH_QUANT);
+        TR("PH_W2");
         PHASE_BEGIN(PH_W2);
         gos_matmul(m, GM_DN(e), s->y, H, s->hq, B);
         PHASE_END(PH_W2);
+        TR("PH_ELTWISE");
         PHASE_BEGIN(PH_ELTWISE);
         k_bias_add(s->y, H, m->bdn[e], H, B);
         for (int b = 0; b < B; b++)
@@ -255,10 +289,12 @@ void gos_layer(const GosModel *m, GosState *s, int pos) {
         PHASE_END(PH_ELTWISE);
     }
     if (h->tp_n > 1) {                              // D6: all-reduce of the MoE partials
+        TR("PH_COMM");
         PHASE_BEGIN(PH_COMM);
-        tp_allreduce_add(TC_AR_FFN, s->x, s->moe, (size_t)B * H);
+        TR("ar_ffn"); tp_allreduce_add(TC_AR_FFN, s->x, s->moe, (size_t)B * H);
         PHASE_END(PH_COMM);
     } else {
+        TR("PH_ELTWISE");
         PHASE_BEGIN(PH_ELTWISE);
         k_residual_add(s->x, s->moe, H, H, B);
         PHASE_END(PH_ELTWISE);

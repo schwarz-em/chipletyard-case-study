@@ -190,7 +190,14 @@ void gos_matmul(const GosModel *m, int id, float *out, int ldo, QBuf x, int B) {
         const uint64_t i = cons_seq;
         if (produced.v <= i) {
             uint64_t t0 = cycles();
-            while (produced.v <= i) ;
+            int told = 0;
+            while (produced.v <= i)
+                if (!told && cycles() - t0 > 100000000UL) {     // watchdog (gate 8 N=4 hunt)
+                    plat_printf("STGHANG mat %d chunk %d i %lu produced %lu consumed %lu posted %lu marks %lu epoch %lu\n",
+                                id, c, (unsigned long)i, (unsigned long)produced.v, (unsigned long)consumed.v,
+                                (unsigned long)posted.v, (unsigned long)marks.v, (unsigned long)epoch);
+                    told = 1;
+                }
             stage_wait_cycles[phase_cur] += cycles() - t0;
         }
         FENCE();
