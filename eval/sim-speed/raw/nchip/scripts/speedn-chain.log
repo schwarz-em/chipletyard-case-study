@@ -1,0 +1,236 @@
+=== iris-speedn-N8-L83 07:09:41
+ run_farm_tag: irisspeedn
+ - f2.48xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 8
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_peer_0_0=7:1 +d2d_peer_0_1=1:0 +d2d_peer_0_2=loopback +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_1_2=loopback +d2d_peer_2_0=1:1 +d2d_peer_2_1=3:0 +d2d_peer_2_2=loopback +d2d_peer_3_0=2:1 +d2d_peer_3_1=4:0 +d2d_peer_3_2=loopback +d2d_peer_4_0=3:1 +d2d_peer_4_1=5:0 +d2d_peer_4_2=loopback +d2d_peer_5_0=4:1 +d2d_peer_5_1=6:0 +d2d_peer_5_2=loopback +d2d_peer_6_0=5:1 +d2d_peer_6_1=7:0 +d2d_peer_6_2=loopback +d2d_peer_7_0=6:1 +d2d_peer_7_1=0:0 +d2d_peer_7_2=loopback +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000"
+ workload_name: iris-speedn-N8-L83.json
+watcher on <run-host-ip> 07:14:51
+RUN_RESULT iris-speedn-N8-L83 rc=0 dir=results-workload/2026-11-17--07-14-49-iris-speedn-N8-L83
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-14-49-iris-speedn-N8-L83
+watch saved
+slot3 CYC mid 1794899717.941144265
+slot4 CYC mid 1794899717.948098937
+slot5 CYC mid 1794899717.955126239
+slot6 CYC mid 1794899717.962075680
+slot7 CYC mid 1794899717.969170264
+slot0 CYC mid 1794899718.000682712
+slot1 CYC mid 1794899718.007649363
+slot2 CYC mid 1794899718.014481272
+slot5 CYC end 1794899782.260504840
+slot6 CYC end 1794899782.266100899
+slot7 CYC end 1794899782.271894662
+slot0 CYC end 1794899782.301496985
+slot1 CYC end 1794899782.307297708
+slot2 CYC end 1794899782.312922508
+slot3 CYC end 1794899782.318674280
+slot4 CYC end 1794899782.324302629
+      8 CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+      1 FMR: 56.09
+      1 FMR: 57.10
+      1 FMR: 58.33
+      1 FMR: 59.36
+      1 FMR: 60.55
+      1 FMR: 61.58
+      1 FMR: 62.70
+      1 FMR: 63.86
+=== iris-speedn-N4-L83 07:16:46
+ run_farm_tag: irisspeedn
+ - f2.48xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 4
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_peer_0_0=3:1 +d2d_peer_0_1=1:0 +d2d_peer_0_2=loopback +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_1_2=loopback +d2d_peer_2_0=1:1 +d2d_peer_2_1=3:0 +d2d_peer_2_2=loopback +d2d_peer_3_0=2:1 +d2d_peer_3_1=0:0 +d2d_peer_3_2=loopback +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000"
+ workload_name: iris-speedn-N4-L83.json
+watcher on <run-host-ip> 07:18:24
+RUN_RESULT iris-speedn-N4-L83 rc=0 dir=results-workload/2026-11-17--07-18-22-iris-speedn-N4-L83
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-18-22-iris-speedn-N4-L83
+watch saved
+slot3 CYC mid 1794899925.191878898
+slot0 CYC mid 1794899925.224506060
+slot1 CYC mid 1794899925.232091405
+slot2 CYC mid 1794899925.239099700
+slot0 CYC end 1794899988.231793283
+slot1 CYC end 1794899988.237832892
+slot2 CYC end 1794899988.243419063
+slot3 CYC end 1794899988.249058585
+      4 CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+      1 FMR: 55.00
+      1 FMR: 56.21
+      1 FMR: 57.26
+      1 FMR: 58.44
+=== iris-speedn-N2-L83 07:19:59
+ run_farm_tag: irisspeedn
+ - f2.48xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 2
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_peer_0_0=1:1 +d2d_peer_0_1=1:0 +d2d_peer_0_2=loopback +d2d_peer_1_0=0:1 +d2d_peer_1_1=0:0 +d2d_peer_1_2=loopback +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000"
+ workload_name: iris-speedn-N2-L83.json
+watcher on <run-host-ip> 07:21:30
+RUN_RESULT iris-speedn-N2-L83 rc=0 dir=results-workload/2026-11-17--07-21-29-iris-speedn-N2-L83
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-21-29-iris-speedn-N2-L83
+watch saved
+slot1 CYC mid 1794900108.919914332
+slot0 CYC mid 1794900108.952720122
+slot0 CYC end 1794900170.789401298
+slot1 CYC end 1794900170.795809624
+      2 CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+      1 FMR: 54.04
+      1 FMR: 55.12
+=== iris-speedn-N1-L83 07:23:01
+ run_farm_tag: irisspeedn
+ - f2.48xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 1
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_peer_0_2=loopback +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000"
+ workload_name: iris-speedn-N1-L83.json
+watcher on <run-host-ip> 07:24:28
+RUN_RESULT iris-speedn-N1-L83 rc=0 dir=results-workload/2026-11-17--07-24-27-iris-speedn-N1-L83
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-24-27-iris-speedn-N1-L83
+watch saved
+slot0 CYC mid 1794900283.116379382
+slot0 CYC end 1794900334.258808644
+      1 CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+      1 FMR: 44.76
+=== iris-speedn-N8-L3072 07:25:45
+ run_farm_tag: irisspeedn
+ - f2.48xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 8
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_peer_0_0=7:1 +d2d_peer_0_1=1:0 +d2d_peer_0_2=loopback +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_1_2=loopback +d2d_peer_2_0=1:1 +d2d_peer_2_1=3:0 +d2d_peer_2_2=loopback +d2d_peer_3_0=2:1 +d2d_peer_3_1=4:0 +d2d_peer_3_2=loopback +d2d_peer_4_0=3:1 +d2d_peer_4_1=5:0 +d2d_peer_4_2=loopback +d2d_peer_5_0=4:1 +d2d_peer_5_1=6:0 +d2d_peer_5_2=loopback +d2d_peer_6_0=5:1 +d2d_peer_6_1=7:0 +d2d_peer_6_2=loopback +d2d_peer_7_0=6:1 +d2d_peer_7_1=0:0 +d2d_peer_7_2=loopback +d2d_fifodir=/tmp +d2d_latency=3072 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000"
+ workload_name: iris-speedn-N8-L3072.json
+watcher on <run-host-ip> 07:27:35
+RUN_RESULT iris-speedn-N8-L3072 rc=0 dir=results-workload/2026-11-17--07-27-34-iris-speedn-N8-L3072
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-27-34-iris-speedn-N8-L3072
+watch saved
+slot7 CYC mid 1794900475.685620531
+slot0 CYC mid 1794900475.717022883
+slot1 CYC mid 1794900475.723961080
+slot2 CYC mid 1794900475.730928877
+slot3 CYC mid 1794900475.737818503
+slot4 CYC mid 1794900475.744771739
+slot5 CYC mid 1794900475.751666305
+slot6 CYC mid 1794900475.758443899
+slot0 CYC end 1794900487.607724502
+slot1 CYC end 1794900487.613298464
+slot2 CYC end 1794900487.618853485
+slot3 CYC end 1794900487.624521298
+slot4 CYC end 1794900487.630078030
+slot5 CYC end 1794900487.635703302
+slot6 CYC end 1794900487.641303835
+slot7 CYC end 1794900487.646833006
+      8 CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+      1 FMR: 10.82
+      1 FMR: 11.92
+      1 FMR: 12.97
+      1 FMR: 14.05
+      1 FMR: 15.42
+      1 FMR: 16.60
+      1 FMR: 17.71
+      1 FMR: 18.79
+=== iris-speedn-N4-L3072 07:28:28
+ run_farm_tag: irisspeedn
+ - f2.48xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 4
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_peer_0_0=3:1 +d2d_peer_0_1=1:0 +d2d_peer_0_2=loopback +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_1_2=loopback +d2d_peer_2_0=1:1 +d2d_peer_2_1=3:0 +d2d_peer_2_2=loopback +d2d_peer_3_0=2:1 +d2d_peer_3_1=0:0 +d2d_peer_3_2=loopback +d2d_fifodir=/tmp +d2d_latency=3072 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000"
+ workload_name: iris-speedn-N4-L3072.json
+watcher on <run-host-ip> 07:30:05
+RUN_RESULT iris-speedn-N4-L3072 rc=0 dir=results-workload/2026-11-17--07-30-04-iris-speedn-N4-L3072
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-30-04-iris-speedn-N4-L3072
+watch saved
+slot0 CYC mid 1794900621.014183895
+slot1 CYC mid 1794900621.021105372
+slot2 CYC mid 1794900621.027984707
+slot3 CYC mid 1794900621.035023705
+slot0 CYC end 1794900633.621348314
+slot1 CYC end 1794900633.627559317
+slot2 CYC end 1794900633.633207270
+slot3 CYC end 1794900633.639435973
+      4 CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+      1 FMR: 11.40
+      1 FMR: 12.74
+      1 FMR: 14.13
+      1 FMR: 15.24
+=== iris-speedn-N2-L3072 07:30:50
+ run_farm_tag: irisspeedn
+ - f2.48xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 2
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_peer_0_0=1:1 +d2d_peer_0_1=1:0 +d2d_peer_0_2=loopback +d2d_peer_1_0=0:1 +d2d_peer_1_1=0:0 +d2d_peer_1_2=loopback +d2d_fifodir=/tmp +d2d_latency=3072 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000"
+ workload_name: iris-speedn-N2-L3072.json
+watcher on <run-host-ip> 07:32:21
+RUN_RESULT iris-speedn-N2-L3072 rc=0 dir=results-workload/2026-11-17--07-32-19-iris-speedn-N2-L3072
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-32-19-iris-speedn-N2-L3072
+watch saved
+slot0 CYC mid 1794900752.132823515
+slot1 CYC mid 1794900752.139757014
+slot0 CYC end 1794900763.024254279
+slot1 CYC end 1794900763.029797040
+      2 CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+      1 FMR: 11.10
+      1 FMR: 9.94
+=== iris-speedn-N1-L3072 07:32:59
+ run_farm_tag: irisspeedn
+ - f2.48xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 1
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_peer_0_2=loopback +d2d_fifodir=/tmp +d2d_latency=3072 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000"
+ workload_name: iris-speedn-N1-L3072.json
+watcher on <run-host-ip> 07:34:27
+RUN_RESULT iris-speedn-N1-L3072 rc=0 dir=results-workload/2026-11-17--07-34-26-iris-speedn-N1-L3072
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-34-26-iris-speedn-N1-L3072
+watch saved
+slot0 CYC mid 1794900876.451281187
+slot0 CYC end 1794900881.136422616
+      1 CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+      1 FMR: 4.53
+<chipyard-manager>/.conda-env/lib/python3.10/site-packages/paramiko/transport.py:236: CryptographyDeprecationWarning: Blowfish has been deprecated
+  "class": algorithms.Blowfish,
+FireSim Manager. Docs: https://docs.fires.im
+Running: terminaterunfarm
+
+f2_iris_study_4mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6b is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6c is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+run_farm_hosts_dict defaultdict(<class 'list'>, {'f2.48xlarge': [(<runtools.run_farm.Inst object at 0x7cd9c3514460>, None)], 'f2.6xlarge': [], 'f2.12xlarge': []})
+set_server_hardware_config 0 None
+IMPORTANT!: This will terminate the following instances:
+f2.12xlarge
+[]
+f2.48xlarge
+['<instance-id>']
+f2.6xlarge
+[]
+m4.16xlarge
+[]
+z1d.12xlarge
+[]
+z1d.3xlarge
+[]
+z1d.6xlarge
+[]
+Instances terminated. Please confirm in your AWS Management Console.
+The full log of this run is:
+<chipyard>/sims/firesim/deploy/logs/2026-11-17--07-34-55-terminaterunfarm-O0LYV4B1F6L3AF6J.log
+FARM_STOPPED
+<instance-id>	shutting-down
+SPEEDN_CHAIN_DONE 07:35:28

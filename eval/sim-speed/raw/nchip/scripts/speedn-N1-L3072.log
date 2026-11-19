@@ -1,0 +1,305 @@
+=== launchrunfarm (reuses a running instance with this tag)
+<chipyard-manager>/.conda-env/lib/python3.10/site-packages/paramiko/transport.py:236: CryptographyDeprecationWarning: Blowfish has been deprecated
+  "class": algorithms.Blowfish,
+FireSim Manager. Docs: https://docs.fires.im
+Running: launchrunfarm
+
+f2_iris_study_4mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6b is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6c is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+run_farm_hosts_dict defaultdict(<class 'list'>, {'f2.48xlarge': [(<runtools.run_farm.Inst object at 0x7eac8fe18460>, None)], 'f2.6xlarge': [], 'f2.12xlarge': []})
+set_server_hardware_config 0 None
+Already have 1 of 1 f2.48xlarge instances.
+Waiting for instance boots: 0 f2.12xlarge
+Waiting for instance boots: 1 f2.48xlarge
+<instance-id> booted!
+Waiting for instance boots: 0 f2.6xlarge
+Waiting for instance boots: 0 m4.16xlarge
+Waiting for instance boots: 0 z1d.12xlarge
+Waiting for instance boots: 0 z1d.3xlarge
+Waiting for instance boots: 0 z1d.6xlarge
+The full log of this run is:
+<chipyard>/sims/firesim/deploy/logs/2026-11-17--07-33-01-launchrunfarm-CFE4YVEJ78YY81UE.log
+=== infrasetup (speedn-N1-L3072)
+<chipyard-manager>/.conda-env/lib/python3.10/site-packages/paramiko/transport.py:236: CryptographyDeprecationWarning: Blowfish has been deprecated
+  "class": algorithms.Blowfish,
+FireSim Manager. Docs: https://docs.fires.im
+Running: infrasetup
+
+f2_iris_study_4mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6b is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6c is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+run_farm_hosts_dict defaultdict(<class 'list'>, {'f2.48xlarge': [(<runtools.run_farm.Inst object at 0x7a454478c460>, None)], 'f2.6xlarge': [], 'f2.12xlarge': []})
+set_server_hardware_config 0 None
+[<run-host-ip>] Checking if host instance is up...
+Building FPGA software driver for f2-firesim-FireSim-IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig-WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig
+[localhost] local: { make PLATFORM=f2 TARGET_PROJECT=firesim TARGET_PROJECT_MAKEFRAG=<chipyard>/sims/firesim/deploy/iris-configs/../../../../generators/firechip/chip/src/main/makefrag/firesim DESIGN=FireSim TARGET_CONFIG=IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig PLATFORM_CONFIG=WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig f2
+} < /dev/null
+mkdir -p <chipyard>/sims/firesim/sim/midas/src/main/scala/target-symlinks
+# make the symlink dir
+# symlink things
+# remove any folders that don't match
+find <chipyard>/sims/firesim/sim/midas/src/main/scala/target-symlinks/* -type d | grep -v -e "<chipyard>/sims/firesim/sim/midas/src/main/scala/target-symlinks/bridgeinterfaces" -e "<chipyard>/sims/firesim/sim/midas/src/main/scala/target-symlinks/goldengateimplementations" | xargs rm -rf
+source <chipyard>/env.sh && \
+	make -C <chipyard>/sims/firesim-staging \
+		SBT_PROJECT=firechip \
+		MODEL=FireSim \
+		MODEL_PACKAGE=firechip.chip \
+		VLOG_MODEL=FireSim \
+		CONFIG=IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig \
+		CONFIG_PACKAGE=firechip.chip \
+		GENERATOR_PACKAGE=chipyard \
+		EXTRA_CHISEL_OPTIONS=--emit-legacy-sfc \
+		TB=unused \
+		TOP=unused
+make[1]: Entering directory '<chipyard>/sims/firesim-staging'
+make[1]: Nothing to be done for 'default'.
+make[1]: Leaving directory '<chipyard>/sims/firesim-staging'
+# firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig must be same as Chipyard
+ln -sf <chipyard>/sims/firesim-staging/generated-src/firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig/firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig.sfc.fir <chipyard>/sims/firesim/sim/generated-src/f2/f2-firesim-FireSim-IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig-WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig/firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig.fir
+ln -sf <chipyard>/sims/firesim-staging/generated-src/firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig/firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig.anno.json <chipyard>/sims/firesim/sim/generated-src/f2/f2-firesim-FireSim-IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig-WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig/firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig.anno.json
+# .d needed to run metasim CI tests
+ln -sf <chipyard>/sims/firesim-staging/generated-src/firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig/firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig.d <chipyard>/sims/firesim/sim/generated-src/f2/f2-firesim-FireSim-IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig-WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig/firechip.chip.FireSim.IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig.d
+get_local_driver_dir f2-firesim-FireSim-IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig-WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L ../sim/output/f2/f2-firesim-FireSim-IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig-WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig/FireSim-f2 /tmp/tmp2b177ky7/
+} < /dev/null
+sending incremental file list
+FireSim-f2
+sent 4.79M bytes  received 35 bytes  9.59M bytes/sec
+total size is 13.86M  speedup is 2.89
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L ../sim/custom-runtime-configs/hbm2-FRFCFS-2000-OP-REFSB-1ch.conf /tmp/tmp2b177ky7/
+} < /dev/null
+sending incremental file list
+hbm2-FRFCFS-2000-OP-REFSB-1ch.conf
+sent 521 bytes  received 35 bytes  1.11K bytes/sec
+total size is 999  speedup is 1.80
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L <chipyard-manager>/.conda-env/riscv-tools/lib/libriscv.so /tmp/tmp2b177ky7/libriscv.so
+} < /dev/null
+sending incremental file list
+libriscv.so
+sent 30.40M bytes  received 35 bytes  20.27M bytes/sec
+total size is 178.63M  speedup is 5.88
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L <chipyard-manager>/.conda-env/lib/libdwarf.so.2.1.0 /tmp/tmp2b177ky7/libdwarf.so.2
+} < /dev/null
+sending incremental file list
+libdwarf.so.2.1.0
+sent 267.56K bytes  received 35 bytes  535.20K bytes/sec
+total size is 665.85K  speedup is 2.49
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L <chipyard-manager>/.conda-env/lib/libelf-0.196.so /tmp/tmp2b177ky7/libelf.so.1
+} < /dev/null
+sending incremental file list
+libelf-0.196.so
+sent 54.86K bytes  received 35 bytes  109.80K bytes/sec
+total size is 126.99K  speedup is 2.31
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L <chipyard-manager>/.conda-env/lib/libz.so.1.3.2 /tmp/tmp2b177ky7/libz.so.1
+} < /dev/null
+sending incremental file list
+libz.so.1.3.2
+sent 62.16K bytes  received 35 bytes  124.39K bytes/sec
+total size is 117.17K  speedup is 1.88
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L <chipyard-manager>/.conda-env/lib/libstdc++.so.6.0.36 /tmp/tmp2b177ky7/libstdc++.so.6
+} < /dev/null
+sending incremental file list
+libstdc++.so.6.0.36
+sent 8.17M bytes  received 35 bytes  16.35M bytes/sec
+total size is 23.87M  speedup is 2.92
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L <chipyard-manager>/.conda-env/lib/libgmp.so.10.5.0 /tmp/tmp2b177ky7/libgmp.so.10
+} < /dev/null
+sending incremental file list
+libgmp.so.10.5.0
+sent 345.91K bytes  received 35 bytes  691.89K bytes/sec
+total size is 753.05K  speedup is 2.18
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L <chipyard-manager>/.conda-env/lib/libgcc_s.so.1 /tmp/tmp2b177ky7/libgcc_s.so.1
+} < /dev/null
+sending incremental file list
+libgcc_s.so.1
+sent 361.70K bytes  received 35 bytes  723.47K bytes/sec
+total size is 922.62K  speedup is 2.55
+[localhost] local: pwd
+[localhost] local: { rsync -pthrvz -L <chipyard-manager>/.conda-env/lib/libzstd.so.1.5.7 /tmp/tmp2b177ky7/libzstd.so.1
+} < /dev/null
+sending incremental file list
+libzstd.so.1.5.7
+sent 487.72K bytes  received 35 bytes  975.51K bytes/sec
+total size is 1.20M  speedup is 2.46
+[localhost] local: pwd
+[localhost] local: { find . -mindepth 1 -maxdepth 1 -printf "%P
+" | xargs tar -czvf <chipyard>/sims/firesim/deploy/../sim/output/f2/f2-firesim-FireSim-IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig-WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig/driver-bundle.tar.gz
+} < /dev/null
+libgcc_s.so.1
+libz.so.1
+libzstd.so.1
+libelf.so.1
+libdwarf.so.2
+FireSim-f2
+libriscv.so
+libstdc++.so.6
+hbm2-FRFCFS-2000-OP-REFSB-1ch.conf
+libgmp.so.10
+[<run-host-ip>] Copying FPGA simulation infrastructure for slot: 0.
+Unable to use local changes to aws-fpga. Continuing without them.
+[<run-host-ip>] Installing AWS FPGA SDK on remote nodes. Upstream hash: 7912866
+Warning: run() received nonzero return code 128 while executing 'git clone https://github.com/firesim/aws-fpga-firesim-f2.git aws-fpga'!
+[<run-host-ip>] Reserved 72 hugepages (1 simulation(s) x 8 + 8 slack).
+[<run-host-ip>] Unloading XRT-related Kernel Modules.
+Warning: run() received nonzero return code 5 while executing 'sudo systemctl stop mpd'!
+Warning: run() received nonzero return code 1 while executing 'sudo yum remove -y xrt xrt-aws'!
+[<run-host-ip>] Clearing FPGA Slot 0.
+[<run-host-ip>] Clearing FPGA Slot 1.
+[<run-host-ip>] Clearing FPGA Slot 2.
+[<run-host-ip>] Clearing FPGA Slot 3.
+[<run-host-ip>] Clearing FPGA Slot 4.
+[<run-host-ip>] Clearing FPGA Slot 5.
+[<run-host-ip>] Clearing FPGA Slot 6.
+[<run-host-ip>] Clearing FPGA Slot 7.
+[<run-host-ip>] Checking for Cleared FPGA Slot 0.
+[<run-host-ip>] Checking for Cleared FPGA Slot 1.
+[<run-host-ip>] Checking for Cleared FPGA Slot 2.
+[<run-host-ip>] Checking for Cleared FPGA Slot 3.
+[<run-host-ip>] Checking for Cleared FPGA Slot 4.
+[<run-host-ip>] Checking for Cleared FPGA Slot 5.
+[<run-host-ip>] Checking for Cleared FPGA Slot 6.
+[<run-host-ip>] Checking for Cleared FPGA Slot 7.
+[<run-host-ip>] Flashing FPGA Slot: 0 with agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Flashing FPGA Slot: 1 with dummy agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Flashing FPGA Slot: 2 with dummy agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Flashing FPGA Slot: 3 with dummy agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Flashing FPGA Slot: 4 with dummy agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Flashing FPGA Slot: 5 with dummy agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Flashing FPGA Slot: 6 with dummy agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Flashing FPGA Slot: 7 with dummy agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Checking for Flashed FPGA Slot: 0 with agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Checking for Flashed FPGA Slot: 1 with agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Checking for Flashed FPGA Slot: 2 with agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Checking for Flashed FPGA Slot: 3 with agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Checking for Flashed FPGA Slot: 4 with agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Checking for Flashed FPGA Slot: 5 with agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Checking for Flashed FPGA Slot: 6 with agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Checking for Flashed FPGA Slot: 7 with agfi: agfi-0f2093c132824f011.
+[<run-host-ip>] Starting Vivado hw_server.
+[<run-host-ip>] Starting Vivado virtual JTAG.
+The full log of this run is:
+<chipyard>/sims/firesim/deploy/logs/2026-11-17--07-33-10-infrasetup-YFLKNAMJF2WWDR2P.log
+=== runworkload iris-speedn-N1-L3072 (+d2d_latency=3072)
+<chipyard-manager>/.conda-env/lib/python3.10/site-packages/paramiko/transport.py:236: CryptographyDeprecationWarning: Blowfish has been deprecated
+  "class": algorithms.Blowfish,
+FireSim Manager. Docs: https://docs.fires.im
+Running: runworkload
+
+f2_iris_study_4mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6b is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6c is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+run_farm_hosts_dict defaultdict(<class 'list'>, {'f2.48xlarge': [(<runtools.run_farm.Inst object at 0x73739b224460>, None)], 'f2.6xlarge': [], 'f2.12xlarge': []})
+set_server_hardware_config 0 None
+Creating the directory: <chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-34-26-iris-speedn-N1-L3072/
+[<run-host-ip>] Checking if host instance is up...
+start_simulations_instance 1
+[<run-host-ip>] Starting FPGA simulation for slot: 0.
+start_sim_slot slotno: 0 server_id 0 remote_sim_dir <manager-home>/firesim-runs-speedn/sim_slot_0/ <manager-home>/firesim-runs-speedn
+[2J
+FireSim Simulation Status @ 2026-11-17 07:34:36.081927
+--------------------------------------------------------------------------------
+This workload's output is located in:
+<chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-34-26-iris-speedn-N1-L3072/
+This run's log is located in:
+<chipyard>/sims/firesim/deploy/logs/2026-11-17--07-34-26-runworkload-ITHTEZB9IWQB3OL3.log
+This status will update every 10s.
+--------------------------------------------------------------------------------
+Instances
+--------------------------------------------------------------------------------
+Hostname/IP: <run-host-ip> | Terminated: [33mFalse[0m
+--------------------------------------------------------------------------------
+Simulated Switches
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+Simulated Pipes
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+Simulated Nodes/Jobs
+--------------------------------------------------------------------------------
+Hostname/IP: <run-host-ip> | Job: speedn-N1-L3072-c1 | Sim running: [33mTrue [0m
+--------------------------------------------------------------------------------
+Summary
+--------------------------------------------------------------------------------
+1/1 instances are still running.
+1/1 simulations are still running.
+--------------------------------------------------------------------------------
+[<run-host-ip>] Slot 0, Job speedn-N1-L3072-c1 completed!
+[2J
+FireSim Simulation Status @ 2026-11-17 07:34:47.447467
+--------------------------------------------------------------------------------
+This workload's output is located in:
+<chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-34-26-iris-speedn-N1-L3072/
+This run's log is located in:
+<chipyard>/sims/firesim/deploy/logs/2026-11-17--07-34-26-runworkload-ITHTEZB9IWQB3OL3.log
+This status will update every 10s.
+--------------------------------------------------------------------------------
+Instances
+--------------------------------------------------------------------------------
+Hostname/IP: <run-host-ip> | Terminated: [33mFalse[0m
+--------------------------------------------------------------------------------
+Simulated Switches
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+Simulated Pipes
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+Simulated Nodes/Jobs
+--------------------------------------------------------------------------------
+Hostname/IP: <run-host-ip> | Job: speedn-N1-L3072-c1 | Sim running: [32mFalse[0m
+--------------------------------------------------------------------------------
+Summary
+--------------------------------------------------------------------------------
+1/1 instances are still running.
+0/1 simulations are still running.
+--------------------------------------------------------------------------------
+FireSim Simulation Exited Successfully. See results in:
+<chipyard>/sims/firesim/deploy/results-workload/2026-11-17--07-34-26-iris-speedn-N1-L3072/
+The full log of this run is:
+<chipyard>/sims/firesim/deploy/logs/2026-11-17--07-34-26-runworkload-ITHTEZB9IWQB3OL3.log
+RUN_RESULT iris-speedn-N1-L3072 rc=0 dir=results-workload/2026-11-17--07-34-26-iris-speedn-N1-L3072
+ALL_RUNS_FINISHED
+FARM_KEPT (terminate with ~/iris-farm-stop.sh iris-configs/config_runtime_iris-speedn-N1-L3072.yaml)
+IRIS_RUN_DONE

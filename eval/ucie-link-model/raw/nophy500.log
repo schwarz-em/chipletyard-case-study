@@ -1,0 +1,36 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP1-1_Full64; Runtime version V-2023.12-SP1-1_Full64;  Nov  1 23:00 2026
+[UART] UART0 is here (stdin/stdout).
+[UART] UART1 is on PTY: /dev/pts/2, symlinked at uartpty1
+[UART] Attach to this UART with 'sudo screen /dev/pts/2' or 'sudo screen uartpty1'
+== Loading device model file '<chipyard>/generators/testchipip/src/main/resources/dramsim2_ini/DDR3_micron_64M_8B_x4_sg15.ini' == 
+== Loading system model file '<chipyard>/generators/testchipip/src/main/resources/dramsim2_ini/system.ini' == 
+===== MemorySystem 0 =====
+CH. 0 TOTAL_STORAGE : 4096MB | 1 Ranks | 16 Devices per rank
+DRAMSim2 Clock Frequency =666666666Hz, CPU Clock Frequency=500000000Hz
+== Loading device model file '<chipyard>/generators/testchipip/src/main/resources/dramsim2_ini/DDR3_micron_64M_8B_x4_sg15.ini' == 
+== Loading system model file '<chipyard>/generators/testchipip/src/main/resources/dramsim2_ini/system.ini' == 
+===== MemorySystem 0 =====
+CH. 0 TOTAL_STORAGE : 4096MB | 1 Ranks | 16 Devices per rank
+DRAMSim2 Clock Frequency =666666666Hz, CPU Clock Frequency=500000000Hz
+Writing 4080 with 1
+Done writing 4080 with 1
+Writing 4080 with 2
+Done writing 4080 with 2
+Chip 1: remote store: 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+Chip 1: remote store: min 3 mean 3.00 max 3
+Chip 1: remote load: 25 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18
+Chip 1: remote load: min 18 mean 18.43 max 25
+Chip 1: local load: 48 4 4 4 4 4 4 4 47 4 4 4 4 4 4 4
+Chip 1: local load: min 4 mean 9.43 max 48
+Chip 1: PASS
+Chip 2: done
+$finish called from file "<chipyard>/sims/vcs/generated-src/chipyard.harness.TestHarness.DualUcieNoPhyConfig/gen-collateral/TestDriver.v", line 158.
+$finish at simulation time            806545500
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 806545500 ps
+CPU Time:    228.850 seconds;       Data structure size:  13.2Mb
+Sun Nov  1 23:04:01 2026

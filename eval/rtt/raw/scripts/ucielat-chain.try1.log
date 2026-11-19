@@ -1,0 +1,4 @@
+=== L=83 00:48:42
+STEP_FAILED=infrasetup_ucielat-L83
+ls: cannot access '<chipyard>/sims/firesim/deploy/results-workload/*-iris-ucielat-L83': No such file or directory
+=== L=3072 00:50:13

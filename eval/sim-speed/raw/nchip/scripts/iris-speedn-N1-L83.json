@@ -1,0 +1,1 @@
+{"benchmark_name":"iris-speedn-N1-L83","common_simulation_outputs":["uartlog","memory_stats*.csv","heartbeat.csv"],"workloads":[{"name":"speedn-N1-L83-c1","bootbinary":"sim_speed.riscv","rootfs":null}]}

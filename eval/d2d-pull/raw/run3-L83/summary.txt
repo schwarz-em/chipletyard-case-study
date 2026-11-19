@@ -1,0 +1,179 @@
+<chipyard>/sims/firesim/deploy/logs/2026-11-12--04-49-46-terminaterunfarm-9EIGJTERGZO2ZH0T.log
+FARM_STOPPED
+D2DPULL_CHAIN_DONE
+c1 STAGE start h1 0
+c1 PULL chip 1 N 8 timeout 200000000 h1 1
+c1 STAGE hello 7084
+c1 STAGE fill dram
+c1 STAGE fill unc
+c1 STAGE fill spad
+c1 STAGE fill stream
+c1 STAGE barrier
+c1 LOCAL dram spad 4096 min 169 mean 618 Bx100 2423 PASS
+c1 LOCAL dram spad 65536 min 2089 mean 7646 Bx100 3137 PASS
+c1 LOCAL dram spad 1048576 min 233524 mean 247346 Bx100 449 PASS
+c1 LOCAL unc spad 4096 min 536 mean 637 Bx100 764 PASS
+c1 LOCAL unc spad 65536 min 12149 mean 14217 Bx100 539 PASS
+c1 LOCAL unc spad 1048576 min 248321 mean 249032 Bx100 422 PASS
+c1 LOCAL spad spad 4096 min 225 mean 225 Bx100 1820 PASS
+c1 LOCAL spad spad 65536 min 3105 mean 3105 Bx100 2110 PASS
+c1 LOCAL spad spad 1048576 min 49185 mean 49185 Bx100 2131 PASS
+c1 STAGE local
+c1 PULL dram spad 2 1 4096 min 584 mean 958 Bx100 701 PASS
+c1 PULL dram spad 2 1 65536 min 5934 mean 10928 Bx100 1104 PASS
+c1 PULL dram spad 2 1 1048576 min 229755 mean 247772 Bx100 456 PASS
+c1 PULL unc spad 2 1 4096 min 712 mean 824 Bx100 575 PASS
+c1 PULL unc spad 2 1 65536 min 13077 mean 14449 Bx100 501 PASS
+c1 PULL unc spad 2 1 1048576 min 249266 mean 249352 Bx100 420 PASS
+c1 PULL spad spad 2 1 4096 min 577 mean 614 Bx100 709 PASS
+c1 PULL spad spad 2 1 65536 min 5935 mean 5949 Bx100 1104 PASS
+c1 PULL spad spad 2 1 1048576 min 91369 mean 91418 Bx100 1147 PASS
+c1 PULL dram tcm 2 1 32768 min 3113 mean 3965 Bx100 1052 PASS
+c1 PULL dram spad 3 2 4096 min 864 mean 1109 Bx100 474 PASS
+c1 PULL dram spad 3 2 65536 min 6411 mean 11453 Bx100 1022 PASS
+c1 PULL dram spad 3 2 1048576 min 241356 mean 250785 Bx100 434 PASS
+c1 PULL unc spad 3 2 4096 min 937 mean 1003 Bx100 437 PASS
+c1 PULL unc spad 3 2 65536 min 13126 mean 14462 Bx100 499 PASS
+c1 PULL unc spad 3 2 1048576 min 249225 mean 249263 Bx100 420 PASS
+c1 PULL spad spad 3 2 4096 min 823 mean 851 Bx100 497 PASS
+c1 PULL spad spad 3 2 65536 min 6316 mean 6387 Bx100 1037 PASS
+c1 PULL spad spad 3 2 1048576 min 92819 mean 92853 Bx100 1129 PASS
+c1 PULL dram tcm 3 2 32768 min 3507 mean 4207 Bx100 934 PASS
+c1 PULL dram spad 5 4 4096 min 1218 mean 1534 Bx100 336 PASS
+c1 PULL dram spad 5 4 65536 min 11955 mean 15410 Bx100 548 PASS
+c1 PULL dram spad 5 4 1048576 min 241501 mean 252763 Bx100 434 PASS
+c1 PULL unc spad 5 4 4096 min 1304 mean 1325 Bx100 314 PASS
+c1 PULL unc spad 5 4 65536 min 13688 mean 14601 Bx100 478 PASS
+c1 PULL unc spad 5 4 1048576 min 249256 mean 249403 Bx100 420 PASS
+c1 PULL spad spad 5 4 4096 min 1215 mean 1215 Bx100 337 PASS
+c1 PULL spad spad 5 4 65536 min 11901 mean 11903 Bx100 550 PASS
+c1 PULL spad spad 5 4 1048576 min 182816 mean 182828 Bx100 573 PASS
+c1 PULL dram tcm 5 4 32768 min 6231 mean 6303 Bx100 525 PASS
+c1 STAGE pull
+c1 BUSY 2 1048576 idle 230498 busy 250071 slowdown_x100 108 PASS
+c1 STAGE busy
+c1 STAGE fanin
+c1 VPULL dram 2 1 65536 cycles 58617 Bx100 111 PASS
+c1 PULL done fails 0 timeouts 0
+c1 *** PASSED *** after 363970562 cycles
+c1 Target Cycles Emulated: 363970562
+c2 STAGE start h1 0
+c2 PULL chip 2 N 8 timeout 200000000 h1 1
+c2 STAGE hello 7163
+c2 STAGE fill dram
+c2 STAGE fill unc
+c2 STAGE fill spad
+c2 STAGE fill stream
+c2 STAGE barrier
+c2 STAGE local
+c2 STAGE pull
+c2 BUSY stream chunks 656
+c2 STAGE busy
+c2 FANIN 1 1 1048576 cycles 235906 Bx100 444 PASS
+c2 FANIN 2 1 1048576 cycles 248195 Bx100 422 PASS
+c2 FANIN 4 1 1048576 cycles 367138 Bx100 285 PASS
+c2 FANIN 7 1 1048576 cycles 249791 Bx100 419 PASS
+c2 STAGE fanin
+c2 PULL done fails 0 timeouts 0
+c2 *** PASSED *** after 363694082 cycles
+c2 Target Cycles Emulated: 363694082
+c3 STAGE start h1 0
+c3 PULL chip 3 N 8 timeout 200000000 h1 1
+c3 STAGE hello 7223
+c3 STAGE fill dram
+c3 STAGE fill unc
+c3 STAGE fill spad
+c3 STAGE fill stream
+c3 STAGE barrier
+c3 STAGE local
+c3 STAGE pull
+c3 STAGE busy
+c3 FANIN 2 2 1048576 cycles 250277 Bx100 418 PASS
+c3 FANIN 4 2 1048576 cycles 477983 Bx100 219 PASS
+c3 FANIN 7 2 1048576 cycles 370535 Bx100 282 PASS
+c3 STAGE fanin
+c3 PULL done fails 0 timeouts 0
+c3 *** PASSED *** after 363663362 cycles
+c3 Target Cycles Emulated: 363663362
+c4 STAGE start h1 0
+c4 PULL chip 4 N 8 timeout 200000000 h1 1
+c4 STAGE hello 7177
+c4 STAGE fill dram
+c4 STAGE fill unc
+c4 STAGE fill spad
+c4 STAGE fill stream
+c4 STAGE barrier
+c4 STAGE local
+c4 STAGE pull
+c4 STAGE busy
+c4 FANIN 4 3 1048576 cycles 478346 Bx100 219 PASS
+c4 FANIN 7 3 1048576 cycles 369800 Bx100 283 PASS
+c4 STAGE fanin
+c4 PULL done fails 0 timeouts 0
+c4 *** PASSED *** after 363816962 cycles
+c4 Target Cycles Emulated: 363816962
+c5 STAGE start h1 0
+c5 PULL chip 5 N 8 timeout 200000000 h1 1
+c5 STAGE hello 7249
+c5 STAGE fill dram
+c5 STAGE fill unc
+c5 STAGE fill spad
+c5 STAGE fill stream
+c5 STAGE barrier
+c5 STAGE local
+c5 STAGE pull
+c5 STAGE busy
+c5 FANIN 4 4 1048576 cycles 248462 Bx100 422 PASS
+c5 FANIN 7 4 1048576 cycles 513545 Bx100 204 PASS
+c5 STAGE fanin
+c5 PULL done fails 0 timeouts 0
+c5 *** PASSED *** after 363816962 cycles
+c5 Target Cycles Emulated: 363816962
+c6 STAGE start h1 0
+c6 PULL chip 6 N 8 timeout 200000000 h1 1
+c6 STAGE hello 7270
+c6 STAGE fill dram
+c6 STAGE fill unc
+c6 STAGE fill spad
+c6 STAGE fill stream
+c6 STAGE barrier
+c6 STAGE local
+c6 STAGE pull
+c6 STAGE busy
+c6 FANIN 7 5 1048576 cycles 501781 Bx100 208 PASS
+c6 STAGE fanin
+c6 PULL done fails 0 timeouts 0
+c6 *** PASSED *** after 363970562 cycles
+c6 Target Cycles Emulated: 363970562
+c7 STAGE start h1 0
+c7 PULL chip 7 N 8 timeout 200000000 h1 1
+c7 STAGE hello 7222
+c7 STAGE fill dram
+c7 STAGE fill unc
+c7 STAGE fill spad
+c7 STAGE fill stream
+c7 STAGE barrier
+c7 STAGE local
+c7 STAGE pull
+c7 STAGE busy
+c7 FANIN 7 6 1048576 cycles 394870 Bx100 265 PASS
+c7 STAGE fanin
+c7 PULL done fails 0 timeouts 0
+c7 *** PASSED *** after 363970562 cycles
+c7 Target Cycles Emulated: 363970562
+c8 STAGE start h1 0
+c8 PULL chip 8 N 8 timeout 200000000 h1 1
+c8 STAGE hello 7077
+c8 STAGE fill dram
+c8 STAGE fill unc
+c8 STAGE fill spad
+c8 STAGE fill stream
+c8 STAGE barrier
+c8 STAGE local
+c8 STAGE pull
+c8 STAGE busy
+c8 FANIN 7 7 1048576 cycles 270945 Bx100 387 PASS
+c8 STAGE fanin
+c8 PULL done fails 0 timeouts 0
+c8 *** PASSED *** after 363970562 cycles
+c8 Target Cycles Emulated: 363970562

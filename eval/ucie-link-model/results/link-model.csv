@@ -1,0 +1,10 @@
+test,rtl,model,error_pct,concurrent,source
+Isolated remote load,190.25,190.12,-0.0683,0,parsed
+64-store burst,11856.0,11900.5,0.3753,0,parsed
+64-load burst,11670.75,11680.25,0.0814,0,parsed
+"Both chips, store burst",11905.5,11977.0,0.6006,1,parsed
+"Both chips, load burst",11663.75,11661.75,-0.0171,1,parsed
+Store copy,3376.33,3386.66,0.3060,0,transcribed
+Load copy,3716.0,3657.66,-1.5700,0,transcribed
+"Both chips, store copy (chip 1)",3427.66,3275.66,-4.4345,1,transcribed
+"Both chips, store copy (chip 2)",3409.66,3210.0,-5.8557,1,transcribed

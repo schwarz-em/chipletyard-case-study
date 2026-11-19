@@ -1,0 +1,9 @@
+# Saturn DMA rows of the link-model table (4 KiB vector copies, tests/ucie-dma.c, 3 runs each, mean cycles per copy).
+# TRANSCRIBED, not parsed: the logs (dma4-phy1g.log = reference, dma4-modelq1g.log = model + 32-entry TX queue,
+# ~50-60 MB each) were not copied off the machine that ran them. Values from NOTES.md section 7 (reference column
+# and "Model + queue" column), which reports means to 2 decimals.
+test,rtl,model
+Store copy,3376.33,3386.66
+Load copy,3716.00,3657.66
+"Both chips, store copy (chip 1)",3427.66,3275.66
+"Both chips, store copy (chip 2)",3409.66,3210.00

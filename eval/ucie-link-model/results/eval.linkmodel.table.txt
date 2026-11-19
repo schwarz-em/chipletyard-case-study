@@ -1,0 +1,11 @@
+Rocket, one request in flight
+Isolated remote load | 190.3 | 190.1 | -0.07%
+64-store burst | 11856.0 | 11900.5 | +0.38%
+64-load burst | 11670.8 | 11680.3 | +0.08%
+Both chips, store burst | 11905.5 | 11977.0 | +0.60%
+Both chips, load burst | 11663.8 | 11661.8 | -0.02%
+Saturn DMA, 4 KiB copy
+Store copy | 3376.3 | 3386.7 | +0.31%
+Load copy | 3716.0 | 3657.7 | -1.57%
+Both chips, store copy (chip 1) | 3427.7 | 3275.7 | -4.43%
+Both chips, store copy (chip 2) | 3409.7 | 3210.0 | -5.86%
