@@ -1,0 +1,11 @@
+Phase                                    M cycles  % of token  B/cycle
+Expert gate/up projection                    62.2        36.8     3.84
+Expert down projection                       30.5        18.1     3.91
+Classifier + argmax                          20.6        12.2     3.96
+Element-wise ops                             18.0        10.6       --
+QKV projection                               13.2         7.8     3.77
+Output projection                             9.5         5.6     4.19
+All-reduce communication                      7.4         4.4       --
+Activation quantization                       4.0         2.4       --
+Other (attention, router, norm, RoPE)         3.3         1.9       --
+Total                                       169.1       100.0     3.15

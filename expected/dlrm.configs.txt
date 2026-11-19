@@ -1,0 +1,8 @@
+| | RM1 | RM2 | RM3 |
+| Embedding tables | 8 | 32 | 10 |
+| Rows per table | 4M | 500K | 2M |
+| Embedding dimension | 32 | 64 | 32 |
+| Table storage (int8) | 1.28 GB | 1.15 GB | 0.80 GB |
+| Lookups per sample | 640 | 3,840 | 200 |
+| Dense MACs per sample | 0.10M | 0.32M | 3.2M |
+| Dense MACs per lookup | 157 | 83 | 16,017 |

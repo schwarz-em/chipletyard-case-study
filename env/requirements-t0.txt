@@ -1,0 +1,5 @@
+# T0: regenerate claims and figures from committed data
+numpy>=1.26
+matplotlib>=3.8
+PyYAML>=6
+fonttools>=4.40   # optional: only for the paper's Linux Biolinum font
