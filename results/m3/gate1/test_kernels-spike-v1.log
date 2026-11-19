@@ -1,4 +1,0 @@
-test_kernels: M3 gate 1
-  vexp: max error 1 ulp over 262144 points
-test_kernels: 1343 checks, 0 failed
-PASS

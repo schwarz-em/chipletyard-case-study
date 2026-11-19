@@ -1,1 +1,0 @@
-spike pk /scratch/schwarzem/sram-vs-bw-study/build/golden/runq_rec.riscv /scratch/schwarzem/sram-vs-bw-study/models/q8/tiny_q80.bin -z /scratch/schwarzem/sram-vs-bw-study/models/tiny_tokenizer.bin -t 0 -n 256 -i The\ old\ cat\ sat\ by\ the\ window\ and 

@@ -1,6 +1,0 @@
-/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m6-gate6/d1.riscv: 0 live, 3 unreachable (no symbol)
-/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m6-gate6/d2.riscv: 0 live, 3 unreachable (no symbol)
-/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m6-gate6/d3.riscv: 0 live, 3 unreachable (no symbol)
-/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m6-gate6/d4.riscv: 0 live, 3 unreachable (no symbol)
-/scratch/schwarzem/sram-vs-bw-study/llm-bm/build-fpga/m6-gate6/d5.riscv: 0 live, 3 unreachable (no symbol)
-built 5 ELFs, 10 goldens

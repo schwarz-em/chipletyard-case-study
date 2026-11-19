@@ -1,7 +1,0 @@
-M6 gate 4 hang probe (2026-11-10). The untraced g4-L13.riscv hangs cycle-deterministically at the start of pos 2059
-(try 1 and try 4, two instances; FWD 2058 = 37591189 on both); the traced build (TR prints) passes.
-g4-L13-bc.riscv: g4-L13 args, EXTRA=-DGOS_BC only (no TR): attention breadcrumbs + hart-1 watchdog (H1WD after 300M
-cycles without hart-0 progress). On each H1WD, hart 1 raises CLINT msip[0], and hart 0's handler prints
-H0IPI <n> mepc <pc> ra <ra> mcause ...: a software spin shows its PC; no H0IPI line = hart 0 takes no interrupt (wedged).
-Spike check (spike-ipitest.txt, WD 20000): H1WD/H0IPI pairs, RECX 2048/2049 identical to the golden.
-6c1c6b876501702bebdab2a9e2f28ba6db71726ba754e0b15183fbb5cdcb8d72  g4-L13-bc.riscv

@@ -1,9 +1,0 @@
-M6 gate 3 metasim (plans/M6.md), 2026-11-09. Real gpt-oss-20b layer 13 (full attention), reduced image with experts 0-3 only.
-Data: models/gos/20b-L13-e0123.img (tools/pack_gptoss.py --experts 0 1 2 3; tools/mkimage.py image) at target 0x84000000.
-data-L13-e0123.hex: tools/mkimage.py loadmem --beat-bytes 64 --zero-prefix 0x4000000 (host 0 = target 0x80000000) -> +loadmem=<hex> +fastloadmem
-g3-attn.riscv:   KERNELS=vme STAGE=mempress SPAD_MIB=4, args -w 1 -b 1 -n 1 -r 0 -o 1 -C 2097152 (attention only, pos 2048, 2 MiB resident)
-g3-expert.riscv: KERNELS=vme STAGE=mempress SPAD_MIB=4, args -w 1 -b 1 -n 1 -r 1 -o 2 -C 0 (router + expert 0, all streamed)
-Spike goldens (same code, STAGE=memcpy, image linked in): spike-attn.txt, spike-expert.txt. Pass = identical ROUTE/RECX lines.
-check_vfmv: 0 live (both).
-72d1e42a2419f5a887b9eae3a23db7f0e42f6945083c260acc4b9b2d54a00925  g3-attn.riscv
-40b79c22497df0f0be7ab9005a836c267afc5575e19f706f3c4802f8b05372f6  g3-expert.riscv

@@ -1,3 +1,0 @@
-llm-bm M6 stream binaries, 2026-11-09T12:23:52-08:00: bench/dma_paths.c -DDMA_HART=1 -DHAVE_MEMPRESS -DDRAM_ONLY -DN=<bytes>
-dma_paths-dram1024k.riscv 7f0d4c543b29
-dma_paths-dram256k.riscv beb95cf9fbb0
