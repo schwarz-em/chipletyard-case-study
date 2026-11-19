@@ -1,0 +1,24 @@
+diff -ru a/src/main/scala/backend/Backend.scala b/src/main/scala/backend/Backend.scala
+--- a/src/main/scala/backend/Backend.scala	2026-10-30 11:42:02.000000000 -0700
++++ b/src/main/scala/backend/Backend.scala	2026-11-11 00:15:06.602530333 -0800
+@@ -579,7 +579,7 @@
+   for (vxs <- flat_vxs) {
+     vxs.io.acc_valid := false.B
+     if (vxs.usesAcc) {
+-      when (vxs.io.vat === vps.io.vat && vxs.io.busy) {
++      when (vxs.io.vat === vps.io.vat && vxs.io.busy && vps.io.busy) { // vps.io.vat is stale while the vps is idle
+         vps.io.acc_data.ready := vxs.io.acc_ready
+         vxs.io.acc_valid := vps.io.acc_data.valid
+         when (vxs.io.iss.fire && vxs.io.iss.bits.tail) {
+diff -ru a/src/main/scala/backend/SpecialSequencer.scala b/src/main/scala/backend/SpecialSequencer.scala
+--- a/src/main/scala/backend/SpecialSequencer.scala	2026-10-30 11:42:02.000000000 -0700
++++ b/src/main/scala/backend/SpecialSequencer.scala	2026-11-11 00:15:06.611530421 -0800
+@@ -183,7 +183,7 @@
+     acc_busy := true.B
+   }
+ 
+-  when (io.acc_done && acc) {
++  when (io.acc_done && acc && valid) {
+     valid := false.B
+   }
+ 

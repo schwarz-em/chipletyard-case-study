@@ -1,0 +1,16 @@
+diff --git a/src/main/scala/exu/Core.scala b/src/main/scala/exu/Core.scala
+index c2f97a3..9a00aa1 100644
+--- a/src/main/scala/exu/Core.scala
++++ b/src/main/scala/exu/Core.scala
+@@ -1382,7 +1382,10 @@ class ShuttleCore(tile: ShuttleTile, edge: TLEdgeOut)(implicit p: Parameters) ex
+     io.vector.get.resp.ready := Mux(io.vector.get.resp.bits.fp,
+       !fp_load_val && !(divSqrt_val && divSqrt_wdata.valid),
+       ll_arb.io.in(3).ready)
+-    when (!fp_load_val && (!divSqrt_val && divSqrt_wdata.valid)) {
++    // Same condition as resp.ready above: write whenever the response is accepted.
++    // (Was `!divSqrt_val && divSqrt_wdata.valid`, which drops an accepted FP
++    // response while a divide is in flight or before the first divide completes.)
++    when (!fp_load_val && !(divSqrt_val && divSqrt_wdata.valid)) {
+       ll_fp_wval := io.vector.get.resp.valid && io.vector.get.resp.bits.fp
+       ll_fp_wdata := recode(io.vector.get.resp.bits.data, io.vector.get.resp.bits.size - typeTagWbOffset)
+       ll_fp_waddr := io.vector.get.resp.bits.rd
