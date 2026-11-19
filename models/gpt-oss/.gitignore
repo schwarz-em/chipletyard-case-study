@@ -1,0 +1,6 @@
+# T1 inputs and outputs (regenerate; see README.md)
+gpt-oss-20b/
+text/
+dumps/
+gos/
+__pycache__/
