@@ -1,0 +1,23 @@
+# moe-balance claims (scripts/claims.py); comments give the definitions
+# moe.hot_share_l22: layer 22, hottest expert (11), 16896 tokens; percent at 0.1
+moe.hot_share_l22	94.5
+# moe.points: (layer, step) points per (L, B): layers 22/4/15 x 4 steps
+moe.points	12
+# moe.p2_max_err: max |predicted/measured - 1| of the RTL-calibrated planner's geomean speedup over L 83/160/300 x B 2/4 = 6.46%, as the integer bound 'within N%'
+moe.p2_max_err	7
+# moe.p1a_pred_L300_B2: analytic planner, own model, geomean of P0/plan over 12 points
+moe.p1a_pred_L300_B2	1.53
+# moe.p1a_meas_L300_B2: measured, same points (0.9552)
+moe.p1a_meas_L300_B2	0.96
+# moe.straggler_max: slowest/mean chip finish time with no balancing, mean over the 12 points at L83 B2 = 1.986 (B4: 1.698); the largest single point is 3.04
+moe.straggler_max	2.0
+# moe.chunk_kib: lba.CHUNKS (pull-table key); the stream chunk is 34,560 B = 32 rows x 30 groups x 36 B
+moe.chunk_kib	32
+# moe.pull_rate: 1 MiB pulls from the neighbour's HBM (q32), 1 hop; at the 32 KiB chunk the planners use: 9.67 / 5.50 / 3.04
+moe.pull_rate	10.9 / 6.1 / 3.3
+# moe.expert_bpc: 27993600 weight bytes in 4479895 cycles, staged expert at k = 1
+moe.expert_bpc	6.25
+# moe.fig_load_balance: figures/moe.py
+moe.fig_load_balance	figures/out/moe-load-balance.pdf
+# moe.fig_planners: figures/moe.py
+moe.fig_planners	figures/out/moe-planners.pdf

@@ -1,0 +1,760 @@
+Script started on 2026-11-13 14:12:56+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=32 +mm_transactionQueueDepth_0=32 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0   +macaddr0=00:12:6D:00:00:04 +niclog0=niclog0  +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=lba4-L83-c3-moe_bal-c3.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE  +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=7:1 +d2d_peer_0_1=1:0 +d2d_peer_0_2=loopback +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_1_2=loopback +d2d_peer_2_0=1:1 +d2d_peer_2_1=3:0 +d2d_peer_2_2=loopback +d2d_peer_3_0=2:1 +d2d_peer_3_1=4:0 +d2d_peer_3_2=loopback +d2d_peer_4_0=3:1 +d2d_peer_4_1=5:0 +d2d_peer_4_2=loopback +d2d_peer_5_0=4:1 +d2d_peer_5_1=6:0 +d2d_peer_5_2=loopback +d2d_peer_6_0=5:1 +d2d_peer_6_1=7:0 +d2d_peer_6_2=loopback +d2d_peer_7_0=6:1 +d2d_peer_7_1=0:0 +d2d_peer_7_2=loopback +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=5000000000 +loadmem-bin=*-lba-c?.img@0x04000000 +slotid=2 +permissive-off +prog0=lba4-L83-c3-moe_bal-c3.riscv   && stty intr ^c" TERM="screen" TTY="/dev/pts/12" COLUMNS="80" LINES="24"]
+AFI ID for Slot  2: agfi-0f2093c132824f011
+AFI PCI  Vendor ID: 0x1d0f, Device ID 0xf002
+Enabled PCIe bus mastering on 0000:a3:00.0 (COMMAND 0x0002 -> 0x0006).
+Attached to BAR0 (OCL)
+Attached to BAR4 (PCIS)
+Stream buffer: 262144 bytes at va 0x7e2c56200000 -> pa 0x403200000
+Stream buffer: 262144 bytes at va 0x7e2c56000000 -> pa 0x403400000
+Stream buffer: 262144 bytes at va 0x7e2c55e00000 -> pa 0x403600000
+Stream buffer: 393216 bytes at va 0x7e2c55c00000 -> pa 0x403800000
+Stream buffer: 393216 bytes at va 0x7e2c55a00000 -> pa 0x403a00000
+Stream buffer: 393216 bytes at va 0x7e2c55800000 -> pa 0x403c00000
+widget_registry_t::add_widget(HostStreamEngine)
+cpu2fpga: 3, fpga2cpu: 3
+UART0 is here (stdin/stdout).
+[D2D node 2 link 0] 387-bit tokens, 1 per beat, latency 83 cycles (83 beats), peer node 1 link 1
+[D2D node 2 link 1] 387-bit tokens, 1 per beat, latency 83 cycles (83 beats), peer node 3 link 0
+[D2D node 2 link 2] 387-bit tokens, 1 per beat, latency 83 cycles (83 beats), loopback
+command line for program 0. argc=90:
++permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=32 +mm_transactionQueueDepth_0=32 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0 +macaddr0=00:12:6D:00:00:04 +niclog0=niclog0 +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=lba4-L83-c3-moe_bal-c3.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_peer_0_0=7:1 +d2d_peer_0_1=1:0 +d2d_peer_0_2=loopback +d2d_peer_1_0=0:1 +d2d_peer_1_1=2:0 +d2d_peer_1_2=loopback +d2d_peer_2_0=1:1 +d2d_peer_2_1=3:0 +d2d_peer_2_2=loopback +d2d_peer_3_0=2:1 +d2d_peer_3_1=4:0 +d2d_peer_3_2=loopback +d2d_peer_4_0=3:1 +d2d_peer_4_1=5:0 +d2d_peer_4_2=loopback +d2d_peer_5_0=4:1 +d2d_peer_5_1=6:0 +d2d_peer_5_2=loopback +d2d_peer_6_0=5:1 +d2d_peer_6_1=7:0 +d2d_peer_6_2=loopback +d2d_peer_7_0=6:1 +d2d_peer_7_1=0:0 +d2d_peer_7_2=loopback +d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=5000000000 +loadmem-bin=*-lba-c?.img@0x04000000 +slotid=2 +permissive-off lba4-L83-c3-moe_bal-c3.riscv 
+entered simulation flow execution
+finished waiting
+FireSim fingerprint: 0x46697265
+PCIM Peer Base Addr: 0x403200000
+PCIM Peer Base Addr: 0x403400000
+PCIM Peer Base Addr: 0x403600000
+[loadmem] start loading binary lba4-L83-c3-lba-c3.img at host offset 0x4000000
+[loadmem] binary done: 347908608 B in 37.449 s (9.29 MB/s)
+[FASED] Model 0 accepted 41 explicit runtime settings; hardware defaults disabled
+Commencing simulation.
+[D2D node 2 link 0] connected: tx /tmp/d2d_2_0_to_1_1, rx /tmp/d2d_1_1_to_2_0
+[D2D node 2 link 1] waiting for peer to open /tmp/d2d_2_1_to_3_0
+[D2D node 2 link 1] connected: tx /tmp/d2d_2_1_to_3_0, rx /tmp/d2d_3_0_to_2_1
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+MB chip 3 N 8 L 83 image chip 3 H 2880 I 2880 NS 15 chunks 34560/34560 plans 9
+MB hello
+MB 22 2 0 P0 chip 3 done 4099436 bar 8150522 items 1 chunks 810
+MBCHK 22 2 0 P0 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 2 0 P1 chip 3 done 4057948 bar 6030744 items 1 chunks 810
+MBCHK 22 2 0 P1 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 2 0 P1a chip 3 done 4622088 bar 6124308 items 2 chunks 918
+MBCHK 22 2 0 P1a e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 2 0 P2 chip 3 done 4077729 bar 5856063 items 1 chunks 810
+MBCHK 22 2 0 P2 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 2 0 F-r1-2 chip 3 done 4052777 bar 7083684 items 2 chunks 810
+MBCHK 22 2 0 F-r1-2 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 2 0 F-r1-4 chip 3 done 4067974 bar 6033594 items 2 chunks 810
+MBCHK 22 2 0 F-r1-4 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 2 0 F-r1-6 chip 3 done 2497634 bar 6246617 items 1 chunks 486
+MBCHK 22 2 0 F-r1-6 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 2 0 F-r1-8 chip 3 done 2425996 bar 6765006 items 1 chunks 378
+MBCHK 22 2 0 F-r1-8 e 9 k 1 maxerr_x1e9 5553 PASS
+MB 22 2 0 F-tok chip 3 done 4015945 bar 8660472 items 1 chunks 810
+MBCHK 22 2 0 F-tok e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 2 1 P0 chip 3 done 4007592 bar 8184482 items 1 chunks 810
+MBCHK 22 2 1 P0 e 9 k 1 maxerr_x1e9 6615 PASS
+MB 22 2 1 P1 chip 3 done 2675797 bar 4764798 items 2 chunks 432
+MBCHK 22 2 1 P1 e 9 k 1 maxerr_x1e9 5292 PASS
+MB 22 2 1 P1a chip 3 done 2882371 bar 4907801 items 2 chunks 432
+MBCHK 22 2 1 P1a e 9 k 1 maxerr_x1e9 5292 PASS
+MB 22 2 1 P2 chip 3 done 2652288 bar 4766927 items 2 chunks 432
+MBCHK 22 2 1 P2 e 9 k 1 maxerr_x1e9 5292 PASS
+MB 22 2 1 F-r1-2 chip 3 done 4249518 bar 7133802 items 2 chunks 810
+MBCHK 22 2 1 F-r1-2 e 9 k 1 maxerr_x1e9 5292 PASS
+MB 22 2 1 F-r1-4 chip 3 done 4444256 bar 6094813 items 2 chunks 810
+MBCHK 22 2 1 F-r1-4 e 9 k 1 maxerr_x1e9 6615 PASS
+MB 22 2 1 F-r1-6 chip 3 done 2513102 bar 6623993 items 1 chunks 486
+MBCHK 22 2 1 F-r1-6 e 9 k 1 maxerr_x1e9 7938 PASS
+MB 22 2 1 F-r1-8 chip 3 done 2405691 bar 6138250 items 1 chunks 378
+MBCHK 22 2 1 F-r1-8 e 9 k 1 maxerr_x1e9 7938 PASS
+MB 22 2 1 F-tok chip 3 done 8611440 bar 8640583 items 2 chunks 1620
+MBCHK 22 2 1 F-tok e 9 k 1 maxerr_x1e9 6615 PASS
+MB 22 2 2 P0 chip 3 done 4019319 bar 5495359 items 1 chunks 810
+MBCHK 22 2 2 P0 e 9 k 1 maxerr_x1e9 5438 PASS
+MB 22 2 2 P1 chip 3 done 4094987 bar 4192580 items 2 chunks 756
+MBCHK 22 2 2 P1 e 9 k 1 maxerr_x1e9 3625 PASS
+MB 22 2 2 P1a chip 3 done 4212125 bar 4215911 items 2 chunks 810
+MBCHK 22 2 2 P1a e 9 k 1 maxerr_x1e9 7251 PASS
+MB 22 2 2 P2 chip 3 done 4070842 bar 4196025 items 2 chunks 756
+MBCHK 22 2 2 P2 e 9 k 1 maxerr_x1e9 3625 PASS
+MB 22 2 2 F-r1-2 chip 3 done 4225174 bar 4779630 items 2 chunks 810
+MBCHK 22 2 2 F-r1-2 e 9 k 1 maxerr_x1e9 3625 PASS
+MB 22 2 2 F-r1-4 chip 3 done 4438873 bar 4442544 items 2 chunks 810
+MBCHK 22 2 2 F-r1-4 e 9 k 1 maxerr_x1e9 3625 PASS
+MB 22 2 2 F-r1-6 chip 3 done 2501413 bar 5524682 items 1 chunks 486
+MBCHK 22 2 2 F-r1-6 e 9 k 1 maxerr_x1e9 3625 PASS
+MB 22 2 2 F-r1-8 chip 3 done 2447236 bar 5503432 items 1 chunks 378
+MBCHK 22 2 2 F-r1-8 e 9 k 1 maxerr_x1e9 5438 PASS
+MB 22 2 2 F-tok chip 3 done 8613822 bar 8617672 items 2 chunks 1620
+MBCHK 22 2 2 F-tok e 9 k 1 maxerr_x1e9 5438 PASS
+MB 22 2 3 P0 chip 3 done 5445880 bar 5486212 items 1 chunks 810
+MBCHK 22 2 3 P0 e 9 k 2 maxerr_x1e9 3255 PASS
+MB 22 2 3 P1 chip 3 done 4737038 bar 4740691 items 1 chunks 702
+MBCHK 22 2 3 P1 e 9 k 2 maxerr_x1e9 3255 PASS
+MB 22 2 3 P1a chip 3 done 4377355 bar 4630559 items 1 chunks 648
+MBCHK 22 2 3 P1a e 9 k 2 maxerr_x1e9 3255 PASS
+MB 22 2 3 P2 chip 3 done 4729404 bar 4733155 items 1 chunks 702
+MBCHK 22 2 3 P2 e 9 k 2 maxerr_x1e9 3255 PASS
+MB 22 2 3 F-r1-2 chip 3 done 4728008 bar 5526856 items 1 chunks 702
+MBCHK 22 2 3 F-r1-2 e 9 k 2 maxerr_x1e9 3255 PASS
+MB 22 2 3 F-r1-4 chip 3 done 4014203 bar 5515703 items 1 chunks 594
+MBCHK 22 2 3 F-r1-4 e 9 k 2 maxerr_x1e9 4883 PASS
+MB 22 2 3 F-r1-6 chip 3 done 5185880 bar 5520563 items 2 chunks 810
+MBCHK 22 2 3 F-r1-6 e 9 k 2 maxerr_x1e9 4883 PASS
+MB 22 2 3 F-r1-8 chip 3 done 4961218 bar 5513868 items 2 chunks 810
+MBCHK 22 2 3 F-r1-8 e 9 k 2 maxerr_x1e9 3255 PASS
+MB 22 2 3 F-tok chip 3 done 4688285 bar 8695944 items 1 chunks 810
+MBCHK 22 2 3 F-tok e 9 k 2 maxerr_x1e9 3255 PASS
+MB 22 4 0 P0 chip 3 done 4025914 bar 8610966 items 1 chunks 810
+MBCHK 22 4 0 P0 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 4 0 P1 chip 3 done 5840611 bar 6823460 items 2 chunks 1080
+MBCHK 22 4 0 P1 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 4 0 P1a chip 3 done 5841461 bar 7446200 items 2 chunks 1080
+MBCHK 22 4 0 P1a e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 4 0 P2 chip 3 done 5844483 bar 6837607 items 2 chunks 1080
+MBCHK 22 4 0 P2 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 4 0 F-r1-2 chip 3 done 4020958 bar 7475728 items 1 chunks 810
+MBCHK 22 4 0 F-r1-2 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 4 0 F-r1-4 chip 3 done 4023572 bar 7779493 items 1 chunks 810
+MBCHK 22 4 0 F-r1-4 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 4 0 F-r1-6 chip 3 done 4015929 bar 8909558 items 1 chunks 810
+MBCHK 22 4 0 F-r1-6 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 4 0 F-r1-8 chip 3 done 4012258 bar 10036142 items 1 chunks 810
+MBCHK 22 4 0 F-r1-8 e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 4 0 F-tok chip 3 done 4011032 bar 10917727 items 1 chunks 810
+MBCHK 22 4 0 F-tok e 9 k 1 maxerr_x1e9 4442 PASS
+MB 22 4 1 P0 chip 3 done 6929706 bar 9575745 items 1 chunks 810
+MBCHK 22 4 1 P0 e 9 k 3 maxerr_x1e9 8308 PASS
+MB 22 4 1 P1 chip 3 done 6761484 bar 6997553 items 2 chunks 756
+MBCHK 22 4 1 P1 e 9 k 3 maxerr_x1e9 8308 PASS
+MB 22 4 1 P1a chip 3 done 6325857 bar 6955069 items 2 chunks 702
+MBCHK 22 4 1 P1a e 9 k 3 maxerr_x1e9 8308 PASS
+MB 22 4 1 P2 chip 3 done 6787731 bar 7005047 items 2 chunks 756
+MBCHK 22 4 1 P2 e 9 k 3 maxerr_x1e9 8308 PASS
+MB 22 4 1 F-r1-2 chip 3 done 7244969 bar 8361559 items 2 chunks 810
+MBCHK 22 4 1 F-r1-2 e 9 k 3 maxerr_x1e9 8308 PASS
+MB 22 4 1 F-r1-4 chip 3 done 5153725 bar 8636836 items 1 chunks 594
+MBCHK 22 4 1 F-r1-4 e 9 k 3 maxerr_x1e9 8308 PASS
+MB 22 4 1 F-r1-6 chip 3 done 4221671 bar 8664410 items 1 chunks 486
+MBCHK 22 4 1 F-r1-6 e 9 k 3 maxerr_x1e9 8308 PASS
+MB 22 4 1 F-r1-8 chip 3 done 3784595 bar 8638606 items 1 chunks 378
+MBCHK 22 4 1 F-r1-8 e 9 k 3 maxerr_x1e9 8308 PASS
+MB 22 4 1 F-tok chip 3 done 5513421 bar 10991973 items 1 chunks 810
+MBCHK 22 4 1 F-tok e 9 k 3 maxerr_x1e9 8308 PASS
+MB 22 4 2 P0 chip 3 done 6947928 bar 8612746 items 1 chunks 810
+MBCHK 22 4 2 P0 e 9 k 3 maxerr_x1e9 7536 PASS
+MB 22 4 2 P1 chip 3 done 6204883 bar 6400640 items 2 chunks 702
+MBCHK 22 4 2 P1 e 9 k 3 maxerr_x1e9 5024 PASS
+MB 22 4 2 P1a chip 3 done 5744990 bar 6399376 items 2 chunks 648
+MBCHK 22 4 2 P1a e 9 k 3 maxerr_x1e9 5024 PASS
+MB 22 4 2 P2 chip 3 done 6202274 bar 6377229 items 2 chunks 702
+MBCHK 22 4 2 P2 e 9 k 3 maxerr_x1e9 5024 PASS
+MB 22 4 2 F-r1-2 chip 3 done 7230800 bar 7523073 items 2 chunks 810
+MBCHK 22 4 2 F-r1-2 e 9 k 3 maxerr_x1e9 5024 PASS
+MB 22 4 2 F-r1-4 chip 3 done 5151639 bar 8675689 items 1 chunks 594
+MBCHK 22 4 2 F-r1-4 e 9 k 3 maxerr_x1e9 5024 PASS
+MB 22 4 2 F-r1-6 chip 3 done 4219796 bar 8668487 items 1 chunks 486
+MBCHK 22 4 2 F-r1-6 e 9 k 3 maxerr_x1e9 5024 PASS
+MB 22 4 2 F-r1-8 chip 3 done 3792690 bar 8649733 items 1 chunks 378
+MBCHK 22 4 2 F-r1-8 e 9 k 3 maxerr_x1e9 7536 PASS
+MB 22 4 2 F-tok chip 3 done 5513523 bar 10983123 items 1 chunks 810
+MBCHK 22 4 2 F-tok e 9 k 3 maxerr_x1e9 7536 PASS
+MB 22 4 3 P0 chip 3 done 6972793 bar 8631631 items 1 chunks 810
+MBCHK 22 4 3 P0 e 9 k 3 maxerr_x1e9 3097 PASS
+MB 22 4 3 P1 chip 3 done 6088389 bar 7176169 items 2 chunks 702
+MBCHK 22 4 3 P1 e 9 k 3 maxerr_x1e9 3097 PASS
+MB 22 4 3 P1a chip 3 done 6087888 bar 7063313 items 2 chunks 702
+MBCHK 22 4 3 P1a e 9 k 3 maxerr_x1e9 4646 PASS
+MB 22 4 3 P2 chip 3 done 6098708 bar 7172581 items 2 chunks 702
+MBCHK 22 4 3 P2 e 9 k 3 maxerr_x1e9 3097 PASS
+MB 22 4 3 F-r1-2 chip 3 done 7013014 bar 7484761 items 2 chunks 810
+MBCHK 22 4 3 F-r1-2 e 9 k 3 maxerr_x1e9 3097 PASS
+MB 22 4 3 F-r1-4 chip 3 done 5145428 bar 8247307 items 1 chunks 594
+MBCHK 22 4 3 F-r1-4 e 9 k 3 maxerr_x1e9 4646 PASS
+MB 22 4 3 F-r1-6 chip 3 done 4221559 bar 8029132 items 1 chunks 486
+MBCHK 22 4 3 F-r1-6 e 9 k 3 maxerr_x1e9 4646 PASS
+MB 22 4 3 F-r1-8 chip 3 done 3789654 bar 8939149 items 1 chunks 378
+MBCHK 22 4 3 F-r1-8 e 9 k 3 maxerr_x1e9 3097 PASS
+MB 22 4 3 F-tok chip 3 done 5514874 bar 10980463 items 1 chunks 810
+MBCHK 22 4 3 F-tok e 9 k 3 maxerr_x1e9 3097 PASS
+MB 22 8 0 P0 chip 3 done 5460194 bar 14603599 items 1 chunks 810
+MBCHK 22 8 0 P0 e 9 k 2 maxerr_x1e9 5078 PASS
+MB 22 8 0 P1 chip 3 done 8813007 bar 11848322 items 2 chunks 1080
+MBCHK 22 8 0 P1 e 9 k 2 maxerr_x1e9 5078 PASS
+MB 22 8 0 P1a chip 3 done 8799593 bar 11877646 items 2 chunks 1080
+MBCHK 22 8 0 P1a e 9 k 2 maxerr_x1e9 5078 PASS
+MB 22 8 0 P2 chip 3 done 8804682 bar 11900299 items 2 chunks 1080
+MBCHK 22 8 0 P2 e 9 k 2 maxerr_x1e9 5078 PASS
+MB 22 8 0 F-r1-2 chip 3 done 6808715 bar 12744877 items 2 chunks 918
+MBCHK 22 8 0 F-r1-2 e 9 k 2 maxerr_x1e9 5078 PASS
+MB 22 8 0 F-r1-4 chip 3 done 8136053 bar 12757689 items 2 chunks 1026
+MBCHK 22 8 0 F-r1-4 e 9 k 2 maxerr_x1e9 5078 PASS
+MB 22 8 0 F-r1-6 chip 3 done 9493474 bar 13142476 items 2 chunks 1134
+MBCHK 22 8 0 F-r1-6 e 9 k 2 maxerr_x1e9 5078 PASS
+MB 22 8 0 F-r1-8 chip 3 done 10775814 bar 12932846 items 2 chunks 1242
+MBCHK 22 8 0 F-r1-8 e 9 k 2 maxerr_x1e9 5078 PASS
+MB 22 8 0 F-tok chip 3 done 10902706 bar 15608627 items 2 chunks 1620
+MBCHK 22 8 0 F-tok e 9 k 2 maxerr_x1e9 5078 PASS
+MB 22 8 1 P0 chip 3 done 10046359 bar 14712878 items 1 chunks 810
+MBCHK 22 8 1 P0 e 9 k 5 maxerr_x1e9 10336 PASS
+MB 22 8 1 P1 chip 3 done 8243884 bar 11943777 items 2 chunks 648
+MBCHK 22 8 1 P1 e 9 k 5 maxerr_x1e9 10336 PASS
+MB 22 8 1 P1a chip 3 done 8233455 bar 12424220 items 2 chunks 648
+MBCHK 22 8 1 P1a e 9 k 5 maxerr_x1e9 10336 PASS
+MB 22 8 1 P2 chip 3 done 8264326 bar 11974347 items 2 chunks 648
+MBCHK 22 8 1 P2 e 9 k 5 maxerr_x1e9 10336 PASS
+MB 22 8 1 F-r1-2 chip 3 done 10387751 bar 13551678 items 2 chunks 810
+MBCHK 22 8 1 F-r1-2 e 9 k 5 maxerr_x1e9 10336 PASS
+MB 22 8 1 F-r1-4 chip 3 done 10546432 bar 13147185 items 2 chunks 810
+MBCHK 22 8 1 F-r1-4 e 9 k 5 maxerr_x1e9 10336 PASS
+MB 22 8 1 F-r1-6 chip 3 done 6078667 bar 13521068 items 1 chunks 486
+MBCHK 22 8 1 F-r1-6 e 9 k 5 maxerr_x1e9 10336 PASS
+MB 22 8 1 F-r1-8 chip 3 done 5430404 bar 13118644 items 1 chunks 378
+MBCHK 22 8 1 F-r1-8 e 9 k 5 maxerr_x1e9 10336 PASS
+MB 22 8 1 F-tok chip 3 done 7081473 bar 20616665 items 1 chunks 810
+MBCHK 22 8 1 F-tok e 9 k 5 maxerr_x1e9 10336 PASS
+MB 22 8 2 P0 chip 3 done 10046544 bar 14610030 items 1 chunks 810
+MBCHK 22 8 2 P0 e 9 k 5 maxerr_x1e9 7200 PASS
+MB 22 8 2 P1 chip 3 done 8978384 bar 10183420 items 2 chunks 702
+MBCHK 22 8 2 P1 e 9 k 5 maxerr_x1e9 7200 PASS
+MB 22 8 2 P1a chip 3 done 8993699 bar 9667881 items 2 chunks 702
+MBCHK 22 8 2 P1a e 9 k 5 maxerr_x1e9 7200 PASS
+MB 22 8 2 P2 chip 3 done 8889665 bar 10157426 items 2 chunks 702
+MBCHK 22 8 2 P2 e 9 k 5 maxerr_x1e9 7200 PASS
+MB 22 8 2 F-r1-2 chip 3 done 10327881 bar 12806482 items 2 chunks 810
+MBCHK 22 8 2 F-r1-2 e 9 k 5 maxerr_x1e9 9600 PASS
+MB 22 8 2 F-r1-4 chip 3 done 10494466 bar 10771788 items 2 chunks 810
+MBCHK 22 8 2 F-r1-4 e 9 k 5 maxerr_x1e9 7200 PASS
+MB 22 8 2 F-r1-6 chip 3 done 6068256 bar 13523255 items 1 chunks 486
+MBCHK 22 8 2 F-r1-6 e 9 k 5 maxerr_x1e9 7200 PASS
+MB 22 8 2 F-r1-8 chip 3 done 5422793 bar 13593744 items 1 chunks 378
+MBCHK 22 8 2 F-r1-8 e 9 k 5 maxerr_x1e9 9600 PASS
+MB 22 8 2 F-tok chip 3 done 7044550 bar 15709568 items 1 chunks 810
+MBCHK 22 8 2 F-tok e 9 k 5 maxerr_x1e9 7200 PASS
+MB 22 8 3 P0 chip 3 done 8554595 bar 14674615 items 1 chunks 810
+MBCHK 22 8 3 P0 e 9 k 4 maxerr_x1e9 3083 PASS
+MB 22 8 3 P1 chip 3 done 9256278 bar 10718050 items 2 chunks 864
+MBCHK 22 8 3 P1 e 9 k 4 maxerr_x1e9 3083 PASS
+MB 22 8 3 P1a chip 3 done 9233340 bar 10674641 items 2 chunks 864
+MBCHK 22 8 3 P1a e 9 k 4 maxerr_x1e9 3083 PASS
+MB 22 8 3 P2 chip 3 done 9239834 bar 10635062 items 2 chunks 864
+MBCHK 22 8 3 P2 e 9 k 4 maxerr_x1e9 3083 PASS
+MB 22 8 3 F-r1-2 chip 3 done 9925453 bar 12747655 items 2 chunks 918
+MBCHK 22 8 3 F-r1-2 e 9 k 4 maxerr_x1e9 3083 PASS
+MB 22 8 3 F-r1-4 chip 3 done 11262398 bar 11934549 items 2 chunks 1026
+MBCHK 22 8 3 F-r1-4 e 9 k 4 maxerr_x1e9 3083 PASS
+MB 22 8 3 F-r1-6 chip 3 done 12542296 bar 13845072 items 2 chunks 1134
+MBCHK 22 8 3 F-r1-6 e 9 k 4 maxerr_x1e9 3083 PASS
+MB 22 8 3 F-r1-8 chip 3 done 8536149 bar 15788272 items 1 chunks 810
+MBCHK 22 8 3 F-r1-8 e 9 k 4 maxerr_x1e9 3083 PASS
+MB 22 8 3 F-tok chip 3 done 8541343 bar 16561361 items 1 chunks 810
+MBCHK 22 8 3 F-tok e 9 k 4 maxerr_x1e9 3083 PASS
+MB 4 2 0 P0 chip 3 done 1553 bar 5525688 items 0 chunks 0
+MB 4 2 0 P1 chip 3 done 3116975 bar 3899231 items 2 chunks 486
+MB 4 2 0 P1a chip 3 done 3111984 bar 3882027 items 2 chunks 486
+MB 4 2 0 P2 chip 3 done 3431641 bar 3808037 items 2 chunks 540
+MB 4 2 0 F-r1-2 chip 3 done 1268449 bar 4758616 items 2 chunks 216
+MB 4 2 0 F-r1-4 chip 3 done 2527153 bar 4209285 items 2 chunks 432
+MB 4 2 0 F-r1-6 chip 3 done 3779530 bar 4300506 items 2 chunks 648
+MB 4 2 0 F-r1-8 chip 3 done 5036042 bar 5060362 items 2 chunks 864
+MB 4 2 0 F-tok chip 3 done 4588388 bar 4635351 items 1 chunks 810
+MB 4 2 1 P0 chip 3 done 4043675 bar 8061871 items 1 chunks 810
+MBCHK 4 2 1 P0 e 14 k 1 maxerr_x1e9 8058 PASS
+MB 4 2 1 P1 chip 3 done 4309003 bar 5925350 items 2 chunks 864
+MBCHK 4 2 1 P1 e 14 k 1 maxerr_x1e9 8058 PASS
+MB 4 2 1 P1a chip 3 done 4304667 bar 5945773 items 2 chunks 864
+MBCHK 4 2 1 P1a e 14 k 1 maxerr_x1e9 8058 PASS
+MB 4 2 1 P2 chip 3 done 4567865 bar 5720566 items 2 chunks 918
+MBCHK 4 2 1 P2 e 14 k 1 maxerr_x1e9 8058 PASS
+MB 4 2 1 F-r1-2 chip 3 done 4016980 bar 7215418 items 1 chunks 810
+MBCHK 4 2 1 F-r1-2 e 14 k 1 maxerr_x1e9 8058 PASS
+MB 4 2 1 F-r1-4 chip 3 done 4012784 bar 6425920 items 1 chunks 810
+MBCHK 4 2 1 F-r1-4 e 14 k 1 maxerr_x1e9 8058 PASS
+MB 4 2 1 F-r1-6 chip 3 done 4009326 bar 6587404 items 1 chunks 810
+MBCHK 4 2 1 F-r1-6 e 14 k 1 maxerr_x1e9 8058 PASS
+MB 4 2 1 F-r1-8 chip 3 done 4010903 bar 7418604 items 1 chunks 810
+MBCHK 4 2 1 F-r1-8 e 14 k 1 maxerr_x1e9 8058 PASS
+MB 4 2 1 F-tok chip 3 done 4013840 bar 8011327 items 1 chunks 810
+MBCHK 4 2 1 F-tok e 14 k 1 maxerr_x1e9 8058 PASS
+MB 4 2 2 P0 chip 3 done 1173 bar 12296122 items 0 chunks 0
+MB 4 2 2 P1 chip 3 done 4114449 bar 6837681 items 1 chunks 540
+MB 4 2 2 P1a chip 3 done 4628970 bar 6965532 items 2 chunks 810
+MB 4 2 2 P2 chip 3 done 4668970 bar 6678114 items 2 chunks 810
+MB 4 2 2 F-r1-2 chip 3 done 791256 bar 10720055 items 1 chunks 108
+MB 4 2 2 F-r1-4 chip 3 done 1667313 bar 9185965 items 1 chunks 216
+MB 4 2 2 F-r1-6 chip 3 done 2492560 bar 7658082 items 1 chunks 324
+MB 4 2 2 F-r1-8 chip 3 done 3314304 bar 7455871 items 1 chunks 432
+MB 4 2 2 F-tok chip 3 done 1058 bar 12303093 items 0 chunks 0
+MB 4 2 3 P0 chip 3 done 969 bar 8130297 items 0 chunks 0
+MB 4 2 3 P1 chip 3 done 1264 bar 5974728 items 0 chunks 0
+MB 4 2 3 P1a chip 3 done 1163 bar 6008770 items 0 chunks 0
+MB 4 2 3 P2 chip 3 done 2657624 bar 6043277 items 1 chunks 486
+MB 4 2 3 F-r1-2 chip 3 done 1157 bar 7132428 items 0 chunks 0
+MB 4 2 3 F-r1-4 chip 3 done 909 bar 6620101 items 0 chunks 0
+MB 4 2 3 F-r1-6 chip 3 done 1057 bar 7522164 items 0 chunks 0
+MB 4 2 3 F-r1-8 chip 3 done 1008 bar 8619394 items 0 chunks 0
+MB 4 2 3 F-tok chip 3 done 996 bar 8139952 items 0 chunks 0
+MB 4 4 0 P0 chip 3 done 5455754 bar 9596981 items 1 chunks 810
+MBCHK 4 4 0 P0 e 14 k 2 maxerr_x1e9 6158 PASS
+MB 4 4 0 P1 chip 3 done 5328687 bar 6651068 items 2 chunks 756
+MBCHK 4 4 0 P1 e 14 k 2 maxerr_x1e9 9238 PASS
+MB 4 4 0 P1a chip 3 done 4973120 bar 6771314 items 2 chunks 702
+MBCHK 4 4 0 P1a e 14 k 2 maxerr_x1e9 6158 PASS
+MB 4 4 0 P2 chip 3 done 6107679 bar 7271830 items 2 chunks 864
+MBCHK 4 4 0 P2 e 14 k 2 maxerr_x1e9 7185 PASS
+MB 4 4 0 F-r1-2 chip 3 done 6409049 bar 8602179 items 2 chunks 918
+MBCHK 4 4 0 F-r1-2 e 14 k 2 maxerr_x1e9 6158 PASS
+MB 4 4 0 F-r1-4 chip 3 done 7354679 bar 7566473 items 2 chunks 1026
+MBCHK 4 4 0 F-r1-4 e 14 k 2 maxerr_x1e9 6158 PASS
+MB 4 4 0 F-r1-6 chip 3 done 5458173 bar 8047545 items 1 chunks 810
+MBCHK 4 4 0 F-r1-6 e 14 k 2 maxerr_x1e9 6158 PASS
+MB 4 4 0 F-r1-8 chip 3 done 5451708 bar 8546735 items 1 chunks 810
+MBCHK 4 4 0 F-r1-8 e 14 k 2 maxerr_x1e9 6158 PASS
+MB 4 4 0 F-tok chip 3 done 5440986 bar 9763482 items 1 chunks 810
+MBCHK 4 4 0 F-tok e 14 k 2 maxerr_x1e9 6158 PASS
+MB 4 4 1 P0 chip 3 done 5447675 bar 16195803 items 1 chunks 810
+MBCHK 4 4 1 P0 e 14 k 2 maxerr_x1e9 5522 PASS
+MB 4 4 1 P1 chip 3 done 5439355 bar 9847204 items 1 chunks 810
+MBCHK 4 4 1 P1 e 14 k 2 maxerr_x1e9 5522 PASS
+MB 4 4 1 P1a chip 3 done 5440501 bar 9977486 items 1 chunks 810
+MBCHK 4 4 1 P1a e 14 k 2 maxerr_x1e9 5522 PASS
+MB 4 4 1 P2 chip 3 done 5442773 bar 10062866 items 1 chunks 810
+MBCHK 4 4 1 P2 e 14 k 2 maxerr_x1e9 5522 PASS
+MB 4 4 1 F-r1-2 chip 3 done 5442085 bar 14341722 items 1 chunks 810
+MBCHK 4 4 1 F-r1-2 e 14 k 2 maxerr_x1e9 5522 PASS
+MB 4 4 1 F-r1-4 chip 3 done 5435314 bar 12565020 items 1 chunks 810
+MBCHK 4 4 1 F-r1-4 e 14 k 2 maxerr_x1e9 5522 PASS
+MB 4 4 1 F-r1-6 chip 3 done 5433289 bar 11374453 items 1 chunks 810
+MBCHK 4 4 1 F-r1-6 e 14 k 2 maxerr_x1e9 5522 PASS
+MB 4 4 1 F-r1-8 chip 3 done 5439345 bar 12153470 items 1 chunks 810
+MBCHK 4 4 1 F-r1-8 e 14 k 2 maxerr_x1e9 5522 PASS
+MB 4 4 1 F-tok chip 3 done 5440081 bar 16133018 items 1 chunks 810
+MBCHK 4 4 1 F-tok e 14 k 2 maxerr_x1e9 5522 PASS
+MB 4 4 2 P0 chip 3 done 5441033 bar 12282548 items 1 chunks 810
+MBCHK 4 4 2 P0 e 14 k 2 maxerr_x1e9 9573 PASS
+MB 4 4 2 P1 chip 3 done 6915672 bar 7667785 items 2 chunks 1026
+MBCHK 4 4 2 P1 e 14 k 2 maxerr_x1e9 9573 PASS
+MB 4 4 2 P1a chip 3 done 5695294 bar 7659265 items 2 chunks 810
+MBCHK 4 4 2 P1a e 14 k 2 maxerr_x1e9 9190 PASS
+MB 4 4 2 P2 chip 3 done 7015996 bar 7469108 items 2 chunks 1026
+MBCHK 4 4 2 P2 e 14 k 2 maxerr_x1e9 9573 PASS
+MB 4 4 2 F-r1-2 chip 3 done 6409314 bar 10736467 items 2 chunks 918
+MBCHK 4 4 2 F-r1-2 e 14 k 2 maxerr_x1e9 9573 PASS
+MB 4 4 2 F-r1-4 chip 3 done 7116902 bar 9498959 items 2 chunks 1026
+MBCHK 4 4 2 F-r1-4 e 14 k 2 maxerr_x1e9 9573 PASS
+MB 4 4 2 F-r1-6 chip 3 done 7949655 bar 8224139 items 2 chunks 1134
+MBCHK 4 4 2 F-r1-6 e 14 k 2 maxerr_x1e9 9573 PASS
+MB 4 4 2 F-r1-8 chip 3 done 8819405 bar 9180017 items 2 chunks 1242
+MBCHK 4 4 2 F-r1-8 e 14 k 2 maxerr_x1e9 9573 PASS
+MB 4 4 2 F-tok chip 3 done 5460637 bar 12254067 items 1 chunks 810
+MBCHK 4 4 2 F-tok e 14 k 2 maxerr_x1e9 9573 PASS
+MB 4 4 3 P0 chip 3 done 4029506 bar 12119843 items 1 chunks 810
+MBCHK 4 4 3 P0 e 14 k 1 maxerr_x1e9 3260 PASS
+MB 4 4 3 P1 chip 3 done 4022321 bar 9160962 items 1 chunks 810
+MBCHK 4 4 3 P1 e 14 k 1 maxerr_x1e9 3260 PASS
+MB 4 4 3 P1a chip 3 done 4014963 bar 9592672 items 1 chunks 810
+MBCHK 4 4 3 P1a e 14 k 1 maxerr_x1e9 3260 PASS
+MB 4 4 3 P2 chip 3 done 4014341 bar 9100285 items 1 chunks 810
+MBCHK 4 4 3 P2 e 14 k 1 maxerr_x1e9 3260 PASS
+MB 4 4 3 F-r1-2 chip 3 done 4951043 bar 10566132 items 2 chunks 918
+MBCHK 4 4 3 F-r1-2 e 14 k 1 maxerr_x1e9 3260 PASS
+MB 4 4 3 F-r1-4 chip 3 done 5890459 bar 9277255 items 2 chunks 1026
+MBCHK 4 4 3 F-r1-4 e 14 k 1 maxerr_x1e9 3260 PASS
+MB 4 4 3 F-r1-6 chip 3 done 6800006 bar 9920589 items 2 chunks 1134
+MBCHK 4 4 3 F-r1-6 e 14 k 1 maxerr_x1e9 3260 PASS
+MB 4 4 3 F-r1-8 chip 3 done 7725726 bar 11069659 items 2 chunks 1242
+MBCHK 4 4 3 F-r1-8 e 14 k 1 maxerr_x1e9 3260 PASS
+MB 4 4 3 F-tok chip 3 done 8230798 bar 13334227 items 2 chunks 1620
+MBCHK 4 4 3 F-tok e 14 k 1 maxerr_x1e9 3260 PASS
+MB 4 8 0 P0 chip 3 done 10004713 bar 13567640 items 1 chunks 810
+MBCHK 4 8 0 P0 e 14 k 5 maxerr_x1e9 8244 PASS
+MB 4 8 0 P1 chip 3 done 10084004 bar 11814001 items 1 chunks 810
+MBCHK 4 8 0 P1 e 14 k 5 maxerr_x1e9 8244 PASS
+MB 4 8 0 P1a chip 3 done 10030149 bar 11826858 items 1 chunks 810
+MBCHK 4 8 0 P1a e 14 k 5 maxerr_x1e9 8244 PASS
+MB 4 8 0 P2 chip 3 done 10074949 bar 11818514 items 1 chunks 810
+MBCHK 4 8 0 P2 e 14 k 5 maxerr_x1e9 8244 PASS
+MB 4 8 0 F-r1-2 chip 3 done 10140920 bar 11948122 items 2 chunks 810
+MBCHK 4 8 0 F-r1-2 e 14 k 5 maxerr_x1e9 9618 PASS
+MB 4 8 0 F-r1-4 chip 3 done 10587144 bar 13666089 items 3 chunks 1026
+MBCHK 4 8 0 F-r1-4 e 14 k 5 maxerr_x1e9 8244 PASS
+MB 4 8 0 F-r1-6 chip 3 done 10832826 bar 15371833 items 3 chunks 1134
+MBCHK 4 8 0 F-r1-6 e 14 k 5 maxerr_x1e9 5496 PASS
+MB 4 8 0 F-r1-8 chip 3 done 11056016 bar 17078087 items 3 chunks 1242
+MBCHK 4 8 0 F-r1-8 e 14 k 5 maxerr_x1e9 8244 PASS
+MB 4 8 0 F-tok chip 3 done 11417320 bar 17722748 items 2 chunks 1620
+MBCHK 4 8 0 F-tok e 14 k 5 maxerr_x1e9 8244 PASS
+MB 4 8 1 P0 chip 3 done 7003855 bar 19092112 items 1 chunks 810
+MBCHK 4 8 1 P0 e 14 k 3 maxerr_x1e9 6261 PASS
+MB 4 8 1 P1 chip 3 done 6984264 bar 13462603 items 1 chunks 810
+MBCHK 4 8 1 P1 e 14 k 3 maxerr_x1e9 6261 PASS
+MB 4 8 1 P1a chip 3 done 6962426 bar 13943186 items 1 chunks 810
+MBCHK 4 8 1 P1a e 14 k 3 maxerr_x1e9 6261 PASS
+MB 4 8 1 P2 chip 3 done 6955424 bar 13468495 items 1 chunks 810
+MBCHK 4 8 1 P2 e 14 k 3 maxerr_x1e9 6261 PASS
+MB 4 8 1 F-r1-2 chip 3 done 6951149 bar 17131140 items 1 chunks 810
+MBCHK 4 8 1 F-r1-2 e 14 k 3 maxerr_x1e9 6261 PASS
+MB 4 8 1 F-r1-4 chip 3 done 6948742 bar 15039734 items 1 chunks 810
+MBCHK 4 8 1 F-r1-4 e 14 k 3 maxerr_x1e9 6261 PASS
+MB 4 8 1 F-r1-6 chip 3 done 6954924 bar 14982343 items 1 chunks 810
+MBCHK 4 8 1 F-r1-6 e 14 k 3 maxerr_x1e9 6261 PASS
+MB 4 8 1 F-r1-8 chip 3 done 6941017 bar 16611527 items 1 chunks 810
+MBCHK 4 8 1 F-r1-8 e 14 k 3 maxerr_x1e9 6261 PASS
+MB 4 8 1 F-tok chip 3 done 6947170 bar 18090234 items 1 chunks 810
+MBCHK 4 8 1 F-tok e 14 k 3 maxerr_x1e9 6261 PASS
+MB 4 8 2 P0 chip 3 done 18141655 bar 19177692 items 3 chunks 2430
+MBCHK 4 8 2 P0 e 11 k 1 maxerr_x1e9 3146 PASS
+MBCHK 4 8 2 P0 e 14 k 5 maxerr_x1e9 10537 PASS
+MBCHK 4 8 2 P0 e 29 k 1 maxerr_x1e9 4354 PASS
+MB 4 8 2 P1 chip 3 done 12865369 bar 13636558 items 3 chunks 1620
+MBCHK 4 8 2 P1 e 11 k 1 maxerr_x1e9 2655 PASS
+MBCHK 4 8 2 P1 e 14 k 5 maxerr_x1e9 10115 PASS
+MBCHK 4 8 2 P1 e 29 k 1 maxerr_x1e9 2939 PASS
+MB 4 8 2 P1a chip 3 done 13894369 bar 15146600 items 3 chunks 1890
+MBCHK 4 8 2 P1a e 11 k 1 maxerr_x1e9 2655 PASS
+MBCHK 4 8 2 P1a e 14 k 5 maxerr_x1e9 10115 PASS
+MBCHK 4 8 2 P1a e 29 k 1 maxerr_x1e9 4354 PASS
+MB 4 8 2 P2 chip 3 done 12888465 bar 13629491 items 3 chunks 1620
+MBCHK 4 8 2 P2 e 11 k 1 maxerr_x1e9 2655 PASS
+MBCHK 4 8 2 P2 e 14 k 5 maxerr_x1e9 10115 PASS
+MBCHK 4 8 2 P2 e 29 k 1 maxerr_x1e9 2939 PASS
+MB 4 8 2 F-r1-2 chip 3 done 15861244 bar 16759538 items 3 chunks 2106
+MBCHK 4 8 2 F-r1-2 e 11 k 1 maxerr_x1e9 3933 PASS
+MBCHK 4 8 2 F-r1-2 e 14 k 5 maxerr_x1e9 10115 PASS
+MBCHK 4 8 2 F-r1-2 e 29 k 1 maxerr_x1e9 5225 PASS
+MB 4 8 2 F-r1-4 chip 3 done 13406643 bar 15098510 items 3 chunks 1782
+MBCHK 4 8 2 F-r1-4 e 11 k 1 maxerr_x1e9 2753 PASS
+MBCHK 4 8 2 F-r1-4 e 14 k 5 maxerr_x1e9 11801 PASS
+MBCHK 4 8 2 F-r1-4 e 29 k 1 maxerr_x1e9 3483 PASS
+MB 4 8 2 F-r1-6 chip 3 done 13506179 bar 17279719 items 4 chunks 1782
+MBCHK 4 8 2 F-r1-6 e 11 k 1 maxerr_x1e9 2163 PASS
+MBCHK 4 8 2 F-r1-6 e 14 k 5 maxerr_x1e9 10537 PASS
+MBCHK 4 8 2 F-r1-6 e 29 k 1 maxerr_x1e9 3701 PASS
+MB 4 8 2 F-r1-8 chip 3 done 15212555 bar 19801060 items 5 chunks 1998
+MBCHK 4 8 2 F-r1-8 e 11 k 1 maxerr_x1e9 2753 PASS
+MBCHK 4 8 2 F-r1-8 e 14 k 5 maxerr_x1e9 12644 PASS
+MBCHK 4 8 2 F-r1-8 e 29 k 1 maxerr_x1e9 6096 PASS
+MB 4 8 2 F-tok chip 3 done 15251370 bar 18005897 items 3 chunks 2430
+MBCHK 4 8 2 F-tok e 11 k 1 maxerr_x1e9 3146 PASS
+MBCHK 4 8 2 F-tok e 14 k 5 maxerr_x1e9 10537 PASS
+MBCHK 4 8 2 F-tok e 29 k 1 maxerr_x1e9 4354 PASS
+MB 4 8 3 P0 chip 3 done 8545019 bar 16144032 items 1 chunks 810
+MBCHK 4 8 3 P0 e 14 k 4 maxerr_x1e9 12530 PASS
+MB 4 8 3 P1 chip 3 done 8415864 bar 12747100 items 2 chunks 702
+MBCHK 4 8 3 P1 e 14 k 4 maxerr_x1e9 10602 PASS
+MB 4 8 3 P1a chip 3 done 8549983 bar 13890051 items 1 chunks 810
+MBCHK 4 8 3 P1a e 14 k 4 maxerr_x1e9 12530 PASS
+MB 4 8 3 P2 chip 3 done 8432476 bar 12561504 items 2 chunks 702
+MBCHK 4 8 3 P2 e 14 k 4 maxerr_x1e9 10602 PASS
+MB 4 8 3 F-r1-2 chip 3 done 8558049 bar 14305243 items 1 chunks 810
+MBCHK 4 8 3 F-r1-2 e 14 k 4 maxerr_x1e9 12530 PASS
+MB 4 8 3 F-r1-4 chip 3 done 8556107 bar 13251629 items 1 chunks 810
+MBCHK 4 8 3 F-r1-4 e 14 k 4 maxerr_x1e9 12530 PASS
+MB 4 8 3 F-r1-6 chip 3 done 8557670 bar 14274853 items 1 chunks 810
+MBCHK 4 8 3 F-r1-6 e 14 k 4 maxerr_x1e9 12530 PASS
+MB 4 8 3 F-r1-8 chip 3 done 8543639 bar 15632746 items 1 chunks 810
+MBCHK 4 8 3 F-r1-8 e 14 k 4 maxerr_x1e9 12530 PASS
+MB 4 8 3 F-tok chip 3 done 8510294 bar 17886544 items 1 chunks 810
+MBCHK 4 8 3 F-tok e 14 k 4 maxerr_x1e9 12530 PASS
+MB 15 2 0 P0 chip 3 done 8089192 bar 8095742 items 2 chunks 1620
+MBCHK 15 2 0 P0 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 2 0 P0 e 24 k 1 maxerr_x1e9 2996 PASS
+MB 15 2 0 P1 chip 3 done 5060174 bar 5722322 items 2 chunks 972
+MBCHK 15 2 0 P1 e 19 k 1 maxerr_x1e9 2688 PASS
+MBCHK 15 2 0 P1 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 2 0 P1a chip 3 done 5997312 bar 6140875 items 4 chunks 1080
+MBCHK 15 2 0 P1a e 19 k 1 maxerr_x1e9 3024 PASS
+MBCHK 15 2 0 P1a e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 2 0 P2 chip 3 done 4992959 bar 5669833 items 2 chunks 972
+MBCHK 15 2 0 P2 e 19 k 1 maxerr_x1e9 2688 PASS
+MBCHK 15 2 0 P2 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 2 0 F-r1-2 chip 3 done 7052207 bar 7056143 items 2 chunks 1404
+MBCHK 15 2 0 F-r1-2 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 2 0 F-r1-2 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 2 0 F-r1-4 chip 3 done 6022939 bar 6556385 items 2 chunks 1188
+MBCHK 15 2 0 F-r1-4 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 2 0 F-r1-4 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 2 0 F-r1-6 chip 3 done 5636948 bar 7396167 items 2 chunks 972
+MBCHK 15 2 0 F-r1-6 e 19 k 1 maxerr_x1e9 2688 PASS
+MBCHK 15 2 0 F-r1-6 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 2 0 F-r1-8 chip 3 done 4872097 bar 7146795 items 2 chunks 756
+MBCHK 15 2 0 F-r1-8 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 2 0 F-r1-8 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 2 0 F-tok chip 3 done 8039090 bar 8042982 items 2 chunks 1620
+MBCHK 15 2 0 F-tok e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 2 0 F-tok e 24 k 1 maxerr_x1e9 2996 PASS
+MB 15 2 1 P0 chip 3 done 4022956 bar 5461350 items 1 chunks 810
+MBCHK 15 2 1 P0 e 24 k 1 maxerr_x1e9 4793 PASS
+MB 15 2 1 P1 chip 3 done 4561040 bar 4564829 items 2 chunks 864
+MBCHK 15 2 1 P1 e 24 k 1 maxerr_x1e9 5752 PASS
+MB 15 2 1 P1a chip 3 done 4674300 bar 4678093 items 2 chunks 864
+MBCHK 15 2 1 P1a e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 2 1 P2 chip 3 done 4300612 bar 4550960 items 2 chunks 810
+MBCHK 15 2 1 P2 e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 2 1 F-r1-2 chip 3 done 4243530 bar 4748975 items 2 chunks 810
+MBCHK 15 2 1 F-r1-2 e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 2 1 F-r1-4 chip 3 done 4436081 bar 5306678 items 2 chunks 810
+MBCHK 15 2 1 F-r1-4 e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 2 1 F-r1-6 chip 3 done 4628443 bar 5938687 items 2 chunks 810
+MBCHK 15 2 1 F-r1-6 e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 2 1 F-r1-8 chip 3 done 4811154 bar 6424063 items 2 chunks 810
+MBCHK 15 2 1 F-r1-8 e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 2 1 F-tok chip 3 done 8628185 bar 8632114 items 2 chunks 1620
+MBCHK 15 2 1 F-tok e 24 k 1 maxerr_x1e9 4793 PASS
+MB 15 2 2 P0 chip 3 done 5457896 bar 5475954 items 1 chunks 810
+MBCHK 15 2 2 P0 e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 2 2 P1 chip 3 done 2946275 bar 3400652 items 1 chunks 432
+MBCHK 15 2 2 P1 e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 2 2 P1a chip 3 done 2953582 bar 3585335 items 1 chunks 432
+MBCHK 15 2 2 P1a e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 2 2 P2 chip 3 done 2965780 bar 3517120 items 1 chunks 432
+MBCHK 15 2 2 P2 e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 2 2 F-r1-2 chip 3 done 4748893 bar 4798546 items 1 chunks 702
+MBCHK 15 2 2 F-r1-2 e 24 k 2 maxerr_x1e9 4586 PASS
+MB 15 2 2 F-r1-4 chip 3 done 4052763 bar 4065013 items 1 chunks 594
+MBCHK 15 2 2 F-r1-4 e 24 k 2 maxerr_x1e9 5503 PASS
+MB 15 2 2 F-r1-6 chip 3 done 3312174 bar 4108128 items 1 chunks 486
+MBCHK 15 2 2 F-r1-6 e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 2 2 F-r1-8 chip 3 done 2963508 bar 5318903 items 1 chunks 378
+MBCHK 15 2 2 F-r1-8 e 24 k 2 maxerr_x1e9 8255 PASS
+MB 15 2 2 F-tok chip 3 done 4633568 bar 4645058 items 1 chunks 810
+MBCHK 15 2 2 F-tok e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 2 3 P0 chip 3 done 4029386 bar 5465323 items 1 chunks 810
+MBCHK 15 2 3 P0 e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 2 3 P1 chip 3 done 3945452 bar 4148152 items 2 chunks 756
+MBCHK 15 2 3 P1 e 24 k 1 maxerr_x1e9 2192 PASS
+MB 15 2 3 P1a chip 3 done 4456000 bar 4459691 items 2 chunks 864
+MBCHK 15 2 3 P1a e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 2 3 P2 chip 3 done 4033597 bar 4373940 items 1 chunks 810
+MBCHK 15 2 3 P2 e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 2 3 F-r1-2 chip 3 done 4245703 bar 4785243 items 2 chunks 810
+MBCHK 15 2 3 F-r1-2 e 24 k 1 maxerr_x1e9 2192 PASS
+MB 15 2 3 F-r1-4 chip 3 done 4440047 bar 4443850 items 2 chunks 810
+MBCHK 15 2 3 F-r1-4 e 24 k 1 maxerr_x1e9 1096 PASS
+MB 15 2 3 F-r1-6 chip 3 done 4291321 bar 5534172 items 2 chunks 810
+MBCHK 15 2 3 F-r1-6 e 24 k 1 maxerr_x1e9 2192 PASS
+MB 15 2 3 F-r1-8 chip 3 done 4309863 bar 5518014 items 2 chunks 810
+MBCHK 15 2 3 F-r1-8 e 24 k 1 maxerr_x1e9 3288 PASS
+MB 15 2 3 F-tok chip 3 done 8647999 bar 8651801 items 2 chunks 1620
+MBCHK 15 2 3 F-tok e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 4 0 P0 chip 3 done 8063902 bar 8067627 items 2 chunks 1620
+MBCHK 15 4 0 P0 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 4 0 P0 e 24 k 1 maxerr_x1e9 2996 PASS
+MB 15 4 0 P1 chip 3 done 7444016 bar 7496940 items 3 chunks 1458
+MBCHK 15 4 0 P1 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 4 0 P1 e 24 k 1 maxerr_x1e9 2996 PASS
+MB 15 4 0 P1a chip 3 done 7709282 bar 7817099 items 3 chunks 1512
+MBCHK 15 4 0 P1a e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 4 0 P1a e 24 k 1 maxerr_x1e9 2996 PASS
+MB 15 4 0 P2 chip 3 done 7726834 bar 7730798 items 3 chunks 1512
+MBCHK 15 4 0 P2 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 4 0 P2 e 24 k 1 maxerr_x1e9 2996 PASS
+MB 15 4 0 F-r1-2 chip 3 done 7070519 bar 7977401 items 2 chunks 1404
+MBCHK 15 4 0 F-r1-2 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 4 0 F-r1-2 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 4 0 F-r1-4 chip 3 done 6070222 bar 8015247 items 2 chunks 1188
+MBCHK 15 4 0 F-r1-4 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 4 0 F-r1-4 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 4 0 F-r1-6 chip 3 done 5119852 bar 9312788 items 2 chunks 972
+MBCHK 15 4 0 F-r1-6 e 19 k 1 maxerr_x1e9 2688 PASS
+MBCHK 15 4 0 F-r1-6 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 4 0 F-r1-8 chip 3 done 4859581 bar 10788969 items 2 chunks 756
+MBCHK 15 4 0 F-r1-8 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 4 0 F-r1-8 e 24 k 1 maxerr_x1e9 1997 PASS
+MB 15 4 0 F-tok chip 3 done 8052393 bar 12253187 items 2 chunks 1620
+MBCHK 15 4 0 F-tok e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 4 0 F-tok e 24 k 1 maxerr_x1e9 2996 PASS
+MB 15 4 1 P0 chip 3 done 8071122 bar 9580175 items 2 chunks 1620
+MBCHK 15 4 1 P0 e 8 k 1 maxerr_x1e9 1872 PASS
+MBCHK 15 4 1 P0 e 24 k 1 maxerr_x1e9 4793 PASS
+MB 15 4 1 P1 chip 3 done 7040546 bar 7044532 items 2 chunks 1404
+MBCHK 15 4 1 P1 e 8 k 1 maxerr_x1e9 1440 PASS
+MBCHK 15 4 1 P1 e 24 k 1 maxerr_x1e9 4793 PASS
+MB 15 4 1 P1a chip 3 done 7316315 bar 7382736 items 2 chunks 1458
+MBCHK 15 4 1 P1a e 8 k 1 maxerr_x1e9 1440 PASS
+MBCHK 15 4 1 P1a e 24 k 1 maxerr_x1e9 4793 PASS
+MB 15 4 1 P2 chip 3 done 7021861 bar 7025782 items 2 chunks 1404
+MBCHK 15 4 1 P2 e 8 k 1 maxerr_x1e9 1440 PASS
+MBCHK 15 4 1 P2 e 24 k 1 maxerr_x1e9 4793 PASS
+MB 15 4 1 F-r1-2 chip 3 done 7053360 bar 8361491 items 2 chunks 1404
+MBCHK 15 4 1 F-r1-2 e 8 k 1 maxerr_x1e9 1440 PASS
+MBCHK 15 4 1 F-r1-2 e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 4 1 F-r1-4 chip 3 done 6059625 bar 9251276 items 2 chunks 1188
+MBCHK 15 4 1 F-r1-4 e 8 k 1 maxerr_x1e9 1440 PASS
+MBCHK 15 4 1 F-r1-4 e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 4 1 F-r1-6 chip 3 done 5592376 bar 10986275 items 2 chunks 972
+MBCHK 15 4 1 F-r1-6 e 8 k 1 maxerr_x1e9 1728 PASS
+MBCHK 15 4 1 F-r1-6 e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 4 1 F-r1-8 chip 3 done 5658345 bar 11042767 items 2 chunks 756
+MBCHK 15 4 1 F-r1-8 e 8 k 1 maxerr_x1e9 1584 PASS
+MBCHK 15 4 1 F-r1-8 e 24 k 1 maxerr_x1e9 1917 PASS
+MB 15 4 1 F-tok chip 3 done 8048168 bar 9669082 items 2 chunks 1620
+MBCHK 15 4 1 F-tok e 8 k 1 maxerr_x1e9 1872 PASS
+MBCHK 15 4 1 F-tok e 24 k 1 maxerr_x1e9 4793 PASS
+MB 15 4 2 P0 chip 3 done 5462744 bar 7016729 items 1 chunks 810
+MBCHK 15 4 2 P0 e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 4 2 P1 chip 3 done 5462472 bar 6099072 items 1 chunks 810
+MBCHK 15 4 2 P1 e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 4 2 P1a chip 3 done 5464636 bar 6115351 items 1 chunks 810
+MBCHK 15 4 2 P1a e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 4 2 P2 chip 3 done 5456752 bar 6108415 items 1 chunks 810
+MBCHK 15 4 2 P2 e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 4 2 F-r1-2 chip 3 done 5505432 bar 6100901 items 2 chunks 810
+MBCHK 15 4 2 F-r1-2 e 24 k 2 maxerr_x1e9 4586 PASS
+MB 15 4 2 F-r1-4 chip 3 done 5514452 bar 6668695 items 2 chunks 810
+MBCHK 15 4 2 F-r1-4 e 24 k 2 maxerr_x1e9 5503 PASS
+MB 15 4 2 F-r1-6 chip 3 done 5508161 bar 6460309 items 2 chunks 810
+MBCHK 15 4 2 F-r1-6 e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 4 2 F-r1-8 chip 3 done 5499644 bar 6614935 items 2 chunks 810
+MBCHK 15 4 2 F-r1-8 e 24 k 2 maxerr_x1e9 8255 PASS
+MB 15 4 2 F-tok chip 3 done 8082730 bar 9619909 items 2 chunks 1620
+MBCHK 15 4 2 F-tok e 24 k 2 maxerr_x1e9 6421 PASS
+MB 15 4 3 P0 chip 3 done 4042440 bar 9599236 items 1 chunks 810
+MBCHK 15 4 3 P0 e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 4 3 P1 chip 3 done 5977367 bar 7570262 items 3 chunks 1080
+MBCHK 15 4 3 P1 e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 4 3 P1a chip 3 done 6441858 bar 7620633 items 3 chunks 1134
+MBCHK 15 4 3 P1a e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 4 3 P2 chip 3 done 6240796 bar 7229908 items 3 chunks 1134
+MBCHK 15 4 3 P2 e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 4 3 F-r1-2 chip 3 done 4968038 bar 8455780 items 2 chunks 918
+MBCHK 15 4 3 F-r1-2 e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 4 3 F-r1-4 chip 3 done 5887607 bar 8626164 items 2 chunks 1026
+MBCHK 15 4 3 F-r1-4 e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 4 3 F-r1-6 chip 3 done 6804765 bar 8895127 items 2 chunks 1134
+MBCHK 15 4 3 F-r1-6 e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 4 3 F-r1-8 chip 3 done 7713318 bar 9092902 items 2 chunks 1242
+MBCHK 15 4 3 F-r1-8 e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 4 3 F-tok chip 3 done 8208371 bar 12855032 items 2 chunks 1620
+MBCHK 15 4 3 F-tok e 24 k 1 maxerr_x1e9 5481 PASS
+MB 15 8 0 P0 chip 3 done 13588009 bar 15031682 items 3 chunks 2430
+MBCHK 15 8 0 P0 e 8 k 1 maxerr_x1e9 4352 PASS
+MBCHK 15 8 0 P0 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 8 0 P0 e 24 k 2 maxerr_x1e9 3777 PASS
+MB 15 8 0 P1 chip 3 done 12534162 bar 12538037 items 3 chunks 2214
+MBCHK 15 8 0 P1 e 8 k 1 maxerr_x1e9 4352 PASS
+MBCHK 15 8 0 P1 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 8 0 P1 e 24 k 2 maxerr_x1e9 3777 PASS
+MB 15 8 0 P1a chip 3 done 12059938 bar 12144773 items 3 chunks 2106
+MBCHK 15 8 0 P1a e 8 k 1 maxerr_x1e9 4352 PASS
+MBCHK 15 8 0 P1a e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 8 0 P1a e 24 k 2 maxerr_x1e9 3777 PASS
+MB 15 8 0 P2 chip 3 done 12576380 bar 12580344 items 3 chunks 2268
+MBCHK 15 8 0 P2 e 8 k 1 maxerr_x1e9 4352 PASS
+MBCHK 15 8 0 P2 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 8 0 P2 e 24 k 2 maxerr_x1e9 3777 PASS
+MB 15 8 0 F-r1-2 chip 3 done 12539764 bar 13157101 items 4 chunks 2214
+MBCHK 15 8 0 F-r1-2 e 8 k 1 maxerr_x1e9 4352 PASS
+MBCHK 15 8 0 F-r1-2 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 8 0 F-r1-2 e 24 k 2 maxerr_x1e9 1888 PASS
+MB 15 8 0 F-r1-4 chip 3 done 11943505 bar 14229261 items 4 chunks 1998
+MBCHK 15 8 0 F-r1-4 e 8 k 1 maxerr_x1e9 4352 PASS
+MBCHK 15 8 0 F-r1-4 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 8 0 F-r1-4 e 24 k 2 maxerr_x1e9 3777 PASS
+MB 15 8 0 F-r1-6 chip 3 done 11066747 bar 14759343 items 4 chunks 1782
+MBCHK 15 8 0 F-r1-6 e 8 k 1 maxerr_x1e9 4352 PASS
+MBCHK 15 8 0 F-r1-6 e 19 k 1 maxerr_x1e9 2688 PASS
+MBCHK 15 8 0 F-r1-6 e 24 k 2 maxerr_x1e9 3777 PASS
+MB 15 8 0 F-r1-8 chip 3 done 12510576 bar 16447566 items 5 chunks 1998
+MBCHK 15 8 0 F-r1-8 e 8 k 1 maxerr_x1e9 4352 PASS
+MBCHK 15 8 0 F-r1-8 e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 8 0 F-r1-8 e 24 k 2 maxerr_x1e9 2833 PASS
+MB 15 8 0 F-tok chip 3 done 12471686 bar 16476138 items 3 chunks 2430
+MBCHK 15 8 0 F-tok e 8 k 1 maxerr_x1e9 4352 PASS
+MBCHK 15 8 0 F-tok e 19 k 1 maxerr_x1e9 3360 PASS
+MBCHK 15 8 0 F-tok e 24 k 2 maxerr_x1e9 3777 PASS
+MB 15 8 1 P0 chip 3 done 13566003 bar 13569820 items 3 chunks 2430
+MBCHK 15 8 1 P0 e 8 k 1 maxerr_x1e9 1872 PASS
+MBCHK 15 8 1 P0 e 13 k 1 maxerr_x1e9 5100 PASS
+MBCHK 15 8 1 P0 e 24 k 2 maxerr_x1e9 4403 PASS
+MB 15 8 1 P1 chip 3 done 10770240 bar 11018419 items 3 chunks 1998
+MBCHK 15 8 1 P1 e 8 k 1 maxerr_x1e9 1872 PASS
+MBCHK 15 8 1 P1 e 13 k 1 maxerr_x1e9 5100 PASS
+MBCHK 15 8 1 P1 e 24 k 2 maxerr_x1e9 5284 PASS
+MB 15 8 1 P1a chip 3 done 11096679 bar 11107275 items 3 chunks 2052
+MBCHK 15 8 1 P1a e 8 k 1 maxerr_x1e9 1872 PASS
+MBCHK 15 8 1 P1a e 13 k 1 maxerr_x1e9 5100 PASS
+MBCHK 15 8 1 P1a e 24 k 2 maxerr_x1e9 3522 PASS
+MB 15 8 1 P2 chip 3 done 10741603 bar 11021719 items 3 chunks 1998
+MBCHK 15 8 1 P2 e 8 k 1 maxerr_x1e9 1872 PASS
+MBCHK 15 8 1 P2 e 13 k 1 maxerr_x1e9 5100 PASS
+MBCHK 15 8 1 P2 e 24 k 2 maxerr_x1e9 5284 PASS
+MB 15 8 1 F-r1-2 chip 3 done 11894647 bar 11898518 items 3 chunks 2106
+MBCHK 15 8 1 F-r1-2 e 8 k 1 maxerr_x1e9 1440 PASS
+MBCHK 15 8 1 F-r1-2 e 13 k 1 maxerr_x1e9 3825 PASS
+MBCHK 15 8 1 F-r1-2 e 24 k 2 maxerr_x1e9 1761 PASS
+MB 15 8 1 F-r1-4 chip 3 done 10508365 bar 13032798 items 3 chunks 1782
+MBCHK 15 8 1 F-r1-4 e 8 k 1 maxerr_x1e9 1440 PASS
+MBCHK 15 8 1 F-r1-4 e 13 k 1 maxerr_x1e9 5100 PASS
+MBCHK 15 8 1 F-r1-4 e 24 k 2 maxerr_x1e9 3522 PASS
+MB 15 8 1 F-r1-6 chip 3 done 8410218 bar 15025446 items 3 chunks 1458
+MBCHK 15 8 1 F-r1-6 e 8 k 1 maxerr_x1e9 1728 PASS
+MBCHK 15 8 1 F-r1-6 e 13 k 1 maxerr_x1e9 3825 PASS
+MBCHK 15 8 1 F-r1-6 e 24 k 2 maxerr_x1e9 1761 PASS
+MB 15 8 1 F-r1-8 chip 3 done 7530635 bar 17011763 items 3 chunks 1134
+MBCHK 15 8 1 F-r1-8 e 8 k 1 maxerr_x1e9 1584 PASS
+MBCHK 15 8 1 F-r1-8 e 13 k 1 maxerr_x1e9 3825 PASS
+MBCHK 15 8 1 F-r1-8 e 24 k 2 maxerr_x1e9 5284 PASS
+MB 15 8 1 F-tok chip 3 done 12474975 bar 16833448 items 3 chunks 2430
+MBCHK 15 8 1 F-tok e 8 k 1 maxerr_x1e9 1872 PASS
+MBCHK 15 8 1 F-tok e 13 k 1 maxerr_x1e9 5100 PASS
+MBCHK 15 8 1 F-tok e 24 k 2 maxerr_x1e9 4403 PASS
+MB 15 8 2 P0 chip 3 done 6974630 bar 14093813 items 1 chunks 810
+MBCHK 15 8 2 P0 e 24 k 3 maxerr_x1e9 6535 PASS
+MB 15 8 2 P1 chip 3 done 9574061 bar 10641767 items 3 chunks 1080
+MBCHK 15 8 2 P1 e 24 k 3 maxerr_x1e9 5601 PASS
+MB 15 8 2 P1a chip 3 done 10121905 bar 10809076 items 3 chunks 1188
+MBCHK 15 8 2 P1a e 24 k 3 maxerr_x1e9 5601 PASS
+MB 15 8 2 P2 chip 3 done 9586016 bar 10369957 items 3 chunks 1080
+MBCHK 15 8 2 P2 e 24 k 3 maxerr_x1e9 5601 PASS
+MB 15 8 2 F-r1-2 chip 3 done 8877138 bar 12277215 items 3 chunks 1026
+MBCHK 15 8 2 F-r1-2 e 24 k 3 maxerr_x1e9 6535 PASS
+MB 15 8 2 F-r1-4 chip 3 done 10708826 bar 12297330 items 3 chunks 1242
+MBCHK 15 8 2 F-r1-4 e 24 k 3 maxerr_x1e9 6535 PASS
+MB 15 8 2 F-r1-6 chip 3 done 12584726 bar 12588525 items 3 chunks 1458
+MBCHK 15 8 2 F-r1-6 e 24 k 3 maxerr_x1e9 6535 PASS
+MB 15 8 2 F-r1-8 chip 3 done 12293591 bar 13317206 items 2 chunks 1242
+MBCHK 15 8 2 F-r1-8 e 24 k 3 maxerr_x1e9 6535 PASS
+MB 15 8 2 F-tok chip 3 done 12382766 bar 17381283 items 2 chunks 1620
+MBCHK 15 8 2 F-tok e 24 k 3 maxerr_x1e9 6535 PASS
+MB 15 8 3 P0 chip 3 done 6973007 bar 13719637 items 1 chunks 810
+MBCHK 15 8 3 P0 e 24 k 3 maxerr_x1e9 5854 PASS
+MB 15 8 3 P1 chip 3 done 9290934 bar 12153678 items 2 chunks 972
+MBCHK 15 8 3 P1 e 24 k 3 maxerr_x1e9 5854 PASS
+MB 15 8 3 P1a chip 3 done 9288805 bar 12401731 items 2 chunks 972
+MBCHK 15 8 3 P1a e 24 k 3 maxerr_x1e9 5854 PASS
+MB 15 8 3 P2 chip 3 done 9328888 bar 12327986 items 2 chunks 972
+MBCHK 15 8 3 P2 e 24 k 3 maxerr_x1e9 5854 PASS
+MB 15 8 3 F-r1-2 chip 3 done 8546949 bar 12968680 items 2 chunks 918
+MBCHK 15 8 3 F-r1-2 e 24 k 3 maxerr_x1e9 5854 PASS
+MB 15 8 3 F-r1-4 chip 3 done 10118183 bar 13178968 items 2 chunks 1026
+MBCHK 15 8 3 F-r1-4 e 24 k 3 maxerr_x1e9 5854 PASS
+MB 15 8 3 F-r1-6 chip 3 done 7012403 bar 13275313 items 1 chunks 810
+MBCHK 15 8 3 F-r1-6 e 24 k 3 maxerr_x1e9 5854 PASS
+MB 15 8 3 F-r1-8 chip 3 done 6951767 bar 14869400 items 1 chunks 810
+MBCHK 15 8 3 F-r1-8 e 24 k 3 maxerr_x1e9 5854 PASS
+MB 15 8 3 F-tok chip 3 done 6964355 bar 16496674 items 1 chunks 810
+MBCHK 15 8 3 F-tok e 24 k 3 maxerr_x1e9 5854 PASS
+MB done checks 378 fails 0
+
+Simulation complete.
+*** PASSED *** after 3754967042 cycles
+
+Emulation Performance Summary
+------------------------------
+Wallclock Time Elapsed: 5591.9 s
+Host Frequency: 35.000 MHz
+Target Cycles Emulated: 3754967042
+Effective Target Frequency: 671.501 KHz
+FMR: 52.12
+Note: The latter three figures are based on the fastest target clock.
+
+Script done on 2026-11-13 15:46:47+00:00 [COMMAND_EXIT_CODE="0"]

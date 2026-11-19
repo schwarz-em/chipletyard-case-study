@@ -1,0 +1,66 @@
+/scratch/schwarzem/case-study-release/moe-balance/raw/phase4run-L83: L83, 324 plan-steps, 3078 checks, 63 FAIL
+   MBCHK 4 2 2 P0 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 P1 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 P1a e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 P2 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-2 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-4 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-6 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-8 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-tok e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 4 2 P0 e 21 k 3 maxerr_x1e9 2505066 FAIL
+/scratch/schwarzem/case-study-release/moe-balance/raw/phase4run-L160: L160, 216 plan-steps, 1683 checks, 36 FAIL
+   MBCHK 4 2 2 P0 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 P1 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 P1a e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 P2 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-2 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-4 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-6 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-8 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-tok e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 4 2 P0 e 21 k 3 maxerr_x1e9 2505066 FAIL
+/scratch/schwarzem/case-study-release/moe-balance/raw/phase4run-L300: L300, 216 plan-steps, 1683 checks, 36 FAIL
+   MBCHK 4 2 2 P0 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 P1 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 P1a e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 P2 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-2 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-4 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-6 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-r1-8 e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 2 2 F-tok e 21 k 1 maxerr_x1e9 3932490 FAIL
+   MBCHK 4 4 2 P0 e 21 k 3 maxerr_x1e9 2505066 FAIL
+
+| L | B | plan | meas / P0 | decision vs best fixed | vs best executed | P2-model err | P1a-model err |
+|---|---|---|---|---|---|---|---|
+| 83 | 2 | P0 | 1.000 | 1.278 | 1.435 | +12.4% | -20.8% |
+| 83 | 2 | P1 | 0.717 | 0.905 | 1.012 | +14.0% | -24.5% |
+| 83 | 2 | P1a | 0.733 | 0.926 | 1.036 | +10.7% | -28.8% |
+| 83 | 2 | P2 | 0.716 | 0.903 | 1.010 | +8.7% | -23.7% |
+| 83 | 4 | P0 | 1.000 | 1.211 | 1.349 | +13.5% | -19.0% |
+| 83 | 4 | P1 | 0.758 | 0.908 | 1.009 | +12.0% | -19.5% |
+| 83 | 4 | P1a | 0.775 | 0.927 | 1.030 | +11.7% | -23.2% |
+| 83 | 4 | P2 | 0.762 | 0.913 | 1.014 | +9.6% | -19.9% |
+| 83 | 8 | P0 | 1.000 | 1.187 | 1.298 | +17.4% | -16.2% |
+| 83 | 8 | P1 | 0.784 | 0.927 | 1.011 | +16.0% | -16.1% |
+| 83 | 8 | P1a | 0.800 | 0.945 | 1.031 | +15.0% | -19.0% |
+| 83 | 8 | P2 | 0.783 | 0.925 | 1.009 | +15.3% | -15.8% |
+| 160 | 2 | P0 | 1.000 | 1.244 | 1.373 | +12.1% | -21.0% |
+| 160 | 2 | P1 | 0.759 | 0.935 | 1.033 | +8.3% | -28.9% |
+| 160 | 2 | P1a | 0.770 | 0.948 | 1.047 | +5.9% | -32.3% |
+| 160 | 2 | P2 | 0.744 | 0.916 | 1.011 | +5.6% | -26.8% |
+| 160 | 4 | P0 | 1.000 | 1.195 | 1.323 | +13.3% | -19.1% |
+| 160 | 4 | P1 | 0.786 | 0.933 | 1.029 | +8.1% | -22.4% |
+| 160 | 4 | P1a | 0.806 | 0.955 | 1.054 | +8.3% | -26.2% |
+| 160 | 4 | P2 | 0.772 | 0.914 | 1.008 | +9.4% | -20.8% |
+| 300 | 2 | P0 | 1.000 | 1.150 | 1.229 | +12.7% | -20.5% |
+| 300 | 2 | P1 | 1.063 | 1.225 | 1.309 | +0.1% | -47.6% |
+| 300 | 2 | P1a | 1.050 | 1.210 | 1.294 | -0.0% | -49.0% |
+| 300 | 2 | P2 | 0.825 | 0.945 | 1.008 | +7.9% | -25.9% |
+| 300 | 4 | P0 | 1.000 | 1.130 | 1.223 | +14.1% | -18.6% |
+| 300 | 4 | P1 | 1.003 | 1.131 | 1.224 | +3.6% | -37.1% |
+| 300 | 4 | P1a | 0.983 | 1.114 | 1.199 | +5.1% | -37.2% |
+| 300 | 4 | P2 | 0.829 | 0.934 | 1.006 | +9.7% | -21.3% |
+
+wrote results/phase4.regen.csv
