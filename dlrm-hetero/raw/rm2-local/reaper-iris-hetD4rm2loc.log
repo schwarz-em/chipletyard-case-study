@@ -1,0 +1,21 @@
+SIMSTART 1794688291 20:31:31 (silence = 7200 s without a non-HB line on any slot)
+STAMP 1794688291 20:31:31 slot0 Script started on 2026-11-14 20:31:31+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQu
+STAMP 1794688296 20:31:36 slot0 [D2D node 0 link 0] 387-bit tokens, 1 per beat, latency 3072 cycles (3072 beats), loopback
+STAMP 1794688296 20:31:36 slot0 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_dramTimings_tAL_0=0 +mm_dramTimings_tCAS_0=14 +mm_dramTimings_tCMD_0=1 
+STAMP 1794688296 20:31:36 slot0 [loadmem] start loading binary hetD4rm2loc-boom-rm2-boom.img at host offset 0x90000000
+STAMP 1794688422 20:33:42 slot0 [loadmem] binary done: 1185701888 B in 127.412 s (9.31 MB/s)
+STAMP 1794688427 20:33:47 slot0 [tsi-loadmem] drained 25400320 B in 2.753 s (9.23 MB/s); 3.389 s since bridge init
+STAMP 1794688427 20:33:47 slot0 [    0.000000] Linux version 6.16.0-gef4d69f8a3aa-dirty (ubuntu@ip-192-168-5-53) (riscv64-unknown-linux-gnu-gcc (g6afcc4f6d-dirty) 16.1.0, GNU ld (GNU Binutils) 2.46) #18 SMP Sat Nov 14 20:22:28 UTC 2026
+STAMP 1794688537 20:35:37 slot0 CYC boot-done 1623914463
+STAMP 1794688537 20:35:37 slot0 CMDLINE console=ttyS0 console=ttySIF0,3686400 earlycon mem=2304M
+STAMP 1794688537 20:35:37 slot0 IOMEM 80060000-10fffffff : System RAM
+STAMP 1794688542 20:35:42 slot0 DLRM nlocal 4
+STAMP 1794688542 20:35:42 slot0 CYC dlrm-start 1638821308
+STAMP 1794688542 20:35:42 slot0 DLRM start cycles 1656554555 gate 0
+STAMP 1794688592 20:36:32 slot0 DLRM checksum blocks 508 bad 0 cycles 739233955
+STAMP 1794688592 20:36:32 slot0 DLRM cfg rm2 tables 32 dim 64 lookups 120 m_den 256 batch 64 batches 32 block 170496 map 4178182 cycles
+STAMP 1794688632 20:37:12 slot0 SUMMARY mode local batches 4 loop 578756434 rdtime 578755 gather 358300724 quant 10475716 post 0 wait 0 drain 0 local 209975853 iris_work 0 iris_pull 0 iris_idle 0 exact 4 maxdiff 0
+STAMP 1794688638 20:37:18 slot0 DLRM local rc 0
+STAMP 1794688638 20:37:18 slot0 DLRM script rc 0
+STAMP 1794688638 20:37:18 slot0 CYC dlrm-end 3035409443
+ALL_FINISHED 1794688638 +347s 20:37:18

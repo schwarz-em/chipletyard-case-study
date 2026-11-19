@@ -1,0 +1,165 @@
+{
+ "name": "rm2-local",
+ "table": {
+  "steady": {
+   "gather": null,
+   "quant": null,
+   "post": null,
+   "wait": null,
+   "iris_work": null,
+   "iris_pull": null,
+   "iris_pull_hw": null,
+   "iris_bot": null,
+   "iris_top": null,
+   "iris_idle": null,
+   "iris_scrub": null
+  },
+  "local": {
+   "batches": 4,
+   "gather": 89324769.5,
+   "quant": 2565122.5,
+   "mlp": 52468649.5,
+   "exact": 4
+  },
+  "ping": {
+   "all": [],
+   "min": null,
+   "med": null
+  }
+ },
+ "boom": {
+  "rec": {
+   "iris": [],
+   "local": [
+    {
+     "REC": 0,
+     "slot": 0,
+     "gather": 90336159,
+     "quant": 2802514,
+     "post": 0,
+     "wait": 0,
+     "local": 52598966,
+     "iris_work": 0,
+     "iris_pull": 0,
+     "iris_pull_hw": 0,
+     "iris_bot": 0,
+     "iris_top": 0,
+     "iris_idle": 0,
+     "iris_status": 0,
+     "exact": 1,
+     "layers": [
+      5851744,
+      1659898,
+      43067859,
+      1576571,
+      441420
+     ],
+     "batch": 0
+    },
+    {
+     "REC": 1,
+     "slot": 0,
+     "gather": 89316069,
+     "quant": 2542957,
+     "post": 0,
+     "wait": 0,
+     "local": 52471276,
+     "iris_work": 0,
+     "iris_pull": 0,
+     "iris_pull_hw": 0,
+     "iris_bot": 0,
+     "iris_top": 0,
+     "iris_idle": 0,
+     "iris_status": 0,
+     "exact": 1,
+     "layers": [
+      5763661,
+      1657660,
+      43012253,
+      1576827,
+      459624
+     ],
+     "batch": 1
+    },
+    {
+     "REC": 2,
+     "slot": 0,
+     "gather": 89333470,
+     "quant": 2563780,
+     "post": 0,
+     "wait": 0,
+     "local": 52466023,
+     "iris_work": 0,
+     "iris_pull": 0,
+     "iris_pull_hw": 0,
+     "iris_bot": 0,
+     "iris_top": 0,
+     "iris_idle": 0,
+     "iris_status": 0,
+     "exact": 1,
+     "layers": [
+      5738120,
+      1660831,
+      43030667,
+      1594042,
+      441370
+     ],
+     "batch": 2
+    },
+    {
+     "REC": 3,
+     "slot": 0,
+     "gather": 89315026,
+     "quant": 2566465,
+     "post": 0,
+     "wait": 0,
+     "local": 52439588,
+     "iris_work": 0,
+     "iris_pull": 0,
+     "iris_pull_hw": 0,
+     "iris_bot": 0,
+     "iris_top": 0,
+     "iris_idle": 0,
+     "iris_status": 0,
+     "exact": 1,
+     "layers": [
+      5738153,
+      1657631,
+      43008425,
+      1593009,
+      441390
+     ],
+     "batch": 3
+    }
+   ]
+  },
+  "summary": {
+   "local": {
+    "batches": 4,
+    "loop": 578756434,
+    "rdtime": 578755,
+    "gather": 358300724,
+    "quant": 10475716,
+    "post": 0,
+    "wait": 0,
+    "drain": 0,
+    "local": 209975853,
+    "iris_work": 0,
+    "iris_pull": 0,
+    "iris_idle": 0,
+    "exact": 4,
+    "maxdiff": 0
+   }
+  },
+  "ping": [],
+  "lines": [
+   "DLRM nlocal 4",
+   "DLRM start cycles 1656554555 gate 0",
+   "DLRM checksum blocks 508 bad 0 cycles 739233955",
+   "DLRM cfg rm2 tables 32 dim 64 lookups 120 m_den 256 batch 64 batches 32 block 170496 map 4178182 cycles",
+   "DLRM local rc 0",
+   "DLRM script rc 0"
+  ]
+ },
+ "iris_fw": []
+}

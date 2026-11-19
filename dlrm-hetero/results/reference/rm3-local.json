@@ -1,0 +1,91 @@
+{
+ "name": "rm3-local",
+ "table": {
+  "steady": {
+   "gather": null,
+   "quant": null,
+   "post": null,
+   "wait": null,
+   "iris_work": null,
+   "iris_pull": null,
+   "iris_pull_hw": null,
+   "iris_bot": null,
+   "iris_top": null,
+   "iris_idle": null,
+   "iris_scrub": null
+  },
+  "local": {
+   "batches": 1,
+   "gather": 3986839,
+   "quant": 3894884,
+   "mlp": 516757092,
+   "exact": 1
+  },
+  "ping": {
+   "all": [],
+   "min": null,
+   "med": null
+  }
+ },
+ "boom": {
+  "rec": {
+   "iris": [],
+   "local": [
+    {
+     "REC": 0,
+     "slot": 0,
+     "gather": 3986839,
+     "quant": 3894884,
+     "post": 0,
+     "wait": 0,
+     "local": 516757092,
+     "iris_work": 0,
+     "iris_pull": 0,
+     "iris_pull_hw": 0,
+     "iris_bot": 0,
+     "iris_top": 0,
+     "iris_idle": 0,
+     "iris_status": 0,
+     "exact": 1,
+     "layers": [
+      419861038,
+      42134446,
+      1439799,
+      30414249,
+      21540802,
+      1365403
+     ],
+     "batch": 0
+    }
+   ]
+  },
+  "summary": {
+   "local": {
+    "batches": 1,
+    "loop": 524642886,
+    "rdtime": 524642,
+    "gather": 3986839,
+    "quant": 3894884,
+    "post": 0,
+    "wait": 0,
+    "drain": 0,
+    "local": 516757092,
+    "iris_work": 0,
+    "iris_pull": 0,
+    "iris_idle": 0,
+    "exact": 1,
+    "maxdiff": 0
+   }
+  },
+  "ping": [],
+  "lines": [
+   "DLRM nlocal 1",
+   "DLRM start cycles 1656554555 gate 0",
+   "DLRM checksum blocks 508 bad 0 cycles 512794501",
+   "DLRM cfg rm3 tables 10 dim 32 lookups 20 m_den 2560 batch 64 batches 32 block 209664 map 2982564 cycles",
+   "DLRM local rc 0",
+   "DLRM script rc 0"
+  ]
+ },
+ "iris_fw": []
+}

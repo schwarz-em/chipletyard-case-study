@@ -1,0 +1,12 @@
+# DLRM D4 (heterogeneous-chiplets): same kfrag as dlrm-d0b.
+# mem=2304M: Linux RAM is 0x80000000-0x10fffffff; the data image sits at 0x110000000 (+loadmem-bin).
+# br-base forces "console=ttyS0 console=ttySIF0,3686400 earlycon"; setting CONFIG_CMDLINE
+# replaces it, so keep those (FORCE, as br-base).
+CONFIG_CMDLINE="console=ttyS0 console=ttySIF0,3686400 earlycon mem=2304M"
+CONFIG_CMDLINE_FORCE=y
+# CONFIG_CMDLINE_EXTEND is not set
+CONFIG_DEVMEM=y
+# CONFIG_STRICT_DEVMEM is not set
+# CONFIG_IO_STRICT_DEVMEM is not set
+# No PMU driver; kernel head.S is patched (scounteren 0x7) at build time by the build script.
+# CONFIG_RISCV_PMU is not set

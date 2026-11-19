@@ -1,0 +1,290 @@
+Script started on 2026-11-14 20:37:01+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_dramTimings_tAL_0=0 +mm_dramTimings_tCAS_0=14 +mm_dramTimings_tCMD_0=1 +mm_dramTimings_tCWD_0=10 +mm_dramTimings_tCCD_0=4 +mm_dramTimings_tFAW_0=25 +mm_dramTimings_tRAS_0=33 +mm_dramTimings_tREFI_0=7800 +mm_dramTimings_tRC_0=47 +mm_dramTimings_tRCD_0=14 +mm_dramTimings_tRFC_0=260 +mm_dramTimings_tRRD_0=5 +mm_dramTimings_tRP_0=14 +mm_dramTimings_tRTP_0=8 +mm_dramTimings_tRTRS_0=2 +mm_dramTimings_tWR_0=15 +mm_dramTimings_tWTR_0=8 +mm_rankAddr_offset_0=16 +mm_rankAddr_mask_0=3 +mm_rowAddr_offset_0=18 +mm_rowAddr_mask_0=65535 +mm_bankAddr_offset_0=13 +mm_bankAddr_mask_0=7   +macaddr0=00:12:6D:00:00:02 +blkdev0=hetD4rm3loc-boom-dlrm-local-rm3.img +niclog0=niclog0 +blkdev-log0=blkdev-log0  +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=hetD4rm3loc-boom-dlrm-local-bin-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE  +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_fifodir=/tmp +fesvr-step-size=3072 +heartbeat-polling-interval=30000000 +d2d_heartbeat=60 +d2d_latency=3072 +d2d_peer_0_0=loopback +max-cycles=12000000000 +loadmem-bin=*-rm3-boom.img@0x90000000 +slotid=0 +permissive-off +prog0=hetD4rm3loc-boom-dlrm-local-bin   && stty intr ^c" TERM="screen" TTY="/dev/pts/6" COLUMNS="80" LINES="24"]
+AFI ID for Slot  0: agfi-00f9eb667361e8f5d
+AFI PCI  Vendor ID: 0x1d0f, Device ID 0xf002
+Enabled PCIe bus mastering on 0000:35:00.0 (COMMAND 0x0002 -> 0x0006).
+Attached to BAR0 (OCL)
+Attached to BAR4 (PCIS)
+Stream buffer: 262144 bytes at va 0x72f4b1c00000 -> pa 0x263200000
+Stream buffer: 393216 bytes at va 0x72f4b1a00000 -> pa 0x263400000
+widget_registry_t::add_widget(HostStreamEngine)
+cpu2fpga: 1, fpga2cpu: 1
+UART0 is here (stdin/stdout).
+[D2D node 0 link 0] 387-bit tokens, 1 per beat, latency 3072 cycles (3072 beats), loopback
+command line for program 0. argc=56:
++permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_dramTimings_tAL_0=0 +mm_dramTimings_tCAS_0=14 +mm_dramTimings_tCMD_0=1 +mm_dramTimings_tCWD_0=10 +mm_dramTimings_tCCD_0=4 +mm_dramTimings_tFAW_0=25 +mm_dramTimings_tRAS_0=33 +mm_dramTimings_tREFI_0=7800 +mm_dramTimings_tRC_0=47 +mm_dramTimings_tRCD_0=14 +mm_dramTimings_tRFC_0=260 +mm_dramTimings_tRRD_0=5 +mm_dramTimings_tRP_0=14 +mm_dramTimings_tRTP_0=8 +mm_dramTimings_tRTRS_0=2 +mm_dramTimings_tWR_0=15 +mm_dramTimings_tWTR_0=8 +mm_rankAddr_offset_0=16 +mm_rankAddr_mask_0=3 +mm_rowAddr_offset_0=18 +mm_rowAddr_mask_0=65535 +mm_bankAddr_offset_0=13 +mm_bankAddr_mask_0=7 +macaddr0=00:12:6D:00:00:02 +blkdev0=hetD4rm3loc-boom-dlrm-local-rm3.img +niclog0=niclog0 +blkdev-log0=blkdev-log0 +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=hetD4rm3loc-boom-dlrm-local-bin-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_fifodir=/tmp +fesvr-step-size=3072 +heartbeat-polling-interval=30000000 +d2d_heartbeat=60 +d2d_latency=3072 +d2d_peer_0_0=loopback +max-cycles=12000000000 +loadmem-bin=*-rm3-boom.img@0x90000000 +slotid=0 +permissive-off hetD4rm3loc-boom-dlrm-local-bin 
+entered simulation flow execution
+finished waiting
+FireSim fingerprint: 0x46697265
+PCIM Peer Base Addr: 0x263200000
+[loadmem] start loading binary hetD4rm3loc-boom-rm3-boom.img at host offset 0x90000000
+[loadmem] binary done: 822665216 B in 88.401 s (9.31 MB/s)
+[FASED] Model 0 accepted 28 explicit runtime settings; hardware defaults disabled
+Commencing simulation.
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+[tsi-loadmem] drained 25400320 B in 2.753 s (9.23 MB/s); 3.387 s since bridge init
+
+OpenSBI v1.9
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : ucb-bar,chipyard
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 1000000Hz
+Platform Console Device     : sifive_uart
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : htif
+Platform Shutdown Device    : htif
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 504 B (used), 3592 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0x0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000010020000-0x0000000010020fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region04            : 0x000000000c000000-0x000000000fffffff M: (I,R,W) S/U: (R,W)
+Domain0 Region05            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000081b00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdc
+Boot HART ISA Extensions    : zihpm,sdtrig
+Boot HART PMP Count         : 8
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 36
+Boot HART MHPM Info         : 0 (0x00000000)
+Boot HART Debug Triggers    : 0 triggers
+Boot HART MIDELEG           : 0x0000000000000222
+Boot HART MEDELEG           : 0x000000000000b109
+[    0.000000] Booting Linux on hartid 0
+[    0.000000] Linux version 6.16.0-gef4d69f8a3aa-dirty (ubuntu@ip-192-168-5-53) (riscv64-unknown-linux-gnu-gcc (g6afcc4f6d-dirty) 16.1.0, GNU ld (GNU Binutils) 2.46) #18 SMP Sat Nov 14 20:22:28 UTC 2026
+[    0.000000] Machine model: ucb-bar,chipyard
+[    0.000000] SBI specification v3.0 detected
+[    0.000000] SBI implementation ID=0x1 Version=0x10009
+[    0.000000] SBI TIME extension detected
+[    0.000000] SBI IPI extension detected
+[    0.000000] SBI RFENCE extension detected
+[    0.000000] SBI SRST extension detected
+[    0.000000] SBI DBCN extension detected
+[    0.000000] SBI FWFT extension detected
+[    0.000000] Memory limited to 2304MB
+[    0.000000] efi: UEFI not found.
+[    0.000000] earlycon: sifive0 at MMIO 0x0000000010020000 (options '')
+[    0.000000] printk: legacy bootconsole [sifive0] enabled
+[    0.000000] OF: reserved mem: 0x0000000080000000..0x000000008003ffff (256 KiB) nomap non-reusable mmode_resv1@80000000
+[    0.000000] OF: reserved mem: 0x0000000080040000..0x000000008005ffff (128 KiB) nomap non-reusable mmode_resv0@80040000
+[    0.000000] Zone ranges:
+[    0.000000]   DMA32    [mem 0x0000000080000000-0x00000000ffffffff]
+[    0.000000]   Normal   [mem 0x0000000100000000-0x000000010fffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000080000000-0x000000008005ffff]
+[    0.000000]   node   0: [mem 0x0000000080060000-0x000000010fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000080000000-0x000000010fffffff]
+[    0.000000] SBI HSM extension detected
+[    0.000000] Falling back to deprecated "riscv,isa"
+[    0.000000] riscv: base ISA extensions acdfim
+[    0.000000] riscv: ELF capabilities acdfim
+[    0.000000] Ticket spinlock: enabled
+[    0.000000] percpu: Embedded 31 pages/cpu s86104 r8192 d32680 u126976
+[    0.000000] Kernel command line: console=ttyS0 console=ttySIF0,3686400 earlycon mem=2304M
+[    0.000000] random: crng init done
+[    0.000000] random: overriding entropy value
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] software IO TLB: area num 1.
+[    0.000000] software IO TLB: mapped [mem 0x00000000fbfff000-0x00000000fffff000] (64MB)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 589824
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=1.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 64 local interrupts mapped
+[    0.000000] riscv: providing IPIs using SBI IPI extension
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[    0.000002] sched_clock: 64 bits at 1000kHz, resolution 1000ns, wraps every 2199023255500ns
+[    0.000361] Console: colour dummy device 80x25
+[    0.000408] Calibrating delay loop (skipped), value calculated using timer frequency.. 2.00 BogoMIPS (lpj=4000)
+[    0.000655] pid_max: default: 32768 minimum: 301
+[    0.000855] LSM: initializing lsm=capability
+[    0.001056] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.001207] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.003062] riscv: ELF compat mode unsupported
+[    0.003074] ASID allocator disabled (0 bits)
+[    0.003213] rcu: Hierarchical SRCU implementation.
+[    0.003225] rcu: 	Max phase no-delay instances is 1000.
+[    0.003607] EFI services will not be available.
+[    0.003721] smp: Bringing up secondary CPUs ...
+[    0.003741] smp: Brought up 1 node, 1 CPU
+[    0.003815] Memory: 2203988K/2359296K available (10328K kernel code, 4249K rwdata, 4096K rodata, 3922K init, 454K bss, 152888K reserved, 0K cma-reserved)
+[    0.004304] devtmpfs: initialized
+[    0.005701] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.005733] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.005765] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+[    0.005960] pinctrl core: initialized pinctrl subsystem
+[    0.006400] DMI not present or invalid.
+[    0.006581] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.006858] DMA: preallocated 512 KiB GFP_KERNEL pool for atomic allocations
+[    0.006893] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.006934] audit: initializing netlink subsys (disabled)
+[    0.007289] thermal_sys: Registered thermal governor 'step_wise'
+[    0.007325] audit: type=2000 audit(0.000:1): state=initialized audit_enabled=0 res=1
+[    0.007373] cpuidle: using governor menu
+[    0.007631] SBI misaligned access exception delegation ok
+[    0.013343] HugeTLB: allocation took 0ms with hugepage_allocation_threads=1
+[    0.013365] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.013377] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.013842] ACPI: Interpreter disabled.
+[    0.013975] iommu: Default domain type: Translated
+[    0.013987] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.016512] Advanced Linux Sound Architecture Driver Initialized.
+[    0.017230] clocksource: Switched to clocksource riscv_clocksource
+[    0.017783] pnp: PnP ACPI: disabled
+[    0.031046] NET: Registered PF_INET protocol family
+[    0.031464] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.034191] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    0.034236] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.034280] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.034481] TCP bind hash table entries: 32768 (order: 8, 1048576 bytes, linear)
+[    0.035902] TCP: Hash tables configured (established 32768 bind 32768)
+[    0.036050] UDP hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    0.036179] UDP-Lite hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    0.036385] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.041564] RPC: Registered named UNIX socket transport module.
+[    0.041581] RPC: Registered udp transport module.
+[    0.041592] RPC: Registered tcp transport module.
+[    0.041601] RPC: Registered tcp-with-tls transport module.
+[    0.041610] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.049558] workingset: timestamp_bits=46 max_order=20 bucket_order=0
+[    0.050117] NFS: Registering the id_resolver key type
+[    0.050143] Key type id_resolver registered
+[    0.050154] Key type id_legacy registered
+[    0.050184] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.050197] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.050452] 9p: Installing v9fs 9p2000 file system support
+[    0.050641] NET: Registered PF_ALG protocol family
+[    0.052825] io scheduler mq-deadline registered
+[    0.052846] io scheduler kyber registered
+[    0.052889] io scheduler bfq registered
+[    0.053308] riscv-plic: interrupt-controller@c000000: mapped 2 interrupts with 1 handlers for 2 contexts.
+[    0.141724] Serial: 8250/16550 driver, 4 ports, IRQ sharing disabled
+ +r
+"Jj
+rI%1i"QeM%A
+Qj5%=BEBJIEj
+bM}	Uj2*JJM
+KTKW*IQ2Aj
+[    0.143327] printk: console [ttySIF0] enabled
+[    0.143327] printk: console [ttySIF0] enabled
+[    0.143347] printk: legacy bootconsole [sifive0] disabled
+[    0.143347] printk: legacy bootconsole [sifive0] disabled
+[    0.163926] loop: module loaded
+[    0.172012] NET: Registered PF_INET6 protocol family
+[    0.172729] Segment Routing with IPv6
+[    0.172774] In-situ OAM (IOAM) with IPv6
+[    0.172832] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    0.173297] NET: Registered PF_PACKET protocol family
+[    0.173378] 9pnet: Installing 9P2000 support
+[    0.173431] Key type dns_resolver registered
+[D2D node 0 link 0] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 5835521 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[    0.635452] clk: Disabling unused clocks
+[    0.635484] PM: genpd: Disabling unused power domains
+[    0.635500] ALSA device list:
+[    0.635508]   No soundcards found.
+[    0.639351] Freeing unused kernel image (initmem) memory: 3920K
+[    0.639479] Run /init as init process
+[    0.653955] icenet: loading out-of-tree module taints kernel.
+[    0.665686] disk [iceblk] of loaded; 644192 sectors, 1 tags, 16 max request length
+Mounting /dev/iceblk as root device
+[    0.670011] EXT4-fs (iceblk): mounted filesystem 55c9b278-9abb-4e5d-99cc-d8f21eda80e9 r/w without journal. Quota mode: disabled.
+Loaded platform drivers, booting from disk:
+[    0.713327] EXT4-fs (iceblk): re-mounted 55c9b278-9abb-4e5d-99cc-d8f21eda80e9.
+running /etc/init.d/S01syslogd
+Starting syslogd: OK
+running /etc/init.d/S02klogd
+Starting klogd: OK
+running /etc/init.d/S02sysctl
+Running sysctl: OK
+running /etc/init.d/S10mdev
+Starting mdev: OK
+running /etc/init.d/S11modules
+running /etc/init.d/S40network
+Starting network: OK
+running /etc/init.d/S50crond
+Starting crond: OK
+running /etc/init.d/S99run
+launching firemarshal workload run/command
+CYC boot-done 1623914463
+CMDLINE console=ttyS0 console=ttySIF0,3686400 earlycon mem=2304M
+IOMEM 80060000-10fffffff : System RAM
+DLRM nlocal 1
+[D2D node 0 link 0] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 11733460 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+CYC dlrm-start 1638821308
+DLRM start cycles 1656554555 gate 0
+DLRM checksum blocks 508 bad 0 cycles 512794501
+DLRM cfg rm3 tables 10 dim 32 lookups 20 m_den 2560 batch 64 batches 32 block 209664 map 2982564 cycles
+[D2D node 0 link 0] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 17497309 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+REC 0 slot 0 gather 3986839 quant 3894884 post 0 wait 0 local 516757092 iris_work 0 iris_pull 0 iris_pull_hw 0 iris_bot 0 iris_top 0 iris_idle 0 iris_status 0 exact 1 layers 419861038 42134446 1439799 30414249 21540802 1365403
+OUT 0 3f88efcd 3f7cb1ea 3f775c1f 3f763bec 3f81697e 3f7b586b 3f788e43 3f7ef0b2 3f7964ac 3f82ab6c 3f80b4c2 3f72a19e 3f7b8b8b 3f874fa8 3f81c429 3f834c1d 3f8664a5 3f7a8c5a 3f7db5fa 3f7f5b12 3f82d1f0 3f82ef4c 3f836b77 3f7ac705 3f8904ba 3f7a2d5a 3f836090 3f8031fb 3f84ded7 3f81b221 3f7553db 3f7dcfa3 3f727a16 3f79243a 3f860165 3f846c74 3f831ee6 3f82bde1 3f8359aa 3f8119b7 3f825b2c 3f890e59 3f89bd02 3f77a8ac 3f80ab06 3f8586ce 3f79fe5b 3f7920fa 3f7cbce8 3f85dee7 3f888c20 3f7a943e 3f84cc5c 3f852833 3f6ed7d5 3f6e9239 3f82e002 3f73d002 3f835580 3f8317bf 3f83fc1a 3f6e8350 3f82695e 3f70a243
+SUMMARY mode local batches 1 loop 524642886 rdtime 524642 gather 3986839 quant 3894884 post 0 wait 0 drain 0 local 516757092 iris_work 0 iris_pull 0 iris_idle 0 exact 1 maxdiff 0
+DONE
+DLRM local rc 0
+DLRM script rc 0
+CYC dlrm-end 2788197916
+[    2.612883
+Simulation complete.
+*** PASSED *** after 2816765954 cycles
+
+Emulation Performance Summary
+------------------------------
+Wallclock Time Elapsed: 203.2 s
+Host Frequency: 35.000 MHz
+Target Cycles Emulated: 2816765954
+Effective Target Frequency: 13.862 MHz
+FMR: 2.52
+Note: The latter three figures are based on the fastest target clock.
+
+Script done on 2026-11-14 20:41:54+00:00 [COMMAND_EXIT_CODE="0"]

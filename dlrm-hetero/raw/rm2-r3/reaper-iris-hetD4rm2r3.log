@@ -1,0 +1,119 @@
+SIMSTART 1794684164 19:22:44 (d4: silence = 14400 s without a non-HB BOOM line)
+driver slot0 loadmem-arg: loadmem-bin=*-rm2-boom.img@0x90000000
+driver slot1 loadmem-arg: loadmem-bin=*-rm2-iris.img@0x4000000
+STAMP 1794684164 19:22:44 slot0 [loadmem] start loading binary hetD4rm2r3-boom-rm2-boom.img at host offset 0x90000000
+STAMP 1794684174 19:22:54 slot1 [loadmem] start loading binary hetD4rm2r3-iris-rm2-iris.img at host offset 0x4000000
+STAMP 1794684174 19:22:54 slot1 [loadmem] binary done: 5857280 B in 0.629 s (9.31 MB/s)
+STAMP 1794684294 19:24:54 slot0 [loadmem] binary done: 1185701888 B in 127.443 s (9.30 MB/s)
+STAMP 1794684294 19:24:54 slot0 [tsi-loadmem] drained 25400320 B in 2.753 s (9.23 MB/s); 3.453 s since bridge init
+STAMP 1794684294 19:24:54 slot0 [    0.000000] Linux version 6.16.0-gef4d69f8a3aa-dirty (ubuntu@ip-192-168-5-53) (riscv64-unknown-linux-gnu-gcc (g6afcc4f6d-dirty) 16.1.0, GNU ld (GNU Binutils) 2.46) #17 SMP Sat Nov 14 19:11:39 UTC 2026
+LINK 1794684465 19:27:45 slot0 tx_batches 183983 tx_valid 0 rx_valid 0 
+LINK 1794684465 19:27:45 slot1 tx_batches 185028 tx_valid 0 rx_valid 0 
+STAMP 1794684635 19:30:35 slot0 CYC boot-done 1624588560
+STAMP 1794684635 19:30:35 slot0 CMDLINE console=ttyS0 console=ttySIF0,3686400 earlycon mem=2304M
+STAMP 1794684635 19:30:35 slot0 IOMEM 80060000-10fffffff : System RAM
+STAMP 1794684635 19:30:35 slot0 DLRM gate 3379100000
+STAMP 1794684635 19:30:35 slot0 CYC dlrm-start 1639626159
+STAMP 1794684645 19:30:45 slot0 DLRM start cycles 1657509817 gate 3379100000
+LINK 1794684766 19:32:46 slot0 tx_batches 748617 tx_valid 0 rx_valid 0 
+LINK 1794684766 19:32:46 slot1 tx_batches 654907 tx_valid 0 rx_valid 0 
+STAMP 1794684796 19:33:16 slot0 DLRM checksum blocks 508 bad 0 cycles 739416080
+STAMP 1794684796 19:33:16 slot0 DLRM cfg rm2 tables 32 dim 64 lookups 120 m_den 256 batch 64 batches 32 block 170496 map 4145416 cycles
+STAMP 1794684796 19:33:16 slot0 DLRM ready cycles 2401668020
+STAMP 1794684996 19:36:36 slot0 [D2D node 0 link 0] latency switch at link cycle 3378100000: 3071 -> 83 (dropping peer tx for link cycles [3378100000, 3378102988); each must be idle)
+STAMP 1794684996 19:36:36 slot1 [D2D node 1 link 2] latency switch at link cycle 3378100000: 3071 -> 83 (dropping loopback tx for link cycles [3378100000, 3378102988); each must be idle)
+STAMP 1794684996 19:36:36 slot1 [D2D node 1 link 0] latency switch at link cycle 3378100000: 3071 -> 83 (dropping peer tx for link cycles [3378100000, 3378102988); each must be idle)
+STAMP 1794684996 19:36:36 slot1 [D2D node 1 link 1] latency switch at link cycle 3378100000: 3071 -> 83 (dropping loopback tx for link cycles [3378100000, 3378102988); each must be idle)
+STAMP 1794685016 19:36:56 slot0 DLRM gate passed a[D2D node 0 link 0] first valid tx token at link cycle 3398128670
+STAMP 1794685016 19:36:56 slot1 [D2D node 1 link 0] first valid tx token at link cycle 3398128784
+LINK 1794685066 19:37:46 slot0 tx_batches 1839564 tx_valid 327 rx_valid 341 
+LINK 1794685066 19:37:46 slot1 tx_batches 1845941 tx_valid 341 rx_valid 327 
+LINK 1794685367 19:42:47 slot0 tx_batches 4750759 tx_valid 16865 rx_valid 16931 
+LINK 1794685367 19:42:47 slot1 tx_batches 4757199 tx_valid 16931 rx_valid 16865 
+LINK 1794685668 19:47:48 slot0 tx_batches 7667199 tx_valid 27877 rx_valid 27971 
+LINK 1794685668 19:47:48 slot1 tx_batches 7673633 tx_valid 27971 rx_valid 27877 
+LINK 1794685969 19:52:49 slot0 tx_batches 10582511 tx_valid 44409 rx_valid 44520 
+LINK 1794685969 19:52:49 slot1 tx_batches 10588943 tx_valid 44520 rx_valid 44409 
+LINK 1794686270 19:57:50 slot0 tx_batches 13498673 tx_valid 55433 rx_valid 55574 
+LINK 1794686270 19:57:50 slot1 tx_batches 13505102 tx_valid 55574 rx_valid 55433 
+LINK 1794686570 20:02:51 slot0 tx_batches 16412850 tx_valid 71975 rx_valid 72137 
+LINK 1794686571 20:02:51 slot1 tx_batches 16419282 tx_valid 72137 rx_valid 71975 
+LINK 1794686871 20:07:51 slot0 tx_batches 19328452 tx_valid 88503 rx_valid 88702 
+LINK 1794686871 20:07:51 slot1 tx_batches 19334894 tx_valid 88702 rx_valid 88503 
+LINK 1794687172 20:12:52 slot0 tx_batches 22247081 tx_valid 99533 rx_valid 99742 
+LINK 1794687172 20:12:52 slot1 tx_batches 22253523 tx_valid 99742 rx_valid 99533 
+LINK 1794687473 20:17:53 slot0 tx_batches 25164706 tx_valid 116068 rx_valid 116296 
+LINK 1794687473 20:17:53 slot1 tx_batches 25171139 tx_valid 116296 rx_valid 116068 
+LINK 1794687774 20:22:54 slot0 tx_batches 28081775 tx_valid 132591 rx_valid 132900 
+LINK 1794687774 20:22:54 slot1 tx_batches 28088215 tx_valid 132900 rx_valid 132591 
+LINK 1794688075 20:27:55 slot0 tx_batches 31000793 tx_valid 143624 rx_valid 143949 
+LINK 1794688075 20:27:55 slot1 tx_batches 31007232 tx_valid 143949 rx_valid 143624 
+LINK 1794688375 20:32:55 slot0 tx_batches 33919193 tx_valid 160144 rx_valid 160550 
+LINK 1794688375 20:32:55 slot1 tx_batches 33925632 tx_valid 160550 rx_valid 160144 
+STAMP 1794688676 20:37:56 slot0 PING 0 rtt 12562
+STAMP 1794688676 20:37:56 slot0 PING 1 rtt 7812
+STAMP 1794688676 20:37:56 slot0 PING 2 rtt 7730
+STAMP 1794688676 20:37:56 slot0 PING 3 rtt 7718
+STAMP 1794688676 20:37:56 slot0 PING 4 rtt 7715
+STAMP 1794688676 20:37:56 slot0 PING 5 rtt 7719
+STAMP 1794688676 20:37:56 slot0 PING 6 rtt 7706
+STAMP 1794688676 20:37:56 slot0 PING 7 rtt 11568
+STAMP 1794688676 20:37:56 slot1 FW op 1 batch 0 slot 0 status 0 idle 3396746770 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 588 seen 3397791794 resp 3397792389 lhash 811c9dc5 layers 0 0 0 0 0
+STAMP 1794688676 20:37:56 slot1 FW op 1 batch 0 slot 1 status 0 idle 1350 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 121 seen 3397800408 resp 3397800536 lhash 811c9dc5 layers 0 0 0 0 0
+STAMP 1794688676 20:37:56 slot1 FW op 1 batch 0 slot 0 status 0 idle 1284 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 121 seen 3397808303 resp 3397808431 lhash 811c9dc5 layers 0 0 0 0 0
+STAMP 1794688676 20:37:56 slot1 FW op 1 batch 0 slot 1 status 0 idle 1256 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397816069 resp 3397816186 lhash 811c9dc5 layers 0 0 0 0 0
+STAMP 1794688676 20:37:56 slot1 FW op 1 batch 0 slot 0 status 0 idle 1248 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397823810 resp 3397823927 lhash 811c9dc5 layers 0 0 0 0 0
+STAMP 1794688676 20:37:56 slot1 FW op 1 batch 0 slot 1 status 0 idle 1258 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397831561 resp 3397831678 lhash 811c9dc5 layers 0 0 0 0 0
+STAMP 1794688676 20:37:56 slot1 FW op 1 batch 0 slot 0 status 0 idle 1239 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397839293 resp 3397839410 lhash 811c9dc5 layers 0 0 0 0 0
+STAMP 1794688676 20:37:56 slot1 FW op 1 batch 0 slot 1 status 0 idle 5099 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397850885 resp 3397851002 lhash 811c9dc5 layers 0 0 0 0 0
+STAMP 1794688676 20:37:56 slot1 FW op 2 batch 0 slot 0 status 0 idle 92994317 pull 19835 pull_hw 19577 bot 286684 top 1327723 scrub 180080 work 1635012 seen 3490851695 resp 3492486714 lhash 1fd8e72f layers 209482 77202 1238894 69913 18916
+STAMP 1794688676 20:37:56 slot1 FW op 2 batch 1 slot 1 status 0 idle 90432703 pull 19762 pull_hw 19573 bot 285136 top 1321573 scrub 151239 work 1626940 seen 3582938814 resp 3584565761 lhash 8167b354 layers 208058 77078 1233191 69583 18799
+STAMP 1794688676 20:37:56 slot1 FW op 2 batch 2 slot 0 status 0 idle 90331378 pull 19838 pull_hw 19643 bot 285283 top 1320952 scrub 148607 work 1626510 seen 3674916466 resp 3676542983 lhash ef0743bb layers 208613 76670 1233543 68780 18629
+STAMP 1794688676 20:37:56 slot1 FW op 2 batch 3 slot 1 status 0 idle 90378788 pull 19793 pull_hw 19604 bot 284136 top 1329354 scrub 148312 work 1633723 seen 3766941390 resp 3768575120 lhash e1a7bc11 layers 207810 76326 1241970 68916 18468
+STAMP 1794688676 20:37:56 slot1 FW op 2 batch 4 slot 0 status 0 idle 90417952 pull 19327 pull_hw 19138 bot 285853 top 1332700 scrub 148360 work 1638318 seen 3859012414 resp 3860650739 lhash 24bc82e7 layers 208759 77094 1244501 69582 18617
+LINK 1794688676 20:37:56 slot0 tx_batches 36838066 tx_valid 176575 rx_valid 177017 
+LINK 1794688676 20:37:56 slot1 tx_batches 36844454 tx_valid 177017 rx_valid 176575 
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 5 slot 1 status 0 idle 90316970 pull 19426 pull_hw 19237 bot 284692 top 1326664 scrub 148282 work 1631220 seen 3950987156 resp 3952618383 lhash b7566f81 layers 208484 76208 1238445 69590 18629
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 6 slot 0 status 0 idle 90408005 pull 19223 pull_hw 19033 bot 284847 top 1324751 scrub 148311 work 1629256 seen 4043045835 resp 4044675098 lhash cffb0678 layers 208067 76780 1236593 69598 18560
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 7 slot 1 status 0 idle 90387170 pull 19322 pull_hw 19129 bot 284064 top 1322677 scrub 148360 work 1626497 seen 4135081803 resp 4136708307 lhash f4d6ac27 layers 208017 76047 1234277 69760 18640
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 8 slot 0 status 0 idle 90332302 pull 20153 pull_hw 19965 bot 284456 top 1325442 scrub 148427 work 1630489 seen 4227060139 resp 4228690635 lhash c3935ed1 layers 208656 75800 1238116 68889 18437
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 9 slot 1 status 0 idle 90430892 pull 19091 pull_hw 18903 bot 283857 top 1328208 scrub 148387 work 1631589 seen 4319140959 resp 4320772555 lhash a36de0a5 layers 207516 76341 1239850 69687 18671
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 10 slot 0 status 0 idle 90391947 pull 19434 pull_hw 19243 bot 284852 top 1328920 scrub 148312 work 1633654 seen 4411183811 resp 4412817472 lhash 7970ebc9 layers 208098 76754 1240250 70040 18630
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 11 slot 1 status 0 idle 90309621 pull 19146 pull_hw 18953 bot 286036 top 1331604 scrub 148214 work 1637218 seen 4503146461 resp 4504783686 lhash 09cd808a layers 208951 77085 1243218 69840 18546
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 12 slot 0 status 0 idle 90321732 pull 19613 pull_hw 19421 bot 284248 top 1330130 scrub 148415 work 1634489 seen 4595124858 resp 4596759354 lhash 0c6f460a layers 208216 76032 1241643 70010 18477
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 13 slot 1 status 0 idle 90368134 pull 19992 pull_hw 19798 bot 284428 top 1325589 scrub 148360 work 1630440 seen 4687146845 resp 4688777292 lhash 70a015fe layers 208547 75881 1237283 69695 18611
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 14 slot 0 status 0 idle 90349597 pull 19521 pull_hw 19330 bot 283912 top 1326102 scrub 148256 work 1629981 seen 4779146393 resp 4780776381 lhash 4f57e0fe layers 207866 76046 1237954 69508 18640
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 15 slot 1 status 0 idle 90363148 pull 19565 pull_hw 19371 bot 285159 top 1323269 scrub 148543 work 1628421 seen 4871158894 resp 4872787322 lhash 0d0c66b5 layers 208796 76363 1236242 68550 18477
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 16 slot 0 status 0 idle 90336643 pull 19013 pull_hw 18819 bot 285053 top 1325763 scrub 148349 work 1630260 seen 4963143579 resp 4964773846 lhash 7ac4f66f layers 208751 76302 1237426 69632 18705
+STAMP 1794688686 20:38:06 slot1 FW op 2 batch 17 slot 1 status 0 idle 90573567 pull 19366 pull_hw 19178 bot 285046 top 1321291 scrub 148371 work 1626143 seen 5055366822 resp 5056992972 lhash 38e30b50 layers 208458 76588 1233354 69408 18529
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 18 slot 0 status 0 idle 90407967 pull 19688 pull_hw 19500 bot 284449 top 1324675 scrub 148279 work 1629243 seen 5147420325 resp 5149049575 lhash 61a19cac layers 208007 76442 1237050 69042 18583
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 19 slot 1 status 0 idle 90334211 pull 19916 pull_hw 19722 bot 282621 top 1324491 scrub 148238 work 1627459 seen 5239403138 resp 5241030604 lhash babdeb0f layers 208235 74386 1236926 69099 18466
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 20 slot 0 status 0 idle 90378260 pull 19475 pull_hw 19287 bot 285177 top 1325743 scrub 148297 work 1630834 seen 5331428204 resp 5333059045 lhash 614174d4 layers 208135 77042 1237721 69579 18443
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 21 slot 1 status 0 idle 90365807 pull 19452 pull_hw 19257 bot 285288 top 1327510 scrub 148214 work 1632692 seen 5423444235 resp 5425076934 lhash 6a22332a layers 208780 76508 1239103 69903 18504
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 22 slot 0 status 0 idle 90339180 pull 19327 pull_hw 19133 bot 283817 top 1324720 scrub 148214 work 1628310 seen 5515435463 resp 5517063780 lhash 1418e57e layers 207742 76075 1236766 69321 18633
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 23 slot 1 status 0 idle 90374213 pull 19706 pull_hw 19513 bot 284955 top 1323171 scrub 148337 work 1628277 seen 5607457668 resp 5609085952 lhash e41861bf layers 208410 76545 1235213 69328 18630
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 24 slot 0 status 0 idle 90340279 pull 19747 pull_hw 19557 bot 284595 top 1327065 scrub 148388 work 1631834 seen 5699445597 resp 5701077438 lhash bf9ecfd5 layers 208366 76229 1237717 70677 18671
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 25 slot 1 status 0 idle 90330811 pull 19940 pull_hw 19752 bot 284465 top 1332857 scrub 148257 work 1637719 seen 5791427617 resp 5793065343 lhash 1f62d502 layers 208101 76364 1244481 69802 18574
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 26 slot 0 status 0 idle 90360754 pull 19891 pull_hw 19703 bot 284871 top 1331109 scrub 148357 work 1636305 seen 5883445465 resp 5885081777 lhash e8e9e204 layers 208784 76087 1243276 69442 18391
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 27 slot 1 status 0 idle 90330293 pull 19819 pull_hw 19625 bot 283424 top 1325054 scrub 148274 work 1628749 seen 5975431406 resp 5977060162 lhash eb26160e layers 207801 75623 1237328 69207 18519
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 28 slot 0 status 0 idle 90461365 pull 19621 pull_hw 19433 bot 285110 top 1329980 scrub 148298 work 1635142 seen 6067540907 resp 6069176056 lhash 9983fd10 layers 208550 76560 1242103 69412 18465
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 29 slot 1 status 0 idle 90338478 pull 19647 pull_hw 19456 bot 284251 top 1321077 scrub 148493 work 1625413 seen 6159533889 resp 6161159309 lhash 1d1ebefc layers 208450 75801 1233490 69063 18524
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 30 slot 0 status 0 idle 90358242 pull 19971 pull_hw 19777 bot 285182 top 1324464 scrub 148366 work 1630055 seen 6251536988 resp 6253167050 lhash c03c42b5 layers 208761 76421 1236087 69759 18618
+STAMP 1794688696 20:38:16 slot1 FW op 2 batch 31 slot 1 status 0 idle 90475626 pull 18634 pull_hw 18446 bot 284545 top 1318520 scrub 148371 work 1622138 seen 6343662042 resp 6345284187 lhash fb3aeee9 layers 207892 76653 1230552 69402 18566
+STAMP 1794688706 20:38:26 slot1 FW op 3 batch 0 slot 0 status 0 idle 149193 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 131 seen 6345452618 resp 6345452756 lhash 811c9dc5 layers 0 0 0 0 0
+STAMP 1794688706 20:38:26 slot1 DONE
+STAMP 1794688706 20:38:26 slot1 Script done on 2026-11-14 20:38:19+00:00 [COMMAND_EXIT_CODE="0"]
+STAMP 1794688747 20:39:07 slot0 SUMMARY mode iris batches 32 loop 2947446543 rdtime 2947446 gather 2860032953 quant 85678499 post 50148 wait 12019 drain 1639152 local 0 iris_work 52184330 iris_pull 626254 iris_idle 2894640352 exact 0 maxdiff 0.00199354
+STAMP 1794688747 20:39:07 slot0 DONE
+STAMP 1794688757 20:39:17 slot0 DLRM rc 0
+STAMP 1794688767 20:39:27 slot0 DLRM start cycles 6375123807 gate 0
+STAMP 1794688767 20:39:27 slot0 DLRM cfg rm2 tables 32 dim 64 lookups 120 m_den 256 batch 64 batches 32 block 170496 map 4116145 cycles
+LINK 1794688977 20:42:57 slot0 tx_batches 40832918 tx_valid 176719 rx_valid 177164 
+LINK 1794689278 20:47:58 slot0 tx_batches 45028855 tx_valid 176719 rx_valid 177164 
+STAMP 1794689479 20:51:19 slot0 SUMMARY mode local batches 4 loop 790997599 rdtime 790997 gather 358221599 quant 10970349 post 0 wait 0 drain 0 local 421803847 iris_work 0 iris_pull 0 iris_idle 0 exact 4 maxdiff 0
+STAMP 1794689479 20:51:19 slot0 DONE
+STAMP 1794689499 20:51:39 slot0 DLRM local rc 0
+STAMP 1794689499 20:51:39 slot0 DLRM script rc 0
+STAMP 1794689499 20:51:39 slot0 CYC dlrm-end 7226483289
+STAMP 1794689509 20:51:49 slot0 Script done on 2026-11-14 20:51:43+00:00 [COMMAND_EXIT_CODE="0"]
+ALL_FINISHED 1794689509 20:51:49

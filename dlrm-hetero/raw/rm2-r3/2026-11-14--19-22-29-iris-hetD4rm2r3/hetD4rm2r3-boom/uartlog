@@ -1,0 +1,464 @@
+Script started on 2026-11-14 19:22:37+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_dramTimings_tAL_0=0 +mm_dramTimings_tCAS_0=14 +mm_dramTimings_tCMD_0=1 +mm_dramTimings_tCWD_0=10 +mm_dramTimings_tCCD_0=4 +mm_dramTimings_tFAW_0=25 +mm_dramTimings_tRAS_0=33 +mm_dramTimings_tREFI_0=7800 +mm_dramTimings_tRC_0=47 +mm_dramTimings_tRCD_0=14 +mm_dramTimings_tRFC_0=260 +mm_dramTimings_tRRD_0=5 +mm_dramTimings_tRP_0=14 +mm_dramTimings_tRTP_0=8 +mm_dramTimings_tRTRS_0=2 +mm_dramTimings_tWR_0=15 +mm_dramTimings_tWTR_0=8 +mm_rankAddr_offset_0=16 +mm_rankAddr_mask_0=3 +mm_rowAddr_offset_0=18 +mm_rowAddr_mask_0=65535 +mm_bankAddr_offset_0=13 +mm_bankAddr_mask_0=7   +macaddr0=00:12:6D:00:00:02 +blkdev0=hetD4rm2r3-boom-dlrm-d4r3.img +niclog0=niclog0 +blkdev-log0=blkdev-log0  +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=hetD4rm2r3-boom-dlrm-d4r3-bin-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE  +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_fifodir=/tmp +fesvr-step-size=3072 +heartbeat-polling-interval=30000000 +d2d_heartbeat=60 +d2d_closed_grace=20000000000 +d2d_latency=3071 +d2d_latency_switch=3378100000:83 +max-cycles=11378100000 +d2d_peer_0_0=1:0 +d2d_peer_1_0=0:0 +d2d_peer_1_1=loopback +d2d_peer_1_2=loopback +loadmem-bin=*-rm2-boom.img@0x90000000 +slotid=0 +permissive-off +prog0=hetD4rm2r3-boom-dlrm-d4r3-bin   && stty intr ^c" TERM="screen" TTY="/dev/pts/6" COLUMNS="80" LINES="24"]
+AFI ID for Slot  0: agfi-00f9eb667361e8f5d
+AFI PCI  Vendor ID: 0x1d0f, Device ID 0xf002
+Enabled PCIe bus mastering on 0000:35:00.0 (COMMAND 0x0002 -> 0x0006).
+Attached to BAR0 (OCL)
+Attached to BAR4 (PCIS)
+Stream buffer: 262144 bytes at va 0x730a0c800000 -> pa 0x28e400000
+Stream buffer: 393216 bytes at va 0x730a0c600000 -> pa 0x28ea00000
+widget_registry_t::add_widget(HostStreamEngine)
+cpu2fpga: 1, fpga2cpu: 1
+UART0 is here (stdin/stdout).
+[D2D node 0 link 0] 387-bit tokens, 1 per beat, latency 3071 cycles (3071 beats), peer node 1 link 0
+[D2D node 0 link 0] latency switch scheduled at link cycle 3378100000: -> 83 cycles
+command line for program 0. argc=61:
++permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_dramTimings_tAL_0=0 +mm_dramTimings_tCAS_0=14 +mm_dramTimings_tCMD_0=1 +mm_dramTimings_tCWD_0=10 +mm_dramTimings_tCCD_0=4 +mm_dramTimings_tFAW_0=25 +mm_dramTimings_tRAS_0=33 +mm_dramTimings_tREFI_0=7800 +mm_dramTimings_tRC_0=47 +mm_dramTimings_tRCD_0=14 +mm_dramTimings_tRFC_0=260 +mm_dramTimings_tRRD_0=5 +mm_dramTimings_tRP_0=14 +mm_dramTimings_tRTP_0=8 +mm_dramTimings_tRTRS_0=2 +mm_dramTimings_tWR_0=15 +mm_dramTimings_tWTR_0=8 +mm_rankAddr_offset_0=16 +mm_rankAddr_mask_0=3 +mm_rowAddr_offset_0=18 +mm_rowAddr_mask_0=65535 +mm_bankAddr_offset_0=13 +mm_bankAddr_mask_0=7 +macaddr0=00:12:6D:00:00:02 +blkdev0=hetD4rm2r3-boom-dlrm-d4r3.img +niclog0=niclog0 +blkdev-log0=blkdev-log0 +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=hetD4rm2r3-boom-dlrm-d4r3-bin-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_fifodir=/tmp +fesvr-step-size=3072 +heartbeat-polling-interval=30000000 +d2d_heartbeat=60 +d2d_closed_grace=20000000000 +d2d_latency=3071 +d2d_latency_switch=3378100000:83 +max-cycles=11378100000 +d2d_peer_0_0=1:0 +d2d_peer_1_0=0:0 +d2d_peer_1_1=loopback +d2d_peer_1_2=loopback +loadmem-bin=*-rm2-boom.img@0x90000000 +slotid=0 +permissive-off hetD4rm2r3-boom-dlrm-d4r3-bin 
+entered simulation flow execution
+finished waiting
+FireSim fingerprint: 0x46697265
+PCIM Peer Base Addr: 0x28e400000
+[loadmem] start loading binary hetD4rm2r3-boom-rm2-boom.img at host offset 0x90000000
+[loadmem] binary done: 1185701888 B in 127.443 s (9.30 MB/s)
+[FASED] Model 0 accepted 28 explicit runtime settings; hardware defaults disabled
+Commencing simulation.
+[D2D node 0 link 0] connected: tx /tmp/d2d_0_0_to_1_0, rx /tmp/d2d_1_0_to_0_0
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+[tsi-loadmem] drained 25400320 B in 2.753 s (9.23 MB/s); 3.453 s since bridge init
+
+OpenSBI v1.9
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : ucb-bar,chipyard
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 1000000Hz
+Platform Console Device     : sifive_uart
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : htif
+Platform Shutdown Device    : htif
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 504 B (used), 3592 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0x0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000010020000-0x0000000010020fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region04            : 0x000000000c000000-0x000000000fffffff M: (I,R,W) S/U: (R,W)
+Domain0 Region05            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000081b00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdc
+Boot HART ISA Extensions    : zihpm,sdtrig
+Boot HART PMP Count         : 8
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 36
+Boot HART MHPM Info         : 0 (0x00000000)
+Boot HART Debug Triggers    : 0 triggers
+Boot HART MIDELEG           : 0x0000000000000222
+Boot HART MEDELEG           : 0x000000000000b109
+[    0.000000] Booting Linux on hartid 0
+[    0.000000] Linux version 6.16.0-gef4d69f8a3aa-dirty (ubuntu@ip-192-168-5-53) (riscv64-unknown-linux-gnu-gcc (g6afcc4f6d-dirty) 16.1.0, GNU ld (GNU Binutils) 2.46) #17 SMP Sat Nov 14 19:11:39 UTC 2026
+[    0.000000] Machine model: ucb-bar,chipyard
+[    0.000000] SBI specification v3.0 detected
+[    0.000000] SBI implementation ID=0x1 Version=0x10009
+[    0.000000] SBI TIME extension detected
+[    0.000000] SBI IPI extension detected
+[    0.000000] SBI RFENCE extension detected
+[    0.000000] SBI SRST extension detected
+[    0.000000] SBI DBCN extension detected
+[    0.000000] SBI FWFT extension detected
+[    0.000000] Memory limited to 2304MB
+[    0.000000] efi: UEFI not found.
+[    0.000000] earlycon: sifive0 at MMIO 0x0000000010020000 (options '')
+[    0.000000] printk: legacy bootconsole [sifive0] enabled
+[    0.000000] OF: reserved mem: 0x0000000080000000..0x000000008003ffff (256 KiB) nomap non-reusable mmode_resv1@80000000
+[    0.000000] OF: reserved mem: 0x0000000080040000..0x000000008005ffff (128 KiB) nomap non-reusable mmode_resv0@80040000
+[    0.000000] Zone ranges:
+[    0.000000]   DMA32    [mem 0x0000000080000000-0x00000000ffffffff]
+[    0.000000]   Normal   [mem 0x0000000100000000-0x000000010fffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000080000000-0x000000008005ffff]
+[    0.000000]   node   0: [mem 0x0000000080060000-0x000000010fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000080000000-0x000000010fffffff]
+[    0.000000] SBI HSM extension detected
+[    0.000000] Falling back to deprecated "riscv,isa"
+[    0.000000] riscv: base ISA extensions acdfim
+[    0.000000] riscv: ELF capabilities acdfim
+[    0.000000] Ticket spinlock: enabled
+[    0.000000] percpu: Embedded 31 pages/cpu s86104 r8192 d32680 u126976
+[    0.000000] Kernel command line: console=ttyS0 console=ttySIF0,3686400 earlycon mem=2304M
+[    0.000000] random: crng init done
+[    0.000000] random: overriding entropy value
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] software IO TLB: area num 1.
+[    0.000000] software IO TLB: mapped [mem 0x00000000fbfff000-0x00000000fffff000] (64MB)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 589824
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=1.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 64 local interrupts mapped
+[    0.000000] riscv: providing IPIs using SBI IPI extension
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[    0.000002] sched_clock: 64 bits at 1000kHz, resolution 1000ns, wraps every 2199023255500ns
+[    0.000361] Console: colour dummy device 80x25
+[    0.000408] Calibrating delay loop (skipped), value calculated using timer frequency.. 2.00 BogoMIPS (lpj=4000)
+[    0.000655] pid_max: default: 32768 minimum: 301
+[    0.000855] LSM: initializing lsm=capability
+[    0.001056] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.001207] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.003062] riscv: ELF compat mode unsupported
+[    0.003074] ASID allocator disabled (0 bits)
+[    0.003213] rcu: Hierarchical SRCU implementation.
+[    0.003225] rcu: 	Max phase no-delay instances is 1000.
+[    0.003607] EFI services will not be available.
+[    0.003721] smp: Bringing up secondary CPUs ...
+[    0.003741] smp: Brought up 1 node, 1 CPU
+[    0.003815] Memory: 2203988K/2359296K available (10328K kernel code, 4249K rwdata, 4096K rodata, 3922K init, 454K bss, 152888K reserved, 0K cma-reserved)
+[    0.004304] devtmpfs: initialized
+[    0.005701] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.005733] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.005765] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+[    0.005960] pinctrl core: initialized pinctrl subsystem
+[    0.006400] DMI not present or invalid.
+[    0.006581] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.006858] DMA: preallocated 512 KiB GFP_KERNEL pool for atomic allocations
+[    0.006893] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.006934] audit: initializing netlink subsys (disabled)
+[    0.007289] thermal_sys: Registered thermal governor 'step_wise'
+[    0.007325] audit: type=2000 audit(0.000:1): state=initialized audit_enabled=0 res=1
+[    0.007373] cpuidle: using governor menu
+[    0.007631] SBI misaligned access exception delegation ok
+[    0.013343] HugeTLB: allocation took 0ms with hugepage_allocation_threads=1
+[    0.013365] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.013377] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.013842] ACPI: Interpreter disabled.
+[    0.013975] iommu: Default domain type: Translated
+[    0.013987] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.016512] Advanced Linux Sound Architecture Driver Initialized.
+[    0.017230] clocksource: Switched to clocksource riscv_clocksource
+[    0.017783] pnp: PnP ACPI: disabled
+[    0.031046] NET: Registered PF_INET protocol family
+[    0.031464] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.034191] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    0.034236] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.034280] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.034481] TCP bind hash table entries: 32768 (order: 8, 1048576 bytes, linear)
+[    0.035902] TCP: Hash tables configured (established 32768 bind 32768)
+[    0.036050] UDP hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    0.036179] UDP-Lite hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    0.036385] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.041564] RPC: Registered named UNIX socket transport module.
+[    0.041581] RPC: Registered udp transport module.
+[    0.041592] RPC: Registered tcp transport module.
+[    0.041601] RPC: Registered tcp-with-tls transport module.
+[    0.041610] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.049529] workingset: timestamp_bits=46 max_order=20 bucket_order=0
+[    0.050087] NFS: Registering the id_resolver key type
+[    0.050113] Key type id_resolver registered
+[    0.050124] Key type id_legacy registered
+[    0.050154] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.050168] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.050426] 9p: Installing v9fs 9p2000 file system support
+[    0.050617] NET: Registered PF_ALG protocol family
+[    0.052802] io scheduler mq-deadline registered
+[    0.052824] io scheduler kyber registered
+[    0.052866] io scheduler bfq registered
+[    0.053283] riscv-plic: interrupt-controller@c000000: mapped 2 interrupts with 1 handlers for 2 contexts.
+[D2D node 0 link 0] HB tx_batches 89172 rx_batches 89171 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 2751355 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[    0.134770] Serial: 8250/16550 driver, 4 ports, IRQ sharing disabled
+ +r
+2"j
+rI%1i"QeM%A
+Qj5%=BEBJIEj
+bM}	Uj2*JJM
+KTKW*IQ2Aj
+[    0.136375] printk: console [ttySIF0] enabled
+[    0.136375] printk: console [ttySIF0] enabled
+[    0.136395] printk: legacy bootconsole [sifive0] disabled
+[    0.136395] printk: legacy bootconsole [sifive0] disabled
+[    0.153451] loop: module loaded
+[    0.162157] NET: Registered PF_INET6 protocol family
+[    0.162880] Segment Routing with IPv6
+[    0.162925] In-situ OAM (IOAM) with IPv6
+[    0.162982] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    0.163407] NET: Registered PF_PACKET protocol family
+[    0.163487] 9pnet: Installing 9P2000 support
+[    0.163539] Key type dns_resolver registered
+[D2D node 0 link 0] HB tx_batches 183983 rx_batches 183983 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 5732019 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[    0.635466] clk: Disabling unused clocks
+[    0.635498] PM: genpd: Disabling unused power domains
+[    0.635514] ALSA device list:
+[    0.635523]   No soundcards found.
+[    0.639367] Freeing unused kernel image (initmem) memory: 3920K
+[    0.639493] Run /init as init process
+[D2D node 0 link 0] HB tx_batches 278742 rx_batches 278742 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 8715598 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[    0.653981] icenet: loading out-of-tree module taints kernel.
+[    0.665671] disk [iceblk] of loaded; 644200 sectors, 1 tags, 16 max request length
+Mounting /dev/iceblk as root device
+[    0.670019] EXT4-fs (iceblk): mounted filesystem 55c9b278-9abb-4e5d-99cc-d8f21eda80e9 r/w without journal. Quota mode: disabled.
+Loaded platform drivers, booting from disk:
+[    0.713326] EXT4-fs (iceblk): re-mounted 55c9b278-9abb-4e5d-99cc-d8f21eda80e9.
+running /etc/init.d/S01syslogd
+Starting syslogd: OK
+running /etc/init.d/S02klogd
+Starting klogd: OK
+running /etc/init.d/S02sysctl
+Running sysctl: OK
+running /etc/init.d/S10mdev
+Starting mdev: OK
+[D2D node 0 link 0] HB tx_batches 370619 rx_batches 370619 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 11541135 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 465276 rx_batches 465276 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 14504125 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+running /etc/init.d/S11modules
+running /etc/init.d/S40network
+Starting network: OK
+running /etc/init.d/S50crond
+Starting crond: OK
+running /etc/init.d/S99run
+launching firemarshal workload run/command
+CYC boot-done 1624588560
+CMDLINE console=ttyS0 console=ttySIF0,3686400 earlycon mem=2304M
+IOMEM 80060000-10fffffff : System RAM
+DLRM gate 3379100000
+CYC dlrm-start 1639626159
+DLRM start cycles 1657509817 gate 3379100000
+[D2D node 0 link 0] HB tx_batches 559110 rx_batches 559110 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 17401954 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 653867 rx_batches 653866 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 20282500 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 748617 rx_batches 748617 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 23163559 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+DLRM checksum blocks 508 bad 0 cycles 739416080
+DLRM cfg rm2 tables 32 dim 64 lookups 120 m_den 256 batch 64 batches 32 block 170496 map 4145416 cycles
+DLRM ready cycles 2401668020
+[D2D node 0 link 0] HB tx_batches 843326 rx_batches 843326 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 26104531 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 938054 rx_batches 938054 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 29090149 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 1032820 rx_batches 1032820 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 32077416 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 0 link 0] latency switch at link cycle 3378100000: 3071 -> 83 (dropping peer tx for link cycles [3378100000, 3378102988); each must be idle)
+[D2D node 0 link 0] latency switch drop window [3378100000, 3378102988) done, all idle
+[D2D node 0 link 0] HB tx_batches 1263437 rx_batches 1263437 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 35440418 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+DLRM gate passed a[D2D node 0 link 0] first valid tx token at link cycle 3398128670
+t 3379100032 rdtime 3398056
+[D2D node 0 link 0] HB tx_batches 1839564 rx_batches 1839563 tx_busy_beats 41355142 rx_busy_beats 41353192 tx_valid 327 rx_valid 341 push_stalls 0 pull_empty 39832922 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 2417655 rx_batches 2417655 tx_busy_beats 89336695 rx_busy_beats 89334828 tx_valid 327 rx_valid 341 push_stalls 0 pull_empty 44240490 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 3000618 rx_batches 3000618 tx_busy_beats 137722624 rx_busy_beats 137720757 tx_valid 5829 rx_valid 5862 push_stalls 0 pull_empty 48685077 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 3583907 rx_batches 3583907 tx_busy_beats 186135611 rx_busy_beats 186133744 tx_valid 11246 rx_valid 11286 push_stalls 0 pull_empty 53132190 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 4167363 rx_batches 4167362 tx_busy_beats 234562459 rx_busy_beats 234560509 tx_valid 11350 rx_valid 11406 push_stalls 0 pull_empty 57580558 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 4750759 rx_batches 4750758 tx_busy_beats 282984327 rx_busy_beats 282982377 tx_valid 16865 rx_valid 16931 push_stalls 0 pull_empty 62028529 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 5334303 rx_batches 5334302 tx_busy_beats 331418479 rx_busy_beats 331416529 tx_valid 16865 rx_valid 16931 push_stalls 0 pull_empty 66477581 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 5917442 rx_batches 5917442 tx_busy_beats 379819016 rx_busy_beats 379817149 tx_valid 22372 rx_valid 22449 push_stalls 0 pull_empty 70923539 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 6500883 rx_batches 6500883 tx_busy_beats 428244619 rx_busy_beats 428242752 tx_valid 22372 rx_valid 22449 push_stalls 0 pull_empty 75371773 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 7083966 rx_batches 7083965 tx_busy_beats 476640508 rx_busy_beats 476638558 tx_valid 27877 rx_valid 27971 push_stalls 0 pull_empty 79817285 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 7667199 rx_batches 7667198 tx_busy_beats 525048847 rx_busy_beats 525046897 tx_valid 27877 rx_valid 27971 push_stalls 0 pull_empty 84263964 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 8250574 rx_batches 8250574 tx_busy_beats 573468972 rx_busy_beats 573467105 tx_valid 33392 rx_valid 33490 push_stalls 0 pull_empty 88711717 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 8833805 rx_batches 8833805 tx_busy_beats 621877145 rx_busy_beats 621875278 tx_valid 33392 rx_valid 33490 push_stalls 0 pull_empty 93158397 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 9416830 rx_batches 9416829 tx_busy_beats 670268220 rx_busy_beats 670266270 tx_valid 38905 rx_valid 38995 push_stalls 0 pull_empty 97603536 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 9999886 rx_batches 9999886 tx_busy_beats 718661868 rx_busy_beats 718660001 tx_valid 38905 rx_valid 38995 push_stalls 0 pull_empty 102048908 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 10582511 rx_batches 10582511 tx_busy_beats 767019743 rx_busy_beats 767017876 tx_valid 44409 rx_valid 44520 push_stalls 0 pull_empty 106490957 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 11165399 rx_batches 11165398 tx_busy_beats 815399447 rx_busy_beats 815397497 tx_valid 44409 rx_valid 44520 push_stalls 0 pull_empty 110935049 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 11748833 rx_batches 11748833 tx_busy_beats 863824469 rx_busy_beats 863822602 tx_valid 49929 rx_valid 50054 push_stalls 0 pull_empty 115383269 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 12332472 rx_batches 12332472 tx_busy_beats 912266506 rx_busy_beats 912264639 tx_valid 49929 rx_valid 50054 push_stalls 0 pull_empty 119833061 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 12915558 rx_batches 12915558 tx_busy_beats 960662644 rx_busy_beats 960660777 tx_valid 55433 rx_valid 55574 push_stalls 0 pull_empty 124278681 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 13498673 rx_batches 13498673 tx_busy_beats 1009061189 rx_busy_beats 1009059322 tx_valid 55433 rx_valid 55574 push_stalls 0 pull_empty 128724471 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 14081690 rx_batches 14081689 tx_busy_beats 1057451600 rx_busy_beats 1057449650 tx_valid 60946 rx_valid 61103 push_stalls 0 pull_empty 133169506 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 14664849 rx_batches 14664849 tx_busy_beats 1105853797 rx_busy_beats 1105851930 tx_valid 66359 rx_valid 66514 push_stalls 0 pull_empty 137615589 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 15247476 rx_batches 15247476 tx_busy_beats 1154211838 rx_busy_beats 1154209971 tx_valid 66467 rx_valid 66622 push_stalls 0 pull_empty 142057683 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 15829933 rx_batches 15829933 tx_busy_beats 1202555769 rx_busy_beats 1202553902 tx_valid 71975 rx_valid 72137 push_stalls 0 pull_empty 146498500 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 16412850 rx_batches 16412850 tx_busy_beats 1250937880 rx_busy_beats 1250936013 tx_valid 71975 rx_valid 72137 push_stalls 0 pull_empty 150942828 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 16995615 rx_batches 16995614 tx_busy_beats 1299307375 rx_busy_beats 1299305425 tx_valid 77490 rx_valid 77664 push_stalls 0 pull_empty 155385937 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 17578251 rx_batches 17578251 tx_busy_beats 1347666163 rx_busy_beats 1347664296 tx_valid 77490 rx_valid 77664 push_stalls 0 pull_empty 159828114 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 18161199 rx_batches 18161199 tx_busy_beats 1396050847 rx_busy_beats 1396048980 tx_valid 82997 rx_valid 83186 push_stalls 0 pull_empty 164272631 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 18744750 rx_batches 18744750 tx_busy_beats 1444485580 rx_busy_beats 1444483713 tx_valid 82997 rx_valid 83186 push_stalls 0 pull_empty 168721654 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 19328452 rx_batches 19328452 tx_busy_beats 1492932846 rx_busy_beats 1492930979 tx_valid 88503 rx_valid 88702 push_stalls 0 pull_empty 173171831 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 19912310 rx_batches 19912309 tx_busy_beats 1541393060 rx_busy_beats 1541391110 tx_valid 88503 rx_valid 88702 push_stalls 0 pull_empty 177623196 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 20495757 rx_batches 20495757 tx_busy_beats 1589819161 rx_busy_beats 1589817294 tx_valid 94021 rx_valid 94217 push_stalls 0 pull_empty 182071426 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 21079741 rx_batches 21079741 tx_busy_beats 1638289833 rx_busy_beats 1638287966 tx_valid 94021 rx_valid 94217 push_stalls 0 pull_empty 186523735 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 21663284 rx_batches 21663283 tx_busy_beats 1686723902 rx_busy_beats 1686721952 tx_valid 99533 rx_valid 99742 push_stalls 0 pull_empty 190972720 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 22247081 rx_batches 22247081 tx_busy_beats 1735179053 rx_busy_beats 1735177186 tx_valid 99533 rx_valid 99742 push_stalls 0 pull_empty 195423602 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 22830917 rx_batches 22830917 tx_busy_beats 1783637441 rx_busy_beats 1783635574 tx_valid 105049 rx_valid 105252 push_stalls 0 pull_empty 199874849 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 23415207 rx_batches 23415207 tx_busy_beats 1832133511 rx_busy_beats 1832131644 tx_valid 105049 rx_valid 105252 push_stalls 0 pull_empty 204329604 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 23998561 rx_batches 23998560 tx_busy_beats 1880551893 rx_busy_beats 1880549943 tx_valid 110554 rx_valid 110781 push_stalls 0 pull_empty 208777205 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 24581869 rx_batches 24581869 tx_busy_beats 1928966457 rx_busy_beats 1928964590 tx_valid 110554 rx_valid 110781 push_stalls 0 pull_empty 213224480 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 25164706 rx_batches 25164706 tx_busy_beats 1977341928 rx_busy_beats 1977340061 tx_valid 116068 rx_valid 116296 push_stalls 0 pull_empty 217668160 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 25747903 rx_batches 25747902 tx_busy_beats 2025747279 rx_busy_beats 2025745329 tx_valid 121477 rx_valid 121718 push_stalls 0 pull_empty 222114545 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 26330958 rx_batches 26330957 tx_busy_beats 2074140844 rx_busy_beats 2074138894 tx_valid 121579 rx_valid 121828 push_stalls 0 pull_empty 226559864 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 26914403 rx_batches 26914402 tx_busy_beats 2122566779 rx_busy_beats 2122564829 tx_valid 127087 rx_valid 127355 push_stalls 0 pull_empty 231008092 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 27498217 rx_batches 27498217 tx_busy_beats 2171023341 rx_busy_beats 2171021474 tx_valid 127087 rx_valid 127355 push_stalls 0 pull_empty 235459143 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 28081775 rx_batches 28081774 tx_busy_beats 2219458655 rx_busy_beats 2219456705 tx_valid 132591 rx_valid 132900 push_stalls 0 pull_empty 239908212 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 28665839 rx_batches 28665839 tx_busy_beats 2267935967 rx_busy_beats 2267934100 tx_valid 132591 rx_valid 132900 push_stalls 0 pull_empty 244361179 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 29249514 rx_batches 29249514 tx_busy_beats 2316380992 rx_busy_beats 2316379125 tx_valid 138105 rx_valid 138430 push_stalls 0 pull_empty 248811212 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 29833472 rx_batches 29833471 tx_busy_beats 2364849506 rx_busy_beats 2364847556 tx_valid 138105 rx_valid 138430 push_stalls 0 pull_empty 253263374 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 30417195 rx_batches 30417195 tx_busy_beats 2413298515 rx_busy_beats 2413296648 tx_valid 143624 rx_valid 143949 push_stalls 0 pull_empty 257713789 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 31000793 rx_batches 31000793 tx_busy_beats 2461737149 rx_busy_beats 2461735282 tx_valid 143624 rx_valid 143949 push_stalls 0 pull_empty 262163210 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 31584389 rx_batches 31584389 tx_busy_beats 2510175617 rx_busy_beats 2510173750 tx_valid 149129 rx_valid 149490 push_stalls 0 pull_empty 266612666 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 32168225 rx_batches 32168225 tx_busy_beats 2558634005 rx_busy_beats 2558632138 tx_valid 149129 rx_valid 149490 push_stalls 0 pull_empty 271063967 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 32751780 rx_batches 32751779 tx_busy_beats 2607069070 rx_busy_beats 2607067120 tx_valid 154636 rx_valid 155020 push_stalls 0 pull_empty 275513112 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 33335622 rx_batches 33335622 tx_busy_beats 2655527956 rx_busy_beats 2655526089 tx_valid 154636 rx_valid 155020 push_stalls 0 pull_empty 279964456 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 33919193 rx_batches 33919192 tx_busy_beats 2703964349 rx_busy_beats 2703962399 tx_valid 160144 rx_valid 160550 push_stalls 0 pull_empty 284413743 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 34502982 rx_batches 34502982 tx_busy_beats 2752418836 rx_busy_beats 2752416969 tx_valid 160144 rx_valid 160550 push_stalls 0 pull_empty 288864738 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 35086847 rx_batches 35086846 tx_busy_beats 2800879631 rx_busy_beats 2800877681 tx_valid 165661 rx_valid 166065 push_stalls 0 pull_empty 293316284 pending_push 0 awaiting_rx 1 rx_done 0 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 35670647 rx_batches 35670647 tx_busy_beats 2849335031 rx_busy_beats 2849333164 tx_valid 165661 rx_valid 166065 push_stalls 0 pull_empty 297767316 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 36254357 rx_batches 36254357 tx_busy_beats 2897782961 rx_busy_beats 2897781094 tx_valid 171172 rx_valid 171600 push_stalls 0 pull_empty 302217663 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 0 link 0] HB tx_batches 36838066 rx_batches 36838066 tx_busy_beats 2946230808 rx_busy_beats 2946228941 tx_valid 176575 rx_valid 177017 push_stalls 0 pull_empty 306668032 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+PING 0 rtt 12562
+PING 1 rtt 7812
+PING 2 rtt 7730
+PING 3 rtt 7718
+PING 4 rtt 7715
+PING 5 rtt 7719
+PING 6 rtt 7706
+PING 7 rtt 11568
+REC 0 slot 0 gather 90216277 quant 2775526 post 1601 wait 0 local 0 iris_work 1635012 iris_pull 19835 iris_pull_hw 19577 iris_bot 286684 iris_top 1327723 iris_idle 92994317 iris_status 0 exact 0 layers 209482 77202 1238894 69913 18916
+REC 1 slot 1 gather 89311561 quant 2773646 post 1557 wait 0 local 0 iris_work 1626940 iris_pull 19762 iris_pull_hw 19573 iris_bot 285136 iris_top 1321573 iris_idle 90432703 iris_status 0 exact 0 layers 208058 77078 1233191 69583 18799
+REC 2 slot 0 gather 89294257 quant 2680596 post 1544 wait 419 local 0 iris_work 1626510 iris_pull 19838 iris_pull_hw 19643 iris_bot 285283 iris_top 1320952 iris_idle 90331378 iris_status 0 exact 0 layers 208613 76670 1233543 68780 18629
+REC 3 slot 1 gather 89339855 quant 2682145 post 1513 wait 445 local 0 iris_work 1633723 iris_pull 19793 iris_pull_hw 19604 iris_bot 284136 iris_top 1329354 iris_idle 90378788 iris_status 0 exact 0 layers 207810 76326 1241970 68916 18468
+REC 4 slot 0 gather 89380667 quant 2687519 post 1520 wait 399 local 0 iris_work 1638318 iris_pull 19327 iris_pull_hw 19138 iris_bot 285853 iris_top 1332700 iris_idle 90417952 iris_status 0 exact 0 layers 208759 77094 1244501 69582 18617
+REC 5 slot 1 gather 89294522 quant 2677440 post 1509 wait 411 local 0 iris_work 1631220 iris_pull 19426 iris_pull_hw 19237 iris_bot 284692 iris_top 1326664 iris_idle 90316970 iris_status 0 exact 0 layers 208484 76208 1238445 69590 18629
+REC 6 slot 0 gather 89367917 quant 2687932 post 1553 wait 397 local 0 iris_work 1629256 iris_pull 19223 iris_pull_hw 19033 iris_bot 284847 iris_top 1324751 iris_idle 90408005 iris_status 0 exact 0 layers 208067 76780 1236593 69598 18560
+REC 7 slot 1 gather 89350511 quant 2682147 post 1654 wait 425 local 0 iris_work 1626497 iris_pull 19322 iris_pull_hw 19129 iris_bot 284064 iris_top 1322677 iris_idle 90387170 iris_status 0 exact 0 layers 208017 76047 1234277 69760 18640
+REC 8 slot 0 gather 89295861 quant 2679525 post 1497 wait 414 local 0 iris_work 1630489 iris_pull 20153 iris_pull_hw 19965 iris_bot 284456 iris_top 1325442 iris_idle 90332302 iris_status 0 exact 0 layers 208656 75800 1238116 68889 18437
+REC 9 slot 1 gather 89398472 quant 2679423 post 1624 wait 415 local 0 iris_work 1631589 iris_pull 19091 iris_pull_hw 18903 iris_bot 283857 iris_top 1328208 iris_idle 90430892 iris_status 0 exact 0 layers 207516 76341 1239850 69687 18671
+REC 10 slot 0 gather 89363800 quant 2675748 post 1566 wait 436 local 0 iris_work 1633654 iris_pull 19434 iris_pull_hw 19243 iris_bot 284852 iris_top 1328920 iris_idle 90391947 iris_status 0 exact 0 layers 208098 76754 1240250 70040 18630
+REC 11 slot 1 gather 89281024 quant 2678765 post 1635 wait 397 local 0 iris_work 1637218 iris_pull 19146 iris_pull_hw 18953 iris_bot 286036 iris_top 1331604 iris_idle 90309621 iris_status 0 exact 0 layers 208951 77085 1243218 69840 18546
+REC 12 slot 0 gather 89294417 quant 2681118 post 1554 wait 413 local 0 iris_work 1634489 iris_pull 19613 iris_pull_hw 19421 iris_bot 284248 iris_top 1330130 iris_idle 90321732 iris_status 0 exact 0 layers 208216 76032 1241643 70010 18477
+REC 13 slot 1 gather 89337194 quant 2681799 post 1617 wait 411 local 0 iris_work 1630440 iris_pull 19992 iris_pull_hw 19798 iris_bot 284428 iris_top 1325589 iris_idle 90368134 iris_status 0 exact 0 layers 208547 75881 1237283 69695 18611
+REC 14 slot 0 gather 89310189 quant 2686582 post 1443 wait 398 local 0 iris_work 1629981 iris_pull 19521 iris_pull_hw 19330 iris_bot 283912 iris_top 1326102 iris_idle 90349597 iris_status 0 exact 0 layers 207866 76046 1237954 69508 18640
+REC 15 slot 1 gather 89333832 quant 2675806 post 1571 wait 427 local 0 iris_work 1628421 iris_pull 19565 iris_pull_hw 19371 iris_bot 285159 iris_top 1323269 iris_idle 90363148 iris_status 0 exact 0 layers 208796 76363 1236242 68550 18477
+REC 16 slot 0 gather 89298244 quant 2683198 post 1502 wait 425 local 0 iris_work 1630260 iris_pull 19013 iris_pull_hw 18819 iris_bot 285053 iris_top 1325763 iris_idle 90336643 iris_status 0 exact 0 layers 208751 76302 1237426 69632 18705
+REC 17 slot 1 gather 89509452 quant 2710610 post 1881 wait 453 local 0 iris_work 1626143 iris_pull 19366 iris_pull_hw 19178 iris_bot 285046 iris_top 1321291 iris_idle 90573567 iris_status 0 exact 0 layers 208458 76588 1233354 69408 18529
+REC 18 slot 0 gather 89394478 quant 2655906 post 1492 wait 353 local 0 iris_work 1629243 iris_pull 19688 iris_pull_hw 19500 iris_bot 284449 iris_top 1324675 iris_idle 90407967 iris_status 0 exact 0 layers 208007 76442 1237050 69042 18583
+REC 19 slot 1 gather 89321147 quant 2658858 post 1617 wait 386 local 0 iris_work 1627459 iris_pull 19916 iris_pull_hw 19722 iris_bot 282621 iris_top 1324491 iris_idle 90334211 iris_status 0 exact 0 layers 208235 74386 1236926 69099 18466
+REC 20 slot 0 gather 89363056 quant 2658751 post 1610 wait 550 local 0 iris_work 1630834 iris_pull 19475 iris_pull_hw 19287 iris_bot 285177 iris_top 1325743 iris_idle 90378260 iris_status 0 exact 0 layers 208135 77042 1237721 69579 18443
+REC 21 slot 1 gather 89359528 quant 2653720 post 1503 wait 342 local 0 iris_work 1632692 iris_pull 19452 iris_pull_hw 19257 iris_bot 285288 iris_top 1327510 iris_idle 90365807 iris_status 0 exact 0 layers 208780 76508 1239103 69903 18504
+REC 22 slot 0 gather 89328866 quant 2659336 post 1447 wait 353 local 0 iris_work 1628310 iris_pull 19327 iris_pull_hw 19133 iris_bot 283817 iris_top 1324720 iris_idle 90339180 iris_status 0 exact 0 layers 207742 76075 1236766 69321 18633
+REC 23 slot 1 gather 89364490 quant 2654999 post 1807 wait 327 local 0 iris_work 1628277 iris_pull 19706 iris_pull_hw 19513 iris_bot 284955 iris_top 1323171 iris_idle 90374213 iris_status 0 exact 0 layers 208410 76545 1235213 69328 18630
+REC 24 slot 0 gather 89319069 quant 2665505 post 1559 wait 387 local 0 iris_work 1631834 iris_pull 19747 iris_pull_hw 19557 iris_bot 284595 iris_top 1327065 iris_idle 90340279 iris_status 0 exact 0 layers 208366 76229 1237717 70677 18671
+REC 25 slot 1 gather 89327663 quant 2651610 post 1465 wait 343 local 0 iris_work 1637719 iris_pull 19940 iris_pull_hw 19752 iris_bot 284465 iris_top 1332857 iris_idle 90330811 iris_status 0 exact 0 layers 208101 76364 1244481 69802 18574
+REC 26 slot 0 gather 89360046 quant 2654676 post 1538 wait 410 local 0 iris_work 1636305 iris_pull 19891 iris_pull_hw 19703 iris_bot 284871 iris_top 1331109 iris_idle 90360754 iris_status 0 exact 0 layers 208784 76087 1243276 69442 18391
+REC 27 slot 1 gather 89321169 quant 2661964 post 1609 wait 329 local 0 iris_work 1628749 iris_pull 19819 iris_pull_hw 19625 iris_bot 283424 iris_top 1325054 iris_idle 90330293 iris_status 0 exact 0 layers 207801 75623 1237328 69207 18519
+REC 28 slot 0 gather 89450870 quant 2655706 post 1445 wait 353 local 0 iris_work 1635142 iris_pull 19621 iris_pull_hw 19433 iris_bot 285110 iris_top 1329980 iris_idle 90461365 iris_status 0 exact 0 layers 208550 76560 1242103 69412 18465
+REC 29 slot 1 gather 89333667 quant 2656487 post 1632 wait 329 local 0 iris_work 1625413 iris_pull 19647 iris_pull_hw 19456 iris_bot 284251 iris_top 1321077 iris_idle 90338478 iris_status 0 exact 0 layers 208450 75801 1233490 69063 18524
+REC 30 slot 0 gather 89348888 quant 2651285 post 1538 wait 436 local 0 iris_work 1630055 iris_pull 19971 iris_pull_hw 19777 iris_bot 285182 iris_top 1324464 iris_idle 90358242 iris_status 0 exact 0 layers 208761 76421 1236087 69759 18618
+REC 31 slot 1 gather 89461964 quant 2660171 post 1545 wait 436 local 0 iris_work 1622138 iris_pull 18634 iris_pull_hw 18446 iris_bot 284545 iris_top 1318520 iris_idle 90475626 iris_status 0 exact 0 layers 207892 76653 1230552 69402 18566
+OUT 0 3f0be2d2 3f0fdf62 3f0cdda8 3f0dc0ac 3f14b558 3f15a9d0 3f1685cc 3f0626ee 3f1de495 3f10fff5 3f0bc92a 3f0e2062 3f17f468 3f13f010 3f1321da 3f14ea3e 3f1cbfc2 3f0f691a 3f138362 3f1000de 3f0cc19a 3f08566a 3f18bd4d 3f0b5b44 3f0e7559 3f164850 3f16d29c 3f0ade12 3f121f39 3f0e2067 3f066cea 3f11dfb6 3f06ddca 3f0d07dd 3f0d3a5f 3f19faf1 3f077bb6 3f0d53d2 3f10b8ed 3f0e6ff6 3f1561b2 3f0bf2c0 3f11c060 3f11bb70 3f1a3c64 3f0947de 3f0031a2 3f0fb6ce 3f0f3c71 3f12b9e6 3f105a48 3f20c404 3f157edf 3f101515 3f1059aa 3f0ecbdc 3f1a9ab1 3f140ecc 3f1010e4 3f05e236 3f151a28 3f06c460 3f062eda 3f16ab06
+OUT 1 3f0ca021 3f12b2b4 3f15826e 3f10869a 3f1426e8 3f196bf0 3f1ce27c 3f0e0b38 3f12fa20 3f0bda78 3f1484b0 3f1228e2 3f1ff059 3f1b4c17 3f13a390 3f0e1b26 3f11dbe2 3f10d7bc 3f0bc330 3f15a6f6 3f0c5098 3f089c3a 3f03c872 3f11eb44 3f1e553c 3f082cd2 3f02b2cf 3f0cc824 3f0791f0 3f14d6d4 3f0beb64 3f1acbd2 3f0c8fad 3f0f0e09 3f0d0c04 3f1a70de 3f11160e 3f0baafb 3f14313c 3f18e4d6 3f15a53a 3f18e13c 3f0a41b6 3f02c888 3f1ae8c2 3f0c2384 3f193dc9 3f15b7de 3f1be12e 3f161214 3f0d6b90 3f163734 3f0f33a0 3f18f4f0 3f13336e 3f0df16a 3f0ba0ad 3f13e06f 3f137ffc 3f17ede0 3f175ce2 3f163e02 3f174ed9 3f088784
+OUT 2 3f0b7f5b 3f179bd8 3f1491b7 3f07[D2D node 0 link 0] peer closed the link; sending idle tokens until this node exits (fails after 20000000000 cycles)
+9148 3f127f15 3f107754 3f0feb42 3f089ccf 3f22418f 3f154c6e 3f1851a4 3f0e3120 3f129872 3f0f4d06 3f0d28c6 3f1b22b0 3f122933 3f2123ad 3f0cfc06 3f09cdcc 3f1dbe44 3f08b637 3f108f8c 3f13e852 3f0e2831 3f0641db 3f09705e 3f06c7b0 3f0e239e 3f136303 3f12be76 3f091ce0 3f125eb4 3f224d69 3f0439ee 3f14c3da 3f14e8e5 3f14cc12 3f182c58 3f119976 3f181df3 3f0b7be6 3f105f76 3f07160a 3f1afd99 3f172404 3f170bd6 3f0750f2 3f05dd78 3f0cec7d 3f0b81e2 3f0f61ad 3f073632 3f130aa5 3f15d900 3f1361f2 3f1554c0 3f1a0ff4 3f0d0428 3f0b9910 3f0f5a16 3f11c026 3f0fd3ea 3f0e0f98
+OUT 3 3f142ffc 3f1710ba 3f1406fa 3f0294f8 3f1a5e55 3f098581 3f137d8f 3f0be566 3f049716 3f10a16c 3f10f9fa 3f0e977a 3f1675e4 3f0b395e 3f15e8c0 3f181b0f 3f13ad82 3f08448e 3f0d44b1 3f1ea9b2 3f110855 3f1a0ded 3f13154a 3f18e58d 3f144986 3f10eb24 3f09542a 3f1aedb9 3f1b1ce6 3f0f230e 3f10434f 3f06672e 3f180ed6 3f0e8de0 3f1ad1f0 3f12c705 3f10b60e 3f0bec10 3f1342fb 3f1558be 3f0e1450 3f0c5d67 3f126fd4 3efadb67 3f1392a4 3f11bbb1 3f0b7e33 3f14ae7a 3f12b448 3f18c3a0 3f0fc31e 3f1a6415 3f0b4828 3f01c3da 3f14b57e 3f1b395a 3f11c3ac 3f1d1730 3f14253b 3f225ff4 3f0ff6da 3f1a2128 3f0d3f4d 3f1ebab9
+OUT 4 3f1cc029 3f153c45 3f1082d2 3f16dd67 3f157e3e 3f0ce4a6 3f12839a 3f162422 3f0f005f 3f0b0fdc 3f162fc4 3f14e810 3f123bbc 3f0a4f92 3f0fb1b9 3f15d376 3f177f5b 3f14b04f 3f0f3066 3f041958 3f15bce0 3f096c3c 3f0e025a 3f19065f 3f1f1c27 3f1ab725 3f101c6c 3f07b4a5 3f101538 3f17d3b8 3f07d744 3f1e1482 3f163982 3f14593d 3f0c5a40 3f15b2ab 3f1cdeb7 3f106bfe 3f08ed18 3f05c124 3f044556 3f1200a6 3f18edda 3f1061a8 3f12cd54 3f082e36 3f23cc69 3f0eb349 3f1b6e29 3f1745bf 3f021372 3f127c72 3f1a2b7e 3f0e33b4 3f0c793c 3f0211f9 3f0a6129 3f157170 3f1711c0 3f0c35f7 3f241a06 3f0b954d 3f0b1e38 3f0f78ac
+OUT 5 3f1365c2 3f021f98 3f1cf1df 3f0c4a94 3f0bfb84 3f137182 3f0f4f5a 3f140faa 3f18ab57 3f196d4d 3f11d754 3f0fae48 3f1992cf 3f12fb6c 3f0b3888 3f02b485 3f1aa44f 3f0c42cc 3f10005a 3f1422a8 3f122e6e 3f09aa52 3f195027 3f18e83c 3f1f415a 3f19b3a0 3f09bd38 3f1808f1 3f16339b 3f1011da 3f136224 3f1609bc 3f16d954 3f176296 3f0a2b9a 3f15e6ca 3f0f8c3e 3f118626 3f10f11e 3f14eeb4 3f0d5269 3f03e4df 3f09fda6 3f13e967 3f10e5e6 3f0b7f90 3f1e7e74 3f052dab 3f0ffacb 3f0db4da 3f13920a 3f141b4a 3f0e9a6c 3f0b2bbd 3f113d32 3f0e007f 3f146ac0 3f0f1f54 3f077c91 3f1c209c 3f0bea8a 3f0c37f8 3f1370c0 3f17c1c5
+OUT 6 3f118758 3f188048 3f1271ca 3f03f7c2 3f1614ae 3f147fdc 3f170ce2 3f0aef74 3f0b6ae0 3f087ed4 3f0ee460 3f129d34 3f217a23 3f11d8b8 3f1120b6 3f131ceb 3f108632 3f097978 3f0d0bc1 3f153ba0 3f186179 3f152f00 3f11d6e2 3f04a9e4 3f10b60d 3f165774 3f180cae 3f11a8e3 3f0fd974 3f199ad0 3f15934e 3f19d63d 3f15b765 3f0b0bd6 3f1ba28e 3f0fe8e3 3f0823c8 3f151308 3f10e464 3f1290e2 3f0cdf0a 3f102cba 3f1d1bc0 3f18269d 3f100abc 3f0e1687 3f16922d 3efbbf01 3f0defd4 3f1794a3 3f167b12 3f0d21cc 3f11f074 3f10e7ba 3f0bf76c 3f11ced4 3f0e1ef3 3f1bf53a 3f142aa3 3f1b0f66 3f097de2 3f189b06 3f152fe2 3f1772c1
+OUT 7 3f06fc39 3f11883a 3f01f912 3f0830d6 3f0d7e00 3f12985d 3f10f0aa 3f0e67fa 3f147464 3f0ea552 3f100bc8 3f08a20a 3f1944e0 3f0a80d3 3f0dd16d 3f0d73ab 3f0c5fa6 3f0db307 3f0f959d 3f121af6 3f15474c 3f138128 3f10016e 3f065671 3f16e00c 3f0ba082 3f1bf8f6 3f0a4c12 3f161384 3f1e07a4 3f0c2e5a 3f1172eb 3f1142da 3f0fcbfe 3f17aeb3 3f1152c5 3f038896 3f0e0324 3f1434f6 3f166c50 3f10bb10 3f0e63ba 3f126fea 3f0ef77a 3f13e45b 3f114685 3f169dfa 3f12bc3c 3f0deff3 3f1defdb 3f100d70 3f08103b 3f09e0d2 3f0e9353 3f0f7cf6 3f19e092 3f1c783a 3f098d34 3f11f765 3f0a1b65 3f095cc6 3f1b8a6f 3f10da42 3f0b0c4e
+OUT 8 3f17b934 3f019416 3f0dd689 3f0c6590 3f19fa50 3f1326f3 3f154f18 3f0d0de8 3f119084 3f0f5ab6 3f17b944 3efd5edd 3f12994d 3f10df74 3f18ea71 3f171dcc 3f1c95fb 3f06c8d2 3f178f42 3f136906 3f125f40 3f14f3e8 3f0afdb8 3f0e46c0 3f04fca0 3f16068e 3f1797c6 3f1023e6 3f18f731 3f0038a3 3f0bdebb 3f0f98b2 3f0d2cc6 3f121a1b 3f17b854 3f063ca6 3f13bfaa 3f100626 3f0b5c60 3f076be7 3f198406 3f010b16 3f11b485 3f18786a 3efbcecc 3f02df98 3f089ce0 3f165af1 3f19bb79 3f1e628e 3f18dfb0 3f180d57 3f0a7b12 3f19d4a2 3f091b0e 3f17d1c3 3f0e0032 3f1d0aeb 3f0a0a53 3f04b3c4 3f11c242 3f1ebe9a 3f16f748 3f18e054
+OUT 9 3f14bf15 3f1e8a88 3f147a6e 3f140591 3f15a8f2 3f145ae4 3f0e2078 3f131315 3f03c597 3f0acba4 3f1d61b0 3f135f8c 3f0894da 3f1ae81f 3f0fc150 3f168fc7 3f107e43 3f195b28 3f08c3cb 3f1308fa 3f146bfe 3f0ccc10 3f0cd997 3f1dc30a 3f14f2ae 3f163146 3f13bd80 3f0a4dfc 3f12b43d 3f111580 3f0d7063 3f189214 3f19d5d2 3f1a92b3 3f150458 3f10bfa4 3f105d2e 3f1160b0 3f167c03 3f097006 3f0ca813 3f1d2bf0 3f183b8f 3f187fea 3f0f48fd 3f18e43e 3f192e9a 3f0e8dee 3f10c3dc 3f12d381 3f0788f8 3f1864fa 3f0f5d22 3f092a78 3f0ae05a 3f0726ee 3f0f0e1a 3f15a130 3f119df6 3f1d8f2a 3f1921d6 3f116084 3f1c713d 3f122e2c
+OUT 10 3f059dfc 3f12c4ba 3f124ca6 3f0e155a 3f1108ae 3f12bac4 3f11c692 3f1a4835 3f18097c 3f1125d9 3f0f0cb2 3f0f66dc 3f156c2e 3f1a28cf 3f0b12ea 3f106096 3f0e9c2a 3f1657e4 3f0a090e 3f18d4fc 3f115d1a 3f0a9e1a 3f1f8bd0 3f043176 3f0cde6c 3f16998a 3f1b8835 3f15c880 3f14bb43 3f1af2de 3f1c9b45 3f08f32b 3f13b8d8 3f1592fc 3f17eda5 3f0c24ea 3f11d9a4 3f0861e4 3f19a5b7 3f18e2b4 3f11e45a 3f13b5ea 3f0de8ae 3f1a5b70 3f07109e 3f02c32a 3f1188ec 3f1b512c 3f1a729c 3f0eb601 3f09aeab 3f0f2606 3f0a89a8 3f1a1756 3f193b3c 3f0b894a 3f0d9791 3f13be88 3f187d34 3f10455e 3f14e108 3f16ed25 3f1cd6a7 3f0e0dd8
+OUT 11 3f0eacaa 3f19706c 3f154922 3f16f204 3f1af3a7 3f1bc898 3f09fecc 3f2272b4 3f15107a 3f0f5afc 3f18a16e 3f09a9d8 3f1825f4 3f1c0f11 3f12eb6e 3f0f5ac5 3f005b0a 3f0be54c 3f03fb83 3f1c97a2 3f1645d4 3f0eef20 3f104530 3f0882c6 3f12916c 3f16482b 3f1d48b6 3f13ad94 3f061d08 3f0bac52 3f1bf6ee 3f0ea666 3f12ee71 3f168c32 3f16ce5a 3f141d90 3f15e597 3f0bef1f 3f1fb1e4 3f123a6a 3f162da4 3f10e229 3f0c58e0 3f0b1358 3f0da37e 3f180f22 3f14ad32 3f146b06 3f07b809 3f0a9476 3f13cec9 3f06b2ec 3f17a22b 3f00dbc2 3f05f90a 3f0e5cd8 3f08140b 3f101c9e 3f1397cc 3f0f431d 3f0f93fe 3f12486e 3f1554a9 3f0af88a
+OUT 12 3f11d894 3f1fa176 3f14dea0 3f17f429 3f0f194c 3f035e58 3f17b283 3f0b9e91 3f17f88a 3f0dae80 3f0a14a1 3f11a6ea 3f0a6e8a 3f0b4474 3f1469ef 3f0d8c20 3f1c6f4f 3f20f602 3f0970b8 3f13539c 3f0afbb5 3f0bbbb4 3f082d5e 3f139972 3f1584b2 3f10cd7b 3f12990f 3f0db312 3f0fc5b7 3f1c178a 3f0b9c54 3f175a71 3f149d52 3f0db886 3f167792 3f0ec6be 3f0facc5 3f1196ce 3f0d468e 3f10e825 3f101d22 3f11e95e 3f0f4e4e 3f18b5a0 3f199f2f 3f0cf390 3f1752f8 3f14e122 3f1ceda8 3f071370 3f0344cc 3f1016ba 3f0e0c43 3f0f3128 3f0f09fb 3f159112 3f15bc3e 3f1650fe 3f170734 3f14d128 3f0a9b73 3f038d8f 3f06a9f1 3f161450
+OUT 13 3f1e0047 3f0f21d0 3f12445a 3f0bb28f 3f0466aa 3f12dd4c 3f170256 3f0f49ae 3f0e65d2 3f1529bf 3f12301b 3f0fcabb 3f109d6e 3f13b5aa 3f0eea7e 3f17c44f 3f02527c 3f116d14 3f0d8a46 3f148f96 3f161e70 3f110352 3f11d8c2 3f142366 3f0bf3c2 3f0de8ea 3f0fcf62 3f095694 3f04dbc6 3f083b78 3f1268c4 3f0ba90b 3f0e43d6 3f0a2a7b 3f16596a 3f118652 3f0cf87f 3f1a4fc6 3f0f7a3e 3f0a6ca0 3f18e45a 3f110162 3f06f549 3f0fbfe6 3f17ee09 3f0b73ca 3f10e241 3f109e4c 3f109d0a 3f15d15e 3f0f3a4c 3f06ed2d 3f1e250d 3f1390f8 3f1afc30 3f1b6003 3f0dc58e 3f104ddc 3ef2eceb 3f16c7ab 3f0c119a 3f09e3ae 3f11fc16 3f0c87a0
+OUT 14 3f10facf 3f13ee86 3f10c0b6 3f114b04 3f11154d 3f18b388 3f1097e6 3f1064ee 3f0ca508 3f0cd9f2 3f147238 3f15f7d0 3f082f9c 3f0e1a2c 3f124c92 3f136e6b 3f198d62 3f124a3a 3f1c5d8c 3f1a0aae 3f0d1383 3f14165e 3f140012 3f16e7be 3f16a661 3f11bca0 3f16bc87 3f112fb8 3f0e5f89 3f0ad910 3f0d80c2 3f1b7861 3f1ab06e 3f107613 3f102be0 3f10dfe4 3f0469af 3f187a94 3f1198f2 3f07f674 3f112ba3 3f103a2c 3f125483 3f101238 3f12b3f2 3f13bc3e 3f0d0da2 3f0a3e9c 3f19c8e0 3f1051dc 3f125ba4 3f123d70 3f1871b1 3f0b70a0 3f085680 3f10346c 3f13080f 3f09976b 3f0c5c82 3f07b6d2 3f1bb82f 3f169d2c 3ef7dfab 3f1a09c2
+OUT 15 3f0824c4 3f068fff 3f1153d2 3f14b3e2 3f1759be 3f10e93a 3f17c80c 3f0a0702 3f1b9910 3f15978c 3f15a688 3f139d67 3f06560e 3f18f1c4 3f1dc58c 3f08731f 3f1137e8 3f17696e 3f0e63da 3f1bd5f0 3f1be54b 3f0de7ea 3f1d11ec 3f15898b 3f1cf544 3f22dea0 3f0d3de2 3f17e8d6 3f002bb4 3f13cca2 3f0de1cc 3f13ce10 3f1730e4 3f0c19c8 3f19ff8d 3f13dd5c 3f12d142 3f0afc3d 3f061050 3f0fc744 3f104def 3f1090c2 3f11f623 3f16d792 3f1595e8 3f158339 3f0e71f6 3f15eb22 3f133a8e 3f0e30e6 3f12d4ea 3f129452 3f1802c5 3f0dd3b4 3f10d6d9 3f1e45e8 3f14ba78 3f12c758 3f19902b 3f1241bc 3f17974e 3f176664 3f19d6b9 3f0e2d30
+OUT 16 3f1cad5e 3f0f5f82 3f111cca 3f112678 3f1ef1a5 3f09a836 3f14ee41 3f1607c1 3f1068fb 3f29b61b 3f120af4 3f185dec 3f135ee2 3f0da93e 3f146544 3f0e13fa 3f1acdca 3f16bac9 3f0a9dd0 3f0f72e8 3f18a442 3f07f51c 3f0d9042 3f04877a 3f15f34f 3f12b3f6 3f20c7c2 3f0e36d2 3f0fb4ee 3f14a882 3f12b5b8 3f1401ce 3f138763 3f1c8afe 3f057d9c 3f0dd632 3f185db2 3f1532de 3f092900 3f074999 3f0e38b0 3f0852f4 3f1628fc 3f0d6262 3f16d876 3f1c62a8 3f11103a 3f12e466 3f172a66 3f0f760e 3f1115fc 3f11380e 3f0aff2b 3f0ca974 3f17f2d0 3f0926ce 3f13302e 3f0ead2c 3f01f0f4 3f1745e4 3f139921 3f114a0a 3f0aa34c 3f196131
+OUT 17 3f15358c 3f0c4632 3f11fc3b 3f0c13c8 3f17b179 3f0dc1f6 3f0cb4af 3f0be1be 3f1153df 3f147ed6 3f0e5efe 3f13ec30 3f196581 3f0e5b9a 3f05f098 3f19faf8 3f05ba04 3f19682c 3f1acc82 3f06b02f 3f156cb0 3f13ae98 3f0ecb26 3f144da5 3f094dca 3f15388d 3f0be910 3f0b7633 3f063dd6 3f09f9ee 3f1b74b2 3f19c3e1 3f117bb2 3f0fbb57 3f0de962 3f14c908 3f0fa908 3f0fcd5f 3f0dfc0a 3f0f9a52 3f13bcd3 3f1943ab 3f0ef186 3f02b253 3f1094c0 3f0f6e02 3f0a3336 3f15e75a 3f12e686 3f1b59b7 3f1a3988 3f15594a 3f189082 3f10a2ca 3f0c1828 3f18cd9b 3f0ffd3c 3f10dc1d 3f11f1db 3f0cfcac 3f197688 3f0bd3ed 3f188107 3f1478ea
+OUT 18 3f077cf6 3f1344a9 3f194770 3f13fa6c 3f0bd235 3f163d41 3f193124 3f13e192 3f1543a1 3f1920c2 3f10460e 3f13352c 3f0ad05c 3f122b51 3f1026f2 3f13b7c4 3f15889c 3f1cc311 3f097545 3f0f8700 3f15fc70 3f157f8b 3f1a474c 3f194231 3f184c04 3f1a471a 3f0b2fa9 3f0b6f5e 3f145baa 3f07a111 3f17aae6 3f0fb186 3f0f3ab8 3f0c783e 3f12e81e 3f17e067 3f0b957e 3f0c204a 3f15124d 3f0e6db6 3f0ba962 3f112222 3f14ed1d 3f165240 3f1c6494 3f09f6d6 3f0ed0fa 3f09adee 3f1c4899 3f0be6ee 3f171e05 3f1a027a 3f076d69 3f169232 3f095624 3f0dc2ec 3f172ab1 3f15e430 3f17f584 3f173fda 3f19356e 3f158436 3f1860e8 3f194607
+OUT 19 3f18ccf0 3f14d7b8 3f161e1c 3f18bc42 3f0a19e1 3f1997a6 3f0795e0 3f1774a3 3f14614d 3f19d87f 3f1292aa 3f13ef16 3f165cc6 3f11eed7 3f1d6146 3f151b3e 3f07a638 3f11b2a6 3f13c176 3f103f1d 3f1e96cf 3f14f1ef 3f1f7936 3f09962a 3f0ea383 3f12f596 3f06e560 3f089266 3f0b64f6 3f0fc24e 3f1ae118 3f130f5e 3f14efd8 3f12278e 3f0cd5cc 3f16f87a 3f05c817 3f1aa3d7 3f16195a 3f1cb5d3 3f0ed306 3f136c30 3f08fa2b 3f1adacf 3f10f463 3f0bf118 3f148442 3f11ef71 3f1d45b4 3f0b71c2 3f189e68 3f015b8c 3f0db7e4 3f0f0241 3f100de0 3f114810 3f0a4350 3f179c38 3f1e2e7c 3f177df8 3f148c65 3f1291bf 3f10db39 3f108e36
+OUT 20 3f0f77aa 3f13539c 3f161308 3f134d5a 3f14b0ec 3f18e87a 3f10a7a8 3f19af58 3f12fa3a 3f0cb246 3f0c8b90 3f17fc8c 3f19d705 3f0f0714 3f15b501 3f176c2d 3f100bec 3f16bffe 3f03ba58 3f12ac3c 3f10a61a 3f16fa8e 3f181920 3f0c503a 3f094ee8 3f159cd0 3f159ae5 3f1d6d32 3f126ca0 3f084c15 3f1dcaef 3f0b67ee 3f105622 3f12c954 3f0cd062 3f13dd44 3f0bbda8 3f115a5c 3f1adb40 3f08827e 3f16e04e 3f1398bb 3f134ff0 3f14ff88 3f180290 3f0eace7 3f0a41ea 3f136c76 3f0b0c1a 3f130bc8 3f09824e 3f1210cb 3f0c3552 3f173056 3f14cdbc 3f1678bf 3f0bcf48 3f192092 3f0867d1 3f1812f8 3f0f8726 3f1b27ca 3f10e0c8 3f0cd8c6
+OUT 21 3f0d5cef 3f0f7f50 3f0f2b8c 3f0d7ff6 3f1c5800 3f0d0658 3f1dd5b9 3f163a65 3f16d18a 3f0fcbe2 3f116e25 3f0c9b06 3f1a0219 3f0f74a3 3f1bd2eb 3f0b683c 3f118e72 3f02b8f8 3f0c7f8a 3f0fe082 3f05bd3e 3f18b547 3f1ac178 3f06a6a6 3f0c6975 3f0ba03e 3f09c098 3f15d244 3f174538 3f1b17cf 3f22f108 3f0ef677 3f07ab08 3f103cbf 3f0bfed2 3f1341b5 3f0ca6b5 3f05cb09 3f1c0d08 3f1afb83 3f0b341c 3f1459ce 3f062880 3f082ab6 3f1185c9 3f0301a0 3f17c00a 3f0f6a5c 3f0c48f2 3f148040 3f0a55ac 3f0782ff 3f176f12 3f14c784 3f185a1e 3f11c23e 3f0f29f8 3f09932a 3f088dac 3f1323a0 [D2D node 0 link 0] HB tx_batches 37532148 rx_batches 37532148 tx_busy_beats 3003839614 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 311955621 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+3f1373ea 3f1bfa5d 3f0b13a8 3f16b346
+OUT 22 3f1a74b8 3f163295 3f0541d0 3f03071f 3f17d652 3f0505c5 3f0d4403 3f15400e 3f1063a3 3f1b7610 3f11042d 3f18be63 3f1023b4 3f12cee4 3f140bef 3f0efd81 3f165086 3f17a5ba 3f0ea91e 3f0ccfa4 3f0f6ab0 3f074449 3f0fe750 3f16a3bc 3f10e242 3f1272bb 3f0c9619 3f0fdfaa 3f06bfaa 3f112a09 3f060746 3f0eedf3 3f11f800 3f0c7e3a 3f1bf009 3f0b2f0a 3f16636a 3f171fa3 3f16cffa 3f0dc41e 3f09dc02 3f0abdd9 3f1a285e 3f158228 3f0d6634 3f0a9b98 3f1323ea 3f157450 3f02aadb 3f0f26fe 3f1ad7d2 3f1fa4f0 3f1901b9 3f11f61c 3f1396e6 3f194c3c 3f16bae2 3f1a5628 3f12b3a6 3f118ba0 3f12c6f6 3f100d89 3f1b05d1 3f0f41a2
+OUT 23 3f160d82 3f11b05f 3f1247c0 3f0a6634 3f0cd428 3f098460 3f11bf0a 3f0badbc 3f100d34 3f1b974e 3eee96da 3f124c8a 3f145e18 3f110c0a 3f0f9850 3f1a726e 3f17a300 3f0ab64e 3f1b29b7 3f0e6d2c 3f0f69e8 3f1806b8 3f0c6add 3f05f1ae 3f15e302 3f149e28 3f16220c 3f1ba388 3f182699 3f20dd6d 3f241e32 3f0b3cc1 3f1051d4 3f0f88dd 3f0e2c68 3f101e9b 3f168aaa 3f1934de 3f100994 3f0c8015 3f1979c6 3f08a17b 3f120705 3f0aacf4 3f11f478 3f136b10 3f0b873e 3f02e540 3f114468 3f21f545 3f167883 3f14ea58 3f162736 3f0d280c 3f1fc282 3f13943f 3f03a27e 3f0f272f 3f13fab6 3f1399e4 3f13448e 3f1355da 3f05ee4f 3f0d997c
+OUT 24 3f0d9b80 3f0a87d0 3f149599 3f1b8870 3f113912 3f140726 3f159f7c 3f107cca 3f08398c 3f1f4a33 3f1ec799 3f19af98 3f199837 3f0fcf2a 3f105ff8 3f020eaa 3f13defc 3f15e30a 3f1960d7 3f121a18 3f19782a 3f0b5292 3f0978a4 3f163faa 3f0fe660 3f00db36 3f14d708 3f14df0e 3f19cbd7 3f15244e 3f14202c 3f1aec59 3f145240 3f109027 3f0cbd78 3f13eea6 3f04758a 3f0a8e7f 3f0ae574 3f16db12 3f11295a 3f0f6e61 3f153380 3f192261 3f19c37c 3eff828e 3f1280bc 3f07891c 3f13d0ab 3f0fa37a 3f174552 3f1f9060 3f0e84a4 3f076608 3f0c71d6 3f0d489b 3f13b8dd 3f146a78 3f0cb948 3f109845 3f1929c6 3f087439 3f0ca8fe 3f090f86
+OUT 25 3f09eaaa 3f0fe81a 3f14b78e 3f1e599d 3f0eabc8 3f23f2dd 3f0fe932 3f0bec0c 3f171a3e 3f0a1bbc 3f0be140 3f1045d0 3f172527 3f1c13db 3f0e1e9a 3f1af6d0 3f0c6b14 3f1bb435 3f1152cc 3f13c7ae 3f1b39bc 3f12e206 3f1f52bc 3f1460bc 3f19be76 3f05d454 3f110123 3f0ec138 3f0d7874 3f177286 3f1083a0 3f0b5db6 3f0f0f6e 3f153c18 3f0bff6c 3f1ba088 3f0e4cda 3f090dca 3f10b658 3f172909 3f187a36 3f1186c4 3f17b73c 3f1a5e73 3f0fc1a4 3f1752cd 3f1f5994 3f1ab5fe 3f12d5fb 3f04b624 3f0a003e 3f0d0698 3f0a702b 3f0d715a 3f14eb9a 3f1afc60 3f0e6714 3f113b40 3f0db0fc 3f144e84 3f170310 3f097dca 3f112118 3f191944
+OUT 26 3f139602 3f155c8f 3f0edd52 3f0c0712 3efc37f3 3f1220f4 3f119ffa 3f0c8918 3f170704 3f129252 3f17361f 3f0cd7c8 3f0c2aa0 3f1441fe 3f110884 3f117c54 3f0be1b2 3f05a734 3f0f64c8 3f117a0c 3f0cd21c 3f1904db 3f1417ad 3f13e044 3f0d8e0c 3f154a32 3f18910f 3f0cdcdd 3f111e10 3f1022d6 3f152528 3f08dd03 3f11651d 3f1c294d 3f14bd00 3f09d79c 3f0b5032 3f0c4985 3f1485c8 3f10f179 3f18c049 3f0a95d2 3f128ea2 3f0f59aa 3f100e18 3f159100 3f105f56 3f11bec0 3f029d58 3f076476 3f120f5b 3f0a137e 3f191cd6 3f16af2b 3f133d92 3f11175a 3f07b2a2 3f1194ee 3f125d40 3f13fcfa 3f13fc0e 3f1954b2 3f174b3a 3f146686
+OUT 27 3f12aede 3f19049d 3f11b74c 3f0fbb94 3f110597 3f0ecba8 3f0ee10c 3f0d3498 3f04da5e 3f20ec4b 3f105aa7 3f0b91fa 3f0c5647 3f10802a 3f0a0aee 3f1cb801 3f13bf5a 3f0ea856 3f1e3c23 3f10c02c 3f17142d 3f0aa36c 3f1e7406 3f164fae 3f1da9f7 3f085606 3f0d0a46 3f1ca4e7 3f1d03dc 3f17446f 3f19390e 3f16d725 3f0c5144 3f0acad4 3f12d93d 3f128ac2 3f15b2d9 3f1e7290 3f19c08c 3f10a22c 3f079e84 3f136771 3f066e0c 3f0e261e 3f0abdba 3f12b611 3f11688c 3f0d5e8c 3f0b4b7c 3f111623 3f132578 3f15cfc6 3f1545e0 3f11daf0 3f0c95cf 3f117aea 3f13951c 3f11419d 3f0de142 3f0f8c27 3f18db33 3f102f2a 3f18a25a 3f140a48
+OUT 28 3f0f1927 3f182e5b 3f073da0 3f0b4198 3f11acde 3f12d537 3f0efa8a 3f0ec0c7 3f0e1314 3f13d4dc 3f1acd82 3f08a43e 3f0cf357 3f149a94 3f0e53e0 3f07aa2b 3f122486 3f188c4b 3f12a2fe 3f0fe872 3f07eba8 3f10fde4 3f05bbd1 3f13cf8c 3f16d74a 3f08fe91 3f12677d 3f0fe9b8 3f1f5c89 3f0c401d 3f16fe70 3f12542e 3f18624e 3f13cef5 3f13b490 3f196677 3f13909a 3f100a4b 3f0e297e 3f154d60 3f200383 3f1d5cd2 3f1e7506 3f14977b 3eff8fb9 3f09f0b9 3f0e56e2 3f0be40a 3f0b03e2 3f048248 3f14fde4 3f0c7d57 3f0a0e10 3f0c84d4 3f16f620 3f088d62 3f0bcd94 3f1f8cde 3f08ee0f 3f107f4c 3f14a146 3f026aac 3f06bce8 3f0efb74
+OUT 29 3f096cd8 3f17a3f9 3f1c157a 3f147736 3f1847cd 3f1130dc 3f19b3bf 3f191763 3f14dbd6 3f212b1c 3f174905 3f15d15a 3f12d228 3f171ce6 3f11cffc 3f1669e8 3f13dea4 3f0df70d 3f15fd76 3ef50c3e 3f12e0f8 3f0f0a5f 3f17e0cc 3f183f04 3f17b5de 3f0f840f 3f127386 3f174a9f 3f20b317 3f135d40 3f10d498 3f1bcbd9 3f0958ce 3f20efb2 3f0e4b96 3f158d06 3f0cd780 3f0ab67b 3f0f4627 3f11b800 3f152942 3f132c98 3f0d2c1e 3f046166 3f05c5a2 3f13b18c 3f0e4d82 3f05fa28 3f094a8c 3f1696de 3f193204 3f0ebf8b 3f14d700 3f0f0d53 3f094050 3f0cc01f 3f12f838 3f089aa9 3f097076 3f16a43d 3f0c6a83 3f1bdb97 3f12590f 3f14885c
+OUT 30 3f16bb9b 3f09884c 3f137f4c 3f082935 3f170fe6 3f14fef8 3f187fa3 3f0e1df2 3f113f2c 3f17c6a2 3f10e5fe 3f1011cc 3f08d2b0 3f16d189 3eff391f 3f15f01a 3f1b0490 3f185831 3f0e72be 3f1231d6 3f163835 3f1c3ffc 3f08f10a 3f1508c0 3f143ffc 3f15b85e 3f0bb6e6 3f0e0e84 3f0c5fc2 3f142e2e 3f0da037 3f0bde40 3f16bf26 3f185879 3f1f4b11 3f0b4ec4 3f11ceba 3f1c5cc0 3f1a7221 3f0a9dec 3f1869c7 3f0e83d6 3f13e7b8 3f131e51 3f0bda66 3f1387ea 3f1204e8 3f0d1304 3f1c165a 3efc9b75 3f19b519 3f15347f 3f14f3ae 3f15c0d6 3f168c03 3f077b02 3f0c75aa 3f1405f6 3f138a7c 3f1701ab 3f0add50 3f0d81c8 3f149502 3f0fc03c
+OUT 31 3f1664bc 3f0bcf3c 3f145810 3f1ac778 3f101f4a 3f1e3af4 3f09325e 3f17f4a6 3f120926 3f1bb484 3f0c1e32 3f12a95b 3f0df8ea 3f0d4e5b 3f114b46 3f17e60d 3f14e13d 3f0fd6bc 3f10d0f4 3f0a4aba 3f07685a 3f15664c 3f119e91 3f0e9077 3f11e6e0 3f0f7726 3f15fa4e 3f18a4dd 3f11c4e6 3f0d4054 3f0df9b0 3f1025fa 3f12ebb2 3f0fba0c 3f1f3aa9 3f20ab20 3f04aecf 3f12531f 3f0e3690 3f14c577 3f169aa1 3f117c72 3f17c936 3f060658 3f09f0c0 3f1afa06 3f160afa 3f1205ef 3f079cbc 3f17e5e1 3f205f8a 3f0820bf 3f0c3642 3f0e999c 3f05e2d4 3f17d8a2 3f0c9ef0 3f18f348 3f067ab6 3f153d9e 3f0d1e16 3f03df60 3f0d8df8 3f0d99ab
+SUMMARY mode iris batches 32 loop 2947446543 rdtime 2947446 gather 2860032953 quant 85678499 post 50148 wait 12019 drain 1639152 local 0 iris_work 52184330 iris_pull 626254 iris_idle 2894640352 exact 0 maxdiff 0.00199354
+DONE
+DLRM rc 0
+DLRM start cycles 6375123807 gate 0
+DLRM cfg rm2 tables 32 dim 64 lookups 120 m_den 256 batch 64 batches 32 block 170496 map 4116145 cycles
+[D2D node 0 link 0] HB tx_batches 38321031 rx_batches 38321031 tx_busy_beats 3069316903 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 317961762 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 39154607 rx_batches 39154607 tx_busy_beats 3138503711 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 324313363 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 39993722 rx_batches 39993722 tx_busy_beats 3208150256 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 330707678 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 40832918 rx_batches 40832918 tx_busy_beats 3277803524 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 337102802 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 41671695 rx_batches 41671695 tx_busy_beats 3347422015 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 343494400 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 42511223 rx_batches 42511223 tx_busy_beats 3417102839 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 349892154 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 43350798 rx_batches 43350798 tx_busy_beats 3486787564 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 356290257 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 44190724 rx_batches 44190724 tx_busy_beats 3556501422 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 362691259 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 45028855 rx_batches 45028855 tx_busy_beats 3626066295 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 369077470 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 45870057 rx_batches 45870057 tx_busy_beats 3695886061 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 375489278 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 46710978 rx_batches 46710978 tx_busy_beats 3765682504 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 381898754 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+[D2D node 0 link 0] HB tx_batches 47550621 rx_batches 47550621 tx_busy_beats 3835372873 rx_busy_beats 2972245042 tx_valid 176719 rx_valid 177164 push_stalls 0 pull_empty 388297377 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 1
+REC 0 slot 0 gather 90194159 quant 2944415 post 0 wait 0 local 105491922 iris_work 0 iris_pull 0 iris_pull_hw 0 iris_bot 0 iris_top 0 iris_idle 0 iris_status 0 exact 1 layers 5340982 1433522 97061442 1332829 322067
+REC 1 slot 0 gather 89329986 quant 2661506 post 0 wait 0 local 105416060 iris_work 0 iris_pull 0 iris_pull_hw 0 iris_bot 0 iris_top 0 iris_idle 0 iris_status 0 exact 1 layers 5292896 1414343 97028786 1352162 326936
+REC 2 slot 0 gather 89350695 quant 2682575 post 0 wait 0 local 105482299 iris_work 0 iris_pull 0 iris_pull_hw 0 iris_bot 0 iris_top 0 iris_idle 0 iris_status 0 exact 1 layers 5278914 1424315 97126104 1331054 320772
+REC 3 slot 0 gather 89346759 quant 2681853 post 0 wait 0 local 105413566 iris_work 0 iris_pull 0 iris_pull_hw 0 iris_bot 0 iris_top 0 iris_idle 0 iris_status 0 exact 1 layers 5273916 1434727 97028666 1338654 336473
+OUT 0 3f0be2d0 3f0fdf62 3f0cdda8 3f0dc0ac 3f14b558 3f15a9d0 3f1685cc 3f0626ee 3f1de495 3f10fff6 3f0bc92a 3f0e2062 3f17f468 3f13f010 3f1321d9 3f14ea3f 3f1cbfc1 3f0f691a 3f138362 3f1000de 3f0cc19a 3f08566a 3f18bd4d 3f0b5b45 3f0e7558 3f164851 3f16d29c 3f0ade13 3f121f39 3f0e2067 3f066cea 3f11dfb6 3f06ddca 3f0d07dd 3f0d3a60 3f19faf1 3f077bb6 3f0d53d2 3f10b8ee 3f0e6ff6 3f1561b2 3f0bf2c0 3f11c060 3f11bb70 3f1a3c65 3f0947de 3f0031a2 3f0fb6ce 3f0f3c71 3f12b9e6 3f105a48 3f20c405 3f157ede 3f101515 3f1059a9 3f0ecbdc 3f1a9ab1 3f140ecb 3f1010e4 3f05e235 3f151a28 3f06c460 3f062eda 3f16ab06
+OUT 1 3f0ca022 3f12b2b4 3f15826e 3f10869a 3f1426e8 3f196bf0 3f1ce27c 3f0e0b37 3f12fa20 3f0bda78 3f1484b0 3f1228e2 3f1ff058 3f1b4c17 3f13a390 3f0e1b25 3f11dbe2 3f10d7bd 3f0b6bec 3f15a6f6 3f0c5098 3f089c39 3f03c872 3f11eb44 3f1e553b 3f082cd2 3f02b2cf 3f0cc824 3f0791f0 3f14d6d4 3f0beb63 3f1acbd2 3f0c8fad 3f0f0e09 3f0d0c04 3f1a70de 3f11160f 3f0baafc 3f14313c 3f18e4d7 3f15a53a 3f18e13c 3f0a41b6 3f02c888 3f1ae8c2 3f0c2385 3f193dca 3f15b7dd 3f1be12e 3f161214 3f0d6b91 3f163734 3f0f33a0 3f18f4f0 3f13336e 3f0df16c 3f0ba0ae 3f13e06f 3f137ffc 3f17ede0 3f175ce2 3f163e02 3f174ed9 3f088784
+OUT 2 3f0b7f5c 3f179bd8 3f1491b6 3f079148 3f127f14 3f107754 3f0feb44 3f089ccf 3f22418e 3f154c6e 3f1851a4 3f0e311f 3f129871 3f0f4d06 3f0d28c6 3f1b22af 3f122932 3f2123ac 3f0cfc06 3f09cdcb 3f1dbe44 3f08b636 3f108f8c 3f13e852 3f0e2831 3f0641db 3f09705e 3f06c7b0 3f0e239e 3f136303 3f12be77 3f091ce0 3f125eb4 3f224d69 3f0439ee 3f14c3da 3f14e8e6 3f14cc12 3f182c58 3f119976 3f181df3 3f0b7be6 3f105f77 3f07160a 3f1afd98 3f172404 3f170bd6 3f0750f3 3f05dd78 3f0cec7e 3f0b81e2 3f0f61ac 3f073632 3f130aa5 3f15d900 3f1361f2 3f1554c1 3f1a0ff4 3f0d0428 3f0b9910 3f0f5a16 3f11c026 3f0fd3ea 3f0e0f98
+OUT 3 3f142ffc 3f1710ba 3f1406fb 3f0294f8 3f1a5e55 3f098580 3f137d8e 3f0be566 3f049716 3f10a16c 3f10f9fa 3f0e977b 3f1675e4 3f0b395e 3f15e8bf 3f181b0f 3f13ad82 3f08448e 3f0d44b1 3f1ea9b2 3f110854 3f1a0ded 3f131549 3f18e58d 3f144986 3f10eb24 3f09542a 3f1aedba 3f1b1ce6 3f0f230e 3f10434f 3f06672e 3f180ed6 3f0e8de1 3f1ad1f0 3f12c706 3f10b60e 3f0bec10 3f1342fb 3f1558be 3f0e1450 3f0c5d67 3f126fd4 3efadb68 3f1392a4 3f11bbb0 3f0b7e32 3f14ae78 3f12b447 3f18c3a0 3f0fc31e 3f1a6415 3f0b4827 3f01c3da 3f14b57e 3f1b395a 3f11c3ac 3f1d172f 3f14253b 3f225ff4 3f0ff6da 3f1a2127 3f0d3f4d 3f1ebab9
+SUMMARY mode local batches 4 loop 790997599 rdtime 790997 gather 358221599 quant 10970349 post 0 wait 0 drain 0 local 421803847 iris_work 0 iris_pull 0 iris_idle 0 exact 4 maxdiff 0
+DONE
+DLRM local rc 0
+DLRM script rc 0
+CYC dlrm-end 7226483289
+[    7.09
+Simulation complete.
+*** PASSED *** after 7299004418 cycles
+
+Emulation Performance Summary
+------------------------------
+Wallclock Time Elapsed: 5216.6 s
+Host Frequency: 35.000 MHz
+Target Cycles Emulated: 7299004418
+Effective Target Frequency: 1.399 MHz
+FMR: 25.01
+Note: The latter three figures are based on the fastest target clock.
+
+Script done on 2026-11-14 20:51:43+00:00 [COMMAND_EXIT_CODE="0"]

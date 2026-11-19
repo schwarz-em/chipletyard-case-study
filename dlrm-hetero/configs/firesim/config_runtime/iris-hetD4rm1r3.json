@@ -1,0 +1,3 @@
+{"benchmark_name":"iris-hetD4rm1r3","common_simulation_outputs":["uartlog","memory_stats*.csv","heartbeat.csv"],
+ "workloads":[{"name":"hetD4rm1r3-boom","bootbinary":"dlrm-d4r3-bin","rootfs":"dlrm-d4r3.img","simulation_inputs":["rm1-boom.img"]},
+              {"name":"hetD4rm1r3-iris","bootbinary":"dlrm_fw-vme.riscv","rootfs":null,"simulation_inputs":["rm1-iris.img"]}]}

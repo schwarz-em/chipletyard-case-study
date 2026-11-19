@@ -1,0 +1,486 @@
+diff --git a/generators/firechip/bridgestubs/src/main/cc/bridges/d2d_link.cc b/generators/firechip/bridgestubs/src/main/cc/bridges/d2d_link.cc
+index b1c0c56e..ab968a79 100644
+--- a/generators/firechip/bridgestubs/src/main/cc/bridges/d2d_link.cc
++++ b/generators/firechip/bridgestubs/src/main/cc/bridges/d2d_link.cc
+@@ -7,6 +7,7 @@
+ #include "d2d_link.h"
+ #include "core/simif.h"
+ 
++#include <algorithm>
+ #include <cerrno>
+ #include <csignal>
+ #include <cstdarg>
+@@ -127,22 +128,13 @@ d2d_link_t::d2d_link_t(simif_t &simif,
+       find_arg(args, "d2d_latency", v)) {
+     latency = std::stoull(v, nullptr, 0);
+   }
+-  if (latency == 0 || latency % tokens_per_beat != 0) {
+-    fail(prefix(),
+-         "latency %lu must be a positive multiple of %u (tokens per beat)",
+-         latency,
+-         tokens_per_beat);
+-  }
+-  batch_beats = latency / tokens_per_beat;
+-  if (batch_beats > static_cast<size_t>(stream_from_cpu_depth)) {
+-    fail(prefix(),
+-         "latency %lu needs %zu beats in flight, but the from-host stream "
+-         "holds %d",
+-         latency,
+-         batch_beats,
+-         stream_from_cpu_depth);
++  check_latency(latency, "latency");
++  set_latency(latency);
++  max_batch_bytes = batch_bytes;
++  if (find_arg(args, "d2d_latency_switch_" + key, v) ||
++      find_arg(args, "d2d_latency_switch", v)) {
++    parse_schedule(v);
+   }
+-  batch_bytes = batch_beats * BEAT_BYTES;
+   if (find_arg(args, "d2d_heartbeat", v)) {
+     heartbeat_secs = std::stoul(v, nullptr, 0);
+   }
+@@ -171,18 +163,165 @@ d2d_link_t::d2d_link_t(simif_t &simif,
+                      std::to_string(peer_link))
+                         .c_str());
+ 
+-  for (char **b : {&buf, &rx_buf}) {
+-    if (posix_memalign(reinterpret_cast<void **>(b), BEAT_BYTES, batch_bytes) !=
+-        0) {
+-      fail(prefix(), "cannot allocate %zu-byte batch buffer", batch_bytes);
++  for (auto &sw : schedule) {
++    printf("%s latency switch scheduled at link cycle %lu: -> %lu cycles\n",
++           prefix().c_str(),
++           sw.first,
++           sw.second);
++  }
++
++  for (char **b : {&buf, &rx_buf, &zero_buf}) {
++    if (posix_memalign(
++            reinterpret_cast<void **>(b), BEAT_BYTES, max_batch_bytes) != 0) {
++      fail(prefix(), "cannot allocate %zu-byte batch buffer", max_batch_bytes);
+     }
+-    memset(*b, 0, batch_bytes);
++    memset(*b, 0, max_batch_bytes);
+   }
+ }
+ 
+ d2d_link_t::~d2d_link_t() {
+   free(buf);
+   free(rx_buf);
++  free(zero_buf);
++}
++
++void d2d_link_t::check_latency(uint64_t l, const char *what) const {
++  if (l == 0 || l % tokens_per_beat != 0) {
++    fail(prefix(),
++         "%s %lu must be a positive multiple of %u (tokens per beat)",
++         what,
++         l,
++         tokens_per_beat);
++  }
++  if (l / tokens_per_beat > static_cast<uint64_t>(stream_from_cpu_depth)) {
++    fail(prefix(),
++         "%s %lu needs %lu beats in flight, but the from-host stream holds %d",
++         what,
++         l,
++         l / tokens_per_beat,
++         stream_from_cpu_depth);
++  }
++}
++
++void d2d_link_t::set_latency(uint64_t l) {
++  latency = l;
++  batch_beats = l / tokens_per_beat;
++  batch_bytes = batch_beats * BEAT_BYTES;
++}
++
++// <cycle>:<L>[,<cycle>:<L>...]; see the header comment for the rules.
++void d2d_link_t::parse_schedule(const std::string &spec) {
++  uint64_t prev_cycle = 0, prev_l = latency, drop_until = 0;
++  size_t pos = 0;
++  while (pos <= spec.size()) {
++    size_t end = spec.find(',', pos);
++    if (end == std::string::npos)
++      end = spec.size();
++    const std::string item = spec.substr(pos, end - pos);
++    unsigned long long c, l;
++    char junk;
++    if (sscanf(item.c_str(), "%llu:%llu%c", &c, &l, &junk) != 2) {
++      fail(prefix(),
++           "invalid +d2d_latency_switch entry '%s' (want <cycle>:<latency>)",
++           item.c_str());
++    }
++    check_latency(l, "switch latency");
++    if (!schedule.empty() && c <= prev_cycle) {
++      fail(prefix(), "latency switch cycles must increase (%llu)", c);
++    }
++    if ((c - prev_cycle) % prev_l != 0) {
++      fail(prefix(),
++           "latency switch at cycle %llu is not on a batch boundary: "
++           "(%llu - %lu) %% %lu != 0",
++           c,
++           c,
++           prev_cycle,
++           prev_l);
++    }
++    if (c < drop_until) {
++      fail(prefix(),
++           "latency switch at cycle %llu falls inside the previous switch's "
++           "drop window (ends at cycle %lu)",
++           c,
++           drop_until);
++    }
++    if (l < prev_l)
++      drop_until = c + (prev_l - l);
++    schedule.emplace_back(c, l);
++    max_batch_bytes =
++        std::max(max_batch_bytes, size_t(l / tokens_per_beat) * BEAT_BYTES);
++    prev_cycle = c;
++    prev_l = l;
++    pos = end + 1;
++  }
++}
++
++// Called with rx queued through cycle tx_cycles + latency - 1, before the
++// batch starting at tx_cycles is pulled.
++void d2d_link_t::apply_switch() {
++  const uint64_t s = schedule[next_switch].first;
++  const uint64_t l2 = schedule[next_switch].second;
++  const uint64_t l1 = latency;
++  ++next_switch;
++  if (l2 > l1) {
++    pad_bytes = (l2 - l1) / tokens_per_beat * BEAT_BYTES;
++    printf("%s latency switch at link cycle %lu: %lu -> %lu (%lu idle tokens "
++           "padded)\n",
++           prefix().c_str(),
++           s,
++           l1,
++           l2,
++           l2 - l1);
++  } else if (l2 < l1) {
++    drop_remaining = l1 - l2;
++    drop_start = s;
++    drop_end = s + drop_remaining;
++    printf("%s latency switch at link cycle %lu: %lu -> %lu (dropping %s tx "
++           "for link cycles [%lu, %lu); each must be idle)\n",
++           prefix().c_str(),
++           s,
++           l1,
++           l2,
++           loopback ? "loopback" : "peer",
++           drop_start,
++           drop_end);
++  }
++  fflush(stdout);
++  set_latency(l2);
++}
++
++// `buf` holds a received batch (the peer's tokens for link cycles
++// [tx_cycles - latency, tx_cycles)). Drop its head if a lowering switch is
++// still discarding tokens, and mark the rest for pushing to the target.
++void d2d_link_t::deliver_rx() {
++  uint64_t drop = std::min<uint64_t>(drop_remaining, latency);
++  const uint64_t first = tx_cycles - latency;
++  for (uint64_t k = 0; k < drop; ++k) {
++    const uint64_t bit = (k % tokens_per_beat) * token_bits;
++    const unsigned char byte = static_cast<unsigned char>(
++        buf[(k / tokens_per_beat) * BEAT_BYTES + bit / 8]);
++    if ((byte >> (bit % 8)) & 1) {
++      fail(prefix(),
++           "latency switch dropped a VALID token: %s tx at link cycle %lu "
++           "(drop window [%lu, %lu)). Link traffic in the drop window breaks "
++           "the latency-switch contract; data or credits are lost",
++           loopback ? "loopback" : "peer",
++           first + k,
++           drop_start,
++           drop_end);
++    }
++  }
++  drop_remaining -= drop;
++  if (drop > 0 && drop_remaining == 0) {
++    printf("%s latency switch drop window [%lu, %lu) done, all idle\n",
++           prefix().c_str(),
++           drop_start,
++           drop_end);
++    fflush(stdout);
++  }
++  push_off = drop / tokens_per_beat * BEAT_BYTES;
++  push_bytes = batch_bytes - push_off;
++  pending_push = push_bytes > 0;
+ }
+ 
+ // Opens the FIFOs without depending on the order the peers start in, so any
+@@ -231,7 +370,7 @@ void d2d_link_t::open_tx_fifo() {
+   // which the peer sent only after receiving batch k-1. So at most two of my
+   // batches are unread in the pipe; size it for two so write() never blocks
+   // on a peer that is itself waiting.
+-  size_t pipe_need = 2 * batch_bytes;
++  size_t pipe_need = 2 * max_batch_bytes;
+   int pipe_bytes = fcntl(tx_fd, F_SETPIPE_SZ, static_cast<int>(pipe_need));
+   if (pipe_bytes < 0 || static_cast<size_t>(pipe_bytes) < pipe_need) {
+     fail(prefix(),
+@@ -260,6 +399,8 @@ void d2d_link_t::init() {
+   // `latency` cycles see an idle link, and from then on every token it
+   // receives is the peer's token from `latency` cycles earlier. tick() pushes
+   // it, retrying while the from-host stream applies backpressure.
++  push_off = 0;
++  push_bytes = batch_bytes;
+   pending_push = true;
+ }
+ 
+@@ -348,23 +489,41 @@ void d2d_link_t::tick() {
+       ++rx_batches;
+       rx_busy_beats += count_busy_beats(rx_buf, batch_beats);
+       std::swap(buf, rx_buf);
+-      pending_push = true;
++      deliver_rx();
+     }
+ 
+     // Hand the previous batch to the target first. Until it is accepted the
+     // target cannot advance past it, so there is nothing new to pull.
+     if (pending_push) {
+-      size_t pushed = push(stream_from_cpu_idx, buf, batch_bytes, batch_bytes);
++      size_t pushed =
++          push(stream_from_cpu_idx, buf + push_off, push_bytes, push_bytes);
+       if (pushed == 0) {
+         ++push_stalls;
+         return; // From-host stream full or H2C DMA busy; retry next tick.
+       }
+-      if (pushed != batch_bytes) {
+-        fail(prefix(), "pushed %zu bytes, expected %zu", pushed, batch_bytes);
++      if (pushed != push_bytes) {
++        fail(prefix(), "pushed %zu bytes, expected %zu", pushed, push_bytes);
+       }
+       pending_push = false;
+     }
+ 
++    // Latency switch, once rx is queued through tx_cycles + latency - 1.
++    if (next_switch < schedule.size() &&
++        tx_cycles == schedule[next_switch].first) {
++      apply_switch();
++    }
++    if (pad_bytes > 0) {
++      size_t pushed = push(stream_from_cpu_idx, zero_buf, pad_bytes, pad_bytes);
++      if (pushed == 0) {
++        ++push_stalls;
++        return; // retry next tick
++      }
++      if (pushed != pad_bytes) {
++        fail(prefix(), "pushed %zu bytes, expected %zu", pushed, pad_bytes);
++      }
++      pad_bytes = 0;
++    }
++
+     // Move a whole batch worth of tokens at a time; return until the
+     // target has produced that many.
+     size_t pulled = pull(stream_to_cpu_idx, buf, batch_bytes, batch_bytes);
+@@ -380,10 +539,13 @@ void d2d_link_t::tick() {
+     if (pulled != batch_bytes) {
+       fail(prefix(), "pulled %zu bytes, expected %zu", pulled, batch_bytes);
+     }
++    if (!first_valid_logged)
++      log_first_valid();
++    tx_cycles += latency;
+ 
+     if (loopback) {
+       // buf already holds this link's own tokens.
+-      pending_push = true;
++      deliver_rx();
+     } else {
+       ++tx_batches;
+       tx_busy_beats += count_busy_beats(buf, batch_beats);
+@@ -436,3 +598,22 @@ void d2d_link_t::heartbeat() {
+          push_stalls, pull_empty, pending_push, awaiting_rx, rx_done, peer_closed);
+   fflush(stdout);
+ }
++
++// `buf` holds the batch just pulled: tx tokens for link cycles
++// [tx_cycles, tx_cycles + latency). Print the first one with bit 0 (the UCIe
++// valid bit) set, once per link.
++void d2d_link_t::log_first_valid() {
++  for (uint64_t k = 0; k < latency; ++k) {
++    const uint64_t bit = (k % tokens_per_beat) * token_bits;
++    const unsigned char byte = static_cast<unsigned char>(
++        buf[(k / tokens_per_beat) * BEAT_BYTES + bit / 8]);
++    if ((byte >> (bit % 8)) & 1) {
++      first_valid_logged = true;
++      printf("%s first valid tx token at link cycle %lu\n",
++             prefix().c_str(),
++             tx_cycles + k);
++      fflush(stdout);
++      return;
++    }
++  }
++}
+diff --git a/generators/firechip/bridgestubs/src/main/cc/bridges/d2d_link.h b/generators/firechip/bridgestubs/src/main/cc/bridges/d2d_link.h
+index 4d3825e7..e19c7a7f 100644
+--- a/generators/firechip/bridgestubs/src/main/cc/bridges/d2d_link.h
++++ b/generators/firechip/bridgestubs/src/main/cc/bridges/d2d_link.h
+@@ -8,6 +8,7 @@
+ 
+ #include <cstdint>
+ #include <string>
++#include <utility>
+ #include <vector>
+ 
+ // Placeholder MMIO register (see D2DLinkBridgeModule)
+@@ -34,6 +35,45 @@ struct D2DLINKBRIDGEMODULE_struct {
+  *
+  * The latency must be a positive multiple of tokens_per_beat, and
+  * latency / tokens_per_beat beats must fit in the from-host stream queue.
++ *
++ * Runtime latency switch (fast boot, then real latency):
++ *
++ *   +d2d_latency_switch=<cycle>:<L>[,<cycle>:<L>...]
++ *   +d2d_latency_switch_<node>_<link>=...   per-link override
++ *
++ * The latency sets simulation speed (the drivers exchange one latency-sized
++ * batch per host round trip), so a run can boot at a high latency and switch
++ * to the real one before the link is used. <cycle> counts this link's tokens
++ * (D2D link clock cycles since the start of simulation, reset included); it is
++ * the same on every node, because the link runs in lockstep.
++ *
++ * Both ends of a link must use the same schedule, and loopback links follow
++ * theirs too. Since each side sends a whole batch and then reads the peer's,
++ * each switch must land on a batch boundary of the latency before it:
++ * (cycle - previous switch cycle, or 0) % previous latency == 0. When the
++ * switch fires, rx is already queued through cycle s + L1 - 1.
++ *   - Raise L1 -> L2: push L2 - L1 idle tokens, then use batch L2. Nothing is
++ *     lost, and peer tx t arrives at rx t + L1 (t < s) or t + L2 (t >= s).
++ *   - Lower L1 -> L2: the peer's tokens for cycles [s, s + L1 - L2) are
++ *     DROPPED (their rx slots are already taken by old-latency tokens); peer
++ *     tx t >= s + L1 - L2 arrives at rx t + L2. Neither target stalls, since
++ *     each still has L1 cycles of queued rx when the switch fires. Every
++ *     dropped token's bit 0 (the valid bit of a UCIe token, see
++ *     UcieLinkAdapter) is checked, and the simulator fails if one is set. So
++ *     the drop check is only meaningful for UCIe links. The next switch must
++ *     come after the drop window ends.
++ * Every L in the schedule obeys the same rules as +d2d_latency.
++ *
++ * Software contract: neither side may put a valid frame on the link in the
++ * drop window [s, s + L1 - L2). UCIe credits travel in-band, so a lost frame
++ * corrupts data or loses credits, and the link hangs later. Responses and
++ * credit returns count: every transaction must complete before s, so the last
++ * request goes out before s - (2*L1 + 35 + margin), since the UCIe RTT is
++ * 2L+35. In practice, keep the link unused from boot until after
++ * s + L1 - L2 + margin: one side waits on its
++ * local cycle counter until past the window, then initializes the router and
++ * stores a ready flag remotely, while the other side polls locally. Note that
++ * <cycle> is in link clock cycles, which may differ from the core's mcycle.
+  */
+ class d2d_link_t final : public streaming_bridge_driver_t {
+ public:
+@@ -68,9 +108,25 @@ private:
+   int peer_node = -1;
+   int peer_link = -1;
+   bool loopback = false;
+-  uint64_t latency = 0;      // in target cycles
++  uint64_t latency = 0;      // current latency, in target cycles
+   size_t batch_beats = 0;    // latency / tokens_per_beat
+   size_t batch_bytes = 0;
++  size_t max_batch_bytes = 0; // over the initial latency and the schedule
++
++  // Latency switch schedule (+d2d_latency_switch): (cycle, new latency).
++  std::vector<std::pair<uint64_t, uint64_t>> schedule;
++  size_t next_switch = 0;
++  uint64_t tx_cycles = 0;      // tokens pulled from the target so far
++  // Logged once: the link cycle of this link's first valid tx token (bit 0),
++  // to relate the target's rdcycle to link cycles (reset offset).
++  bool first_valid_logged = false;
++  uint64_t drop_remaining = 0; // received tokens still to drop (lowering)
++  uint64_t drop_start = 0, drop_end = 0; // cycles of the current drop window
++  size_t pad_bytes = 0;        // idle tokens still to push (raising)
++  char *zero_buf = nullptr;    // max_batch_bytes of zeros, for padding
++  // Part of `buf` to hand to the target: dropping skips its first tokens.
++  size_t push_off = 0;
++  size_t push_bytes = 0;
+ 
+   std::string rx_fifo_path; // peer -> me
+   std::string tx_fifo_path; // me -> peer
+@@ -124,6 +180,12 @@ private:
+   void send_to_peer();
+   bool recv_from_peer();
+   void mark_peer_closed();
++  void set_latency(uint64_t l);
++  void check_latency(uint64_t l, const char *what) const;
++  void parse_schedule(const std::string &spec);
++  void apply_switch();
++  void deliver_rx();
++  void log_first_valid();
+ };
+ 
+ #endif // __D2D_LINK_H
+diff --git a/generators/firechip/chip/src/main/scala/TargetConfigs.scala b/generators/firechip/chip/src/main/scala/TargetConfigs.scala
+index 2be24b4b..8ed67181 100644
+--- a/generators/firechip/chip/src/main/scala/TargetConfigs.scala
++++ b/generators/firechip/chip/src/main/scala/TargetConfigs.scala
+@@ -614,3 +614,69 @@ class IrisStudy16MBWideMemMP128Dram6GN8FireSimConfig extends Config(
+ class IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig extends Config(
+   new chipyard.WithIrisStudyUciePorts(3) ++
+   new IrisStudy16MBWideMemMP128Dram6GN8FireSimConfig)
++
++// ============================================================================
++// Heterogeneous case study (heterogeneous-chiplets, 2026-11-13): one LargeBoom
++// chiplet that boots Linux (FireMarshal buildroot, UART, BlockDev; no NIC) and
++// talks UCIe to the Iris study chiplet (IrisStudy16MBWideMemMP128Dram6GN8P3,
++// agfi-0f2093c132824f011) over the generic D2D link bridge.
++//
++// The D2D side must match Iris bit for bit; the driver doesn't check, and a
++// mismatch silently misframes the link:
++//   * UcieTLParams as WithIrisStudyUcie (SBUS manager, no PHY, 32-frame TX
++//     queue, default tlBufferDepth -> 6 credit bits): 386-bit frame, 387-bit
++//     token, 1 token per stream beat.
++//   * 32-B SBUS (Iris's WithIrisBusTweaks). A frame carries one TL beat, and the
++//     router's client/manager edges take each chip's own SBUS beatBytes, so a
++//     narrower SBUS would split bursts differently from Iris.
++//   * The N8 off-chip map: chip IDs 1..8 at 0x4_0000_0000 * id, 8-entry router
++//     (chip-ID register at 0x4100). BOOM = node 0 = chip ID 1, Iris = node 1 =
++//     chip ID 2.
++//   * 1 GHz everywhere (tile, buses, router/link), as IrisStudyConfig, so
++//     BOOM's rdcycle counts link cycles (+d2d_latency_switch gating).
++// DRAM: 4 GiB at 0x8000_0000. It must stay below the off-chip base
++// 0x4_0000_0000, i.e. at most 14 GiB (FireSim's default 16 GiB would overlap).
++// Inbound remote requests enter the SBUS as a TL client (testchipip
++// OffchipRouter: link_manager_bus.coupleFrom), so Iris's Puts into BOOM DRAM
++// go through the inclusive L2 and probe BOOM's L1: coherent. Outbound, the
++// off-chip window is Get/Put only (no Acquire), so it is uncacheable.
++// ============================================================================
++class HeteroBoomD2DFireSimConfig extends Config(
++  new WithD2DLinkBridge ++
++  new chipyard.iobinders.WithD2DPunchthrough ++
++  new chipyard.WithIrisStudyOffchipMap ++
++  new testchipip.soc.WithChipletRouting(testchipip.soc.ChipletRoutingParams(
++    routerParams = testchipip.soc.OffchipRouterParams(tableEntries = chipyard.IrisStudyN8.routerEntries),
++    ports = chipyard.IrisStudyN8.ucieBases(1).map { a =>
++      edu.berkeley.cs.uciedigital.tilelink.UcieTLParams(
++        address = a, managerWhere = SBUS, phy = false, noPhyTxQueueDepth = 32)
++    })) ++
++  new chipyard.config.WithSystemBusWidth(256) ++
++  new chipyard.WithUcieChipletFrequency(1000.0) ++
++  // Defensive, as the Iris F2 builds: no LUT-gated fabric clocks (hold)
++  new chipyard.clocking.WithPassthroughClockGates ++
++  new freechips.rocketchip.subsystem.WithExtMemSize(BigInt(4) << 30) ++
++  new WithDefaultFireSimBridges ++
++  new WithFireSimConfigTweaks ++
++  new chipyard.LargeBoomV3Config)
++
++// HeteroBoomD2DFireSimConfig with a MegaBoomV3 core instead of LargeBoomV3 (built
++// in parallel, 2026-11-14). Every D2D-side fragment is identical; keep the two in
++// sync, because the link must match Iris bit for bit.
++class HeteroMegaBoomD2DFireSimConfig extends Config(
++  new WithD2DLinkBridge ++
++  new chipyard.iobinders.WithD2DPunchthrough ++
++  new chipyard.WithIrisStudyOffchipMap ++
++  new testchipip.soc.WithChipletRouting(testchipip.soc.ChipletRoutingParams(
++    routerParams = testchipip.soc.OffchipRouterParams(tableEntries = chipyard.IrisStudyN8.routerEntries),
++    ports = chipyard.IrisStudyN8.ucieBases(1).map { a =>
++      edu.berkeley.cs.uciedigital.tilelink.UcieTLParams(
++        address = a, managerWhere = SBUS, phy = false, noPhyTxQueueDepth = 32)
++    })) ++
++  new chipyard.config.WithSystemBusWidth(256) ++
++  new chipyard.WithUcieChipletFrequency(1000.0) ++
++  new chipyard.clocking.WithPassthroughClockGates ++
++  new freechips.rocketchip.subsystem.WithExtMemSize(BigInt(4) << 30) ++
++  new WithDefaultFireSimBridges ++
++  new WithFireSimConfigTweaks ++
++  new chipyard.MegaBoomV3Config)

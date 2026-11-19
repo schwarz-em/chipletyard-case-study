@@ -1,0 +1,6 @@
+RuntimeHWConfig: f2_hetero_megaboom_d2d
+DeployQuintuplet: None
+DeployMakefrag: None
+AGFI: agfi-00f9eb667361e8f5d
+Bitstream tar: None
+CustomRuntimeConf: /ddr3-FRFCFS-16G-4R-2133-OP-m0.conf

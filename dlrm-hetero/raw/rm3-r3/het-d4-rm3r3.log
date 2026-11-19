@@ -1,0 +1,62 @@
+=== iris-hetD4rm3r3 19:12:26
+ run_farm_tag: irisrm3r3
+ - f2.12xlarge: 1
+ topology: hetero_megaboom_iris_b3_config
+ default_hw_config: f2_hetero_megaboom_d2d
+ plusarg_passthrough: "+d2d_fifodir=/tmp +fesvr-step-size=3072 +heartbeat-polling-interval=30000000 +d2d_heartbeat=60 +d2d_closed_grace=20000000000 +d2d_latency=3071 +d2d_latency_switch=3378100000:83 +max-cycles=11378100000 +d2d_peer_0_0=1:0 +d2d_peer_1_0=0:0 +d2d_peer_1_1=loopback +d2d_peer_1_2=loopback +loadmem-bin=*-rm3-boom.img@0x90000000"
+ workload_name: iris-hetD4rm3r3.json
+node1 plusargs: +d2d_fifodir=/tmp +fesvr-step-size=3072 +heartbeat-polling-interval=30000000 +d2d_heartbeat=60 +d2d_closed_grace=20000000000 +d2d_latency=3071 +d2d_latency_switch=3378100000:83 +max-cycles=11378100000 +d2d_peer_0_0=1:0 +d2d_peer_1_0=0:0 +d2d_peer_1_1=loopback +d2d_peer_1_2=loopback +loadmem-bin=*-rm3-iris.img@0x4000000
+waiting for /home/ubuntu/het-run-iris-hetD4rm2r3.log to reach runworkload 19:12:26
+go 19:23:06
+reaper started on <private-ip> 19:27:50
+iris-hetD4rm3r3 wrapper wall 5718s
+RUN_RESULT iris-hetD4rm3r3 rc=0 dir=results-workload/2026-11-14--19-27-47-iris-hetD4rm3r3
+SIMSTART 1794684481 19:28:01 (d4: silence = 14400 s without a non-HB BOOM line)
+driver slot0 loadmem-arg: loadmem-bin=*-rm3-boom.img@0x90000000
+driver slot1 loadmem-arg: loadmem-bin=*-rm3-iris.img@0x4000000
+ALL_FINISHED 1794689897 20:58:17
+stamps: 83
+HET_D4_RM3_DONE 20:58:35
+/home/ubuntu/chipyard/.conda-env/lib/python3.10/site-packages/paramiko/transport.py:236: CryptographyDeprecationWarning: Blowfish has been deprecated
+  "class": algorithms.Blowfish,
+FireSim Manager. Docs: https://docs.fires.im
+Running: terminaterunfarm
+
+f2_iris_study_4mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6b is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6c is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+run_farm_hosts_dict defaultdict(<class 'list'>, {'f2.12xlarge': [(<runtools.run_farm.Inst object at 0x7af4b7a18460>, None)], 'f2.6xlarge': []})
+set_server_hardware_config 0 f2_hetero_megaboom_d2d
+set_server_hardware_config 1 f2_iris_study_16mb_m7n8p3_fix_q8
+IMPORTANT!: This will terminate the following instances:
+f2.12xlarge
+['i-<instance>']
+f2.48xlarge
+[]
+f2.6xlarge
+[]
+m4.16xlarge
+[]
+z1d.12xlarge
+[]
+z1d.3xlarge
+[]
+z1d.6xlarge
+[]
+Instances terminated. Please confirm in your AWS Management Console.
+The full log of this run is:
+/home/ubuntu/chipyard-iris-m7n8fix/sims/firesim/deploy/logs/2026-11-14--20-58-37-terminaterunfarm-1GUZU1HTUEA6JN5C.log
+FARM_STOPPED
+i-<instance>	shutting-down
+D4 rm3 farm stop requested 20:59:09

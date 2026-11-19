@@ -1,0 +1,7 @@
+{
+  "name": "dlrm-local",
+  "base": "br-base.json",
+  "overlay": "overlay",
+  "linux": { "config": "linux.kfrag" },
+  "command": "/run-local.sh"
+}

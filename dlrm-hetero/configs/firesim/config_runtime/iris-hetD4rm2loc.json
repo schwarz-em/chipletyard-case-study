@@ -1,0 +1,2 @@
+{"benchmark_name":"iris-hetD4rm2loc","common_simulation_outputs":["uartlog","memory_stats*.csv","heartbeat.csv"],
+ "workloads":[{"name":"hetD4rm2loc-boom","bootbinary":"dlrm-local-bin","rootfs":"dlrm-local-rm2.img","simulation_inputs":["rm2-boom.img"]}]}
