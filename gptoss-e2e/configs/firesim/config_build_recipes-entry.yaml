@@ -1,0 +1,15 @@
+# M7 W3 (eight-chiplet-rtl): N=8 address map, 3 UCIe/D2D ports; chipyard checkout at study/iris-m7-n8 a9c51f6b (see hw/)
+f2_iris_study_16mb_m7n8p3:
+    PLATFORM: f2
+    TARGET_PROJECT: firesim
+    TARGET_PROJECT_MAKEFRAG: ../../../../generators/firechip/chip/src/main/makefrag/firesim
+    DESIGN: FireSim
+    TARGET_CONFIG: IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig
+    PLATFORM_CONFIG: WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig
+    deploy_quintuplet: null
+    platform_config_args:
+        fpga_frequency: 35
+        build_strategy: TIMING
+    post_build_hook: null
+    metasim_customruntimeconfig: /hbm2-FRFCFS-2000-OP-REFSB-1ch-q32.conf
+    bit_builder_recipe: bit-builder-recipes/f2.yaml

@@ -1,0 +1,65 @@
+{
+ "chips": 8,
+ "tokens": 40,
+ "pos0": 76,
+ "layers": 24,
+ "match": {
+  "ok": 40,
+  "checked": 40
+ },
+ "all_chips_match": [
+  {
+   "ok": 40,
+   "checked": 40
+  },
+  {
+   "ok": 40,
+   "checked": 40
+  },
+  {
+   "ok": 40,
+   "checked": 40
+  },
+  {
+   "ok": 40,
+   "checked": 40
+  },
+  {
+   "ok": 40,
+   "checked": 40
+  },
+  {
+   "ok": 40,
+   "checked": 40
+  },
+  {
+   "ok": 40,
+   "checked": 40
+  },
+  {
+   "ok": 40,
+   "checked": 40
+  }
+ ],
+ "xh_identical_all_chips_all_steps": true,
+ "total_cycles_rank0": 6930493135,
+ "firesim_passed_cycles": [
+  6949509122,
+  6949539842,
+  6949601282,
+  6949601282,
+  6949324802,
+  6949539842,
+  6949294082,
+  6949355522
+ ],
+ "step_cycles_mean": 169080910,
+ "step_cycles_min": 168938131,
+ "step_cycles_max": 169209676,
+ "step_cycles_stdev": 64348,
+ "cls_cycles_mean": 20722870,
+ "layer_cycles_mean": 6177402,
+ "tokens_per_s_at_1GHz": 5.914,
+ "ms_per_token_at_1GHz": 169.08,
+ "answer_text": "<|channel|>analysis<|message|>Need two sentences.<|end|><|start|>assistant<|channel|>final<|message|>The sky appears blue because sunlight scatters off atmospheric molecules, and shorter blue wavelengths are scattered much more efficiently than longer red wavelengths. This"
+}

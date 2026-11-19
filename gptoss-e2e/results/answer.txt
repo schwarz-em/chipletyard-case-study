@@ -1,0 +1,1 @@
+<|channel|>analysis<|message|>Need two sentences.<|end|><|start|>assistant<|channel|>final<|message|>The sky appears blue because sunlight scatters off atmospheric molecules, and shorter blue wavelengths are scattered much more efficiently than longer red wavelengths. This
