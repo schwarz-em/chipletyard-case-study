@@ -1,0 +1,3 @@
+# figures/eval.py
+eval.rtt.figure	figures/out/rtt-latency.pdf
+eval.speed.figure	figures/out/sim-speed.pdf

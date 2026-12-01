@@ -1,0 +1,57 @@
+=== iris-hetD4rm1loc 20:23:25
+ run_farm_tag: irisrm1loc
+ - f2.12xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 1
+ default_hw_config: f2_hetero_megaboom_d2d
+ plusarg_passthrough: "+d2d_fifodir=/tmp +fesvr-step-size=3072 +heartbeat-polling-interval=30000000 +d2d_heartbeat=60 +d2d_latency=3072 +d2d_peer_0_0=loopback +max-cycles=12000000000 +loadmem-bin=*-rm1-boom.img@0x90000000"
+ workload_name: iris-hetD4rm1loc.json
+reaper started on <private-ip> 20:26:31
+iris-hetD4rm1loc wrapper wall 526s
+RUN_RESULT iris-hetD4rm1loc rc=0 dir=results-workload/2026-11-14--20-26-28-iris-hetD4rm1loc
+SIMSTART 1794687996 20:26:36 (silence = 7200 s without a non-HB line on any slot)
+ALL_FINISHED 1794688327 +331s 20:32:07
+stamps: 19
+HET_LOCAL_RM1_DONE 20:32:22
+/home/ubuntu/chipyard/.conda-env/lib/python3.10/site-packages/paramiko/transport.py:236: CryptographyDeprecationWarning: Blowfish has been deprecated
+  "class": algorithms.Blowfish,
+FireSim Manager. Docs: https://docs.fires.im
+Running: terminaterunfarm
+
+f2_iris_study_4mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6b is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6c is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+run_farm_hosts_dict defaultdict(<class 'list'>, {'f2.12xlarge': [(<runtools.run_farm.Inst object at 0x72dc51f78460>, None)], 'f2.6xlarge': []})
+set_server_hardware_config 0 None
+IMPORTANT!: This will terminate the following instances:
+f2.12xlarge
+['i-<instance>']
+f2.48xlarge
+[]
+f2.6xlarge
+[]
+m4.16xlarge
+[]
+z1d.12xlarge
+[]
+z1d.3xlarge
+[]
+z1d.6xlarge
+[]
+Instances terminated. Please confirm in your AWS Management Console.
+The full log of this run is:
+/home/ubuntu/chipyard-iris-m7n8fix/sims/firesim/deploy/logs/2026-11-14--20-32-24-terminaterunfarm-ICJTWBPYU9X5X2GJ.log
+FARM_STOPPED
+i-<instance>	shutting-down
+D4 rm1loc farm stop requested 20:32:57

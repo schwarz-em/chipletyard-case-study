@@ -1,1 +1,0 @@
-/scratch/schwarzem/chipyard/.conda-env/riscv-tools/riscv64-unknown-elf/bin/ld: warning: /scratch/schwarzem/sram-vs-bw-study/llm-bm/build/m4/rtl/build-C0/bare/llm-tiny-vme-v2-mempress.riscv has a LOAD segment with RWX permissions

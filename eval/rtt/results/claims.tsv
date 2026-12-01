@@ -1,0 +1,3 @@
+# eval/rtt/scripts/parse_rtt.py
+eval.rtt.intercept_1hop	35
+eval.rtt.per_hop	10

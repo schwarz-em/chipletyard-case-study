@@ -1,9 +1,0 @@
-# M6 gate 6 F2 jobs (plans/M6.md): the 120B layer, a reduced gate 5 (each run loads a 3.66 GB
-# image, ~6.5 min at 9.3 MB/s). Columns as gate 5: job conf image win B route place caps steps.
-# L19 = full attention (pos 2048), L18 = sliding. 128 experts, top-4; the classifier has the
-# 20B's shape (hidden 2880, vocab 201088), so it is not repeated.
-d1  q8  120b-L19 1   1 0     0   0,262144,700000,2097152,4194304,8388608,16777216 17
-d2  q8  120b-L19 1   1 0,1,2 1   0,4194304,16777216 17
-d3  q8  120b-L19 1   4 0     0   0,16777216 9
-d4  q8  120b-L18 1   1 0     0   0,700000,16777216 17
-d5  q32 120b-L19 1   1 0,1,2 0   0,16777216 17

@@ -1,0 +1,75 @@
+f2_iris_study_16mb_m7n8p3_fix:
+    agfi: agfi-0f2093c132824f011
+    deploy_quintuplet_override: null
+    deploy_makefrag_override: ../../../../generators/firechip/chip/src/main/makefrag/firesim
+    custom_runtime_config: /hbm2-FRFCFS-2000-OP-REFSB-1ch-q32.conf
+# Same fix AGFI with the 8-entry runtime conf (q8)
+f2_iris_study_16mb_m7n8p3_fix_q8:
+    agfi: agfi-0f2093c132824f011
+    deploy_quintuplet_override: null
+    deploy_makefrag_override: ../../../../generators/firechip/chip/src/main/makefrag/firesim
+    custom_runtime_config: /hbm2-FRFCFS-2000-OP-REFSB-1ch.conf
+
+# heterogeneous-chiplets LargeBoom + Iris-compatible D2D (WNS +0.133, WHS +0.010, 2026-11-14)
+f2_hetero_boom_d2d:
+    agfi: agfi-024b7f923459c15d8
+    deploy_quintuplet_override: null
+    custom_runtime_config: /ddr3-FRFCFS-16G-4R-2133-OP-m0.conf
+
+# heterogeneous-chiplets MegaBoom + Iris-compatible D2D (WNS +0.064, WHS +0.010, 2026-11-14)
+f2_hetero_megaboom_d2d:
+    agfi: agfi-00f9eb667361e8f5d
+    deploy_quintuplet_override: null
+    custom_runtime_config: /ddr3-FRFCFS-16G-4R-2133-OP-m0.conf
+
+        fpga_frequency: 35
+        build_strategy: TIMING
+    post_build_hook: null
+    metasim_customruntimeconfig: /hbm2-FRFCFS-2000-OP-REFSB-1ch-q32.conf
+    bit_builder_recipe: bit-builder-recipes/f2.yaml
+
+f2_iris_study_16mb_m7n8p3_fix:
+    PLATFORM: f2
+    TARGET_PROJECT: firesim
+    TARGET_PROJECT_MAKEFRAG: ../../../../generators/firechip/chip/src/main/makefrag/firesim
+    DESIGN: FireSim
+    TARGET_CONFIG: IrisStudy16MBWideMemMP128Dram6GN8P3FireSimConfig
+    PLATFORM_CONFIG: WithFuncModelLimits128_WithHBMQueue32_HBM2FRFCFS16GBDualPC_BaseF2PCIMConfig
+    deploy_quintuplet: null
+    platform_config_args:
+        fpga_frequency: 35
+        build_strategy: TIMING
+    post_build_hook: null
+    metasim_customruntimeconfig: /hbm2-FRFCFS-2000-OP-REFSB-1ch-q32.conf
+    bit_builder_recipe: bit-builder-recipes/f2.yaml
+
+# heterogeneous-chiplets: LargeBoom + 1 PHY-less UCIe port (Iris-compatible D2D), DDR3 FR-FCFS, no LLC model
+f2_hetero_boom_d2d:
+    PLATFORM: f2
+    TARGET_PROJECT: firesim
+    TARGET_PROJECT_MAKEFRAG: ../../../../generators/firechip/chip/src/main/makefrag/firesim
+    DESIGN: FireSim
+    TARGET_CONFIG: HeteroBoomD2DFireSimConfig
+    PLATFORM_CONFIG: FRFCFS16GBQuadRank_BaseF2PCIMConfig
+    deploy_quintuplet: null
+    platform_config_args:
+        fpga_frequency: 35
+        build_strategy: TIMING
+    post_build_hook: null
+    metasim_customruntimeconfig: null
+    bit_builder_recipe: bit-builder-recipes/f2.yaml
+
+# heterogeneous-chiplets: MegaBoomV3 variant of f2_hetero_boom_d2d
+f2_hetero_megaboom_d2d:
+    PLATFORM: f2
+    TARGET_PROJECT: firesim
+    TARGET_PROJECT_MAKEFRAG: ../../../../generators/firechip/chip/src/main/makefrag/firesim
+    DESIGN: FireSim
+    TARGET_CONFIG: HeteroMegaBoomD2DFireSimConfig
+    PLATFORM_CONFIG: FRFCFS16GBQuadRank_BaseF2PCIMConfig
+    deploy_quintuplet: null
+    platform_config_args:
+        fpga_frequency: 35
+        build_strategy: TIMING
+    post_build_hook: null
+    metasim_customruntimeconfig: null

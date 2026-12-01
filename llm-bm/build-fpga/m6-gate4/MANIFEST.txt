@@ -1,9 +1,0 @@
-M6 gate 4 (plans/M6.md), 2026-11-09: F2 on the D1 image (f2_iris_study_16mb_m6d1, 6 GiB DRAM), q32 runtime conf.
-g4-L13.riscv: KERNELS=vme STAGE=mempress SPAD_MIB=16 DATA_BASE=0x84000000; args -w 1 -b 1 -r 1 -P 0 -C 0,16777216 -n 17
-  = 20B layer 13 (full attention), pos 2048..2064, B=1, fixed routing (experts 0-3), attention-first placement,
-    two points in one run: C=0 (all spilled) and C=16 MiB.
-Data image: models/gos/20b-L13.img (tools/pack_gptoss.py + tools/mkimage.py image; 964,208,640 B incl. 4 KiB header),
-  at target 0x84000000 (host offset 0x04000000). Loaded by the gate-0b path.
-Pass: ROUTE/RECX identical to the Spike golden (same args, unstaged); FWD within 10% of tools/m6_predict.py or the gap explained.
-43c6c328ab0ce813f295e8c88bdde78e51d0e36667e0dd06c9bd94077ebda873  g4-L13.riscv
-6c9736d694f2d270adc269e86329fb4886377b4fbf7bd15e47499f19462412f7  20b-L13.img

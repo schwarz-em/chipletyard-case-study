@@ -1,0 +1,94 @@
+=== iris-speed1-L83 23:06:05
+ run_farm_tag: irisspeed1
+ - f2.12xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 1
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_fifodir=/tmp +d2d_latency=83 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000 +d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_peer_0_2=loopback"
+ workload_name: iris-speed1-L83.json
+watcher on <run-host-ip> 23:10:44
+RUN_RESULT iris-speed1-L83 rc=0 dir=results-workload/2026-11-16--23-10-42-iris-speed1-L83
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-16--23-10-42-iris-speed1-L83
+watch saved
+watch_start 1794870644
+slot0 uartlog 1794870650.948683670
+slot0 Commencing simulation 1794870651.550684211
+slot0 CYC hello 1794870653.102386393
+slot0 CYC mid 1794870659.358248732
+slot0 CYC end 1794870707.874595114
+slot0 Script done 1794870709.237290116
+watch_end 1794870709
+CYC hello 2339
+CYC mid 5524475
+CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+Wallclock Time Elapsed: 56.8 s
+Target Cycles Emulated: 46848002
+Effective Target Frequency: 824.487 KHz
+FMR: 42.45
+=== iris-speed1-L3072 23:12:02
+ run_farm_tag: irisspeed1
+ - f2.12xlarge: 1
+ topology: no_net_config
+ no_net_num_nodes: 1
+ default_hw_config: f2_iris_study_16mb_m7n8p3_fix_q8
+ plusarg_passthrough: "+d2d_fifodir=/tmp +d2d_latency=3072 +fesvr-step-size=3072 +d2d_heartbeat=0 +heartbeat-polling-interval=30000000 +max-cycles=400000000 +d2d_peer_0_0=loopback +d2d_peer_0_1=loopback +d2d_peer_0_2=loopback"
+ workload_name: iris-speed1-L3072.json
+watcher on <run-host-ip> 23:13:10
+RUN_RESULT iris-speed1-L3072 rc=0 dir=results-workload/2026-11-16--23-13-09-iris-speed1-L3072
+results <chipyard>/sims/firesim/deploy/results-workload/2026-11-16--23-13-09-iris-speed1-L3072
+watch saved
+watch_start 1794870790
+slot0 uartlog 1794870796.638393618
+slot0 Commencing simulation 1794870797.353997209
+slot0 CYC hello 1794870798.072594198
+slot0 CYC mid 1794870798.651693717
+slot0 CYC end 1794870803.246803470
+slot0 Script done 1794870804.176970384
+watch_end 1794870804
+CYC hello 2339
+CYC mid 5524475
+CYC end 45746419 mid 5524475 after_mid_printf 5744982 iters 24960 acc 1e38a2d6c16dbbb3
+Wallclock Time Elapsed: 6.0 s
+Target Cycles Emulated: 46848002
+Effective Target Frequency: 7.869 MHz
+FMR: 4.45
+<chipyard-manager>/.conda-env/lib/python3.10/site-packages/paramiko/transport.py:236: CryptographyDeprecationWarning: Blowfish has been deprecated
+  "class": algorithms.Blowfish,
+FireSim Manager. Docs: https://docs.fires.im
+Running: terminaterunfarm
+
+f2_iris_study_4mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6b is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6c is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+run_farm_hosts_dict defaultdict(<class 'list'>, {'f2.12xlarge': [(<runtools.run_farm.Inst object at 0x7fd064f5c460>, None)], 'f2.6xlarge': []})
+set_server_hardware_config 0 None
+IMPORTANT!: This will terminate the following instances:
+f2.12xlarge
+['<instance-id>']
+f2.48xlarge
+[]
+f2.6xlarge
+[]
+m4.16xlarge
+[]
+z1d.12xlarge
+[]
+z1d.3xlarge
+[]
+z1d.6xlarge
+[]
+Instances terminated. Please confirm in your AWS Management Console.
+The full log of this run is:
+<chipyard>/sims/firesim/deploy/logs/2026-11-16--23-13-37-terminaterunfarm-4YUD57IEXTTCR5D7.log
+FARM_STOPPED

@@ -1,0 +1,208 @@
+ucie-lat-c1.riscv: OK
+ucie-lat-c2.riscv: OK
+ucie-lat-c3.riscv: OK
+ucie-lat-c4.riscv: OK
+ucie-lat-c5.riscv: OK
+ucie-lat-c6.riscv: OK
+ucie-lat-c7.riscv: OK
+ucie-lat-c8.riscv: OK
+=== L=3072 00:56:30
+watcher on <run-host-ip>
+RUN_RESULT iris-ucielat-L3072 rc=0 dir=results-workload/2026-11-12--00-58-17-iris-ucielat-L3072
+watch saved
+CYC main 3202
+CYC hello 1243265
+LAT rem-dram 2 1 n 100 min 6221 p10 6221 med 6221 p90 6222 max 6374 mean 6227 cold 6221
+LAT rem-tcm 2 1 n 100 min 6179 p10 6179 med 6179 p90 6179 max 6180 mean 6179 cold 6179
+RB 2 PASS
+LAT rem-dram 8 1 n 100 min 6221 p10 6221 med 6221 p90 6222 max 6328 mean 6226 cold 6240
+LAT rem-tcm 8 1 n 100 min 6179 p10 6179 med 6179 p90 6179 max 6180 mean 6179 cold 6179
+RB 8 PASS
+LAT rem-dram 3 2 n 100 min 12375 p10 12375 med 12375 p90 12376 max 12385 mean 12375 cold 12375
+LAT rem-tcm 3 2 n 100 min 12333 p10 12333 med 12333 p90 12333 max 12334 mean 12333 cold 12333
+RB 3 PASS
+LAT rem-dram 5 4 n 100 min 24683 p10 24683 med 24683 p90 24684 max 24750 mean 24686 cold 24683
+LAT rem-tcm 5 4 n 100 min 24641 p10 24641 med 24641 p90 24641 max 24642 mean 24641 cold 24641
+RB 5 PASS
+FMR: 16.24 FMR: 14.98 FMR: 13.81 FMR: 12.69 FMR: 11.46 FMR: 10.26 FMR: 8.99 FMR: 7.77 
+=== L=16 00:58:58
+watcher on <run-host-ip>
+RUN_RESULT iris-ucielat-L16 rc=0 dir=results-workload/2026-11-12--01-00-47-iris-ucielat-L16
+watch saved
+CYC main 3202
+CYC hello 1047678
+LAT rem-dram 2 1 n 100 min 109 p10 109 med 123 p90 124 max 283 mean 127 cold 109
+LAT rem-tcm 2 1 n 100 min 67 p10 67 med 67 p90 67 max 68 mean 67 cold 67
+RB 2 PASS
+LAT rem-dram 8 1 n 100 min 109 p10 109 med 123 p90 128 max 238 mean 126 cold 109
+LAT rem-tcm 8 1 n 100 min 67 p10 67 med 67 p90 67 max 68 mean 67 cold 67
+RB 8 PASS
+LAT rem-dram 3 2 n 100 min 151 p10 151 med 165 p90 268 max 360 mean 182 cold 151
+LAT rem-tcm 3 2 n 100 min 109 p10 109 med 109 p90 109 max 110 mean 109 cold 109
+RB 3 PASS
+LAT rem-dram 5 4 n 100 min 235 p10 235 med 249 p90 250 max 375 mean 252 cold 235
+LAT rem-tcm 5 4 n 100 min 193 p10 193 med 193 p90 193 max 194 mean 193 cold 193
+RB 5 PASS
+FMR: 229.84 FMR: 227.34 FMR: 225.17 FMR: 222.27 FMR: 219.83 FMR: 217.00 FMR: 214.29 FMR: 211.98 
+=== L=32 01:03:34
+watcher on <run-host-ip>
+RUN_RESULT iris-ucielat-L32 rc=0 dir=results-workload/2026-11-12--01-05-22-iris-ucielat-L32
+watch saved
+CYC main 3202
+CYC hello 1048702
+LAT rem-dram 2 1 n 100 min 141 p10 141 med 155 p90 308 max 311 mean 175 cold 141
+LAT rem-tcm 2 1 n 100 min 99 p10 99 med 99 p90 99 max 100 mean 99 cold 99
+RB 2 PASS
+LAT rem-dram 8 1 n 100 min 141 p10 141 med 155 p90 308 max 311 mean 179 cold 141
+LAT rem-tcm 8 1 n 100 min 99 p10 99 med 99 p90 99 max 100 mean 99 cold 99
+RB 8 PASS
+LAT rem-dram 3 2 n 100 min 215 p10 215 med 229 p90 230 max 374 mean 230 cold 216
+LAT rem-tcm 3 2 n 100 min 173 p10 173 med 173 p90 173 max 174 mean 173 cold 173
+RB 3 PASS
+LAT rem-dram 5 4 n 100 min 363 p10 363 med 363 p90 377 max 537 mean 370 cold 363
+LAT rem-tcm 5 4 n 100 min 321 p10 321 med 321 p90 321 max 322 mean 321 cold 321
+RB 5 PASS
+FMR: 105.53 FMR: 103.12 FMR: 100.98 FMR: 98.27 FMR: 95.99 FMR: 93.49 FMR: 90.98 FMR: 88.57 
+=== L=166 01:06:54
+watcher on <run-host-ip>
+RUN_RESULT iris-ucielat-L166 rc=0 dir=results-workload/2026-11-12--01-08-44-iris-ucielat-L166
+watch saved
+CYC main 3202
+CYC hello 1057258
+LAT rem-dram 2 1 n 100 min 409 p10 409 med 409 p90 423 max 583 mean 413 cold 409
+LAT rem-tcm 2 1 n 100 min 367 p10 367 med 367 p90 367 max 368 mean 367 cold 367
+RB 2 PASS
+LAT rem-dram 8 1 n 100 min 409 p10 409 med 409 p90 423 max 632 mean 415 cold 409
+LAT rem-tcm 8 1 n 100 min 367 p10 367 med 367 p90 367 max 368 mean 367 cold 367
+RB 8 PASS
+LAT rem-dram 3 2 n 100 min 751 p10 751 med 751 p90 752 max 893 mean 757 cold 751
+LAT rem-tcm 3 2 n 100 min 709 p10 709 med 709 p90 709 max 710 mean 709 cold 709
+RB 3 PASS
+LAT rem-dram 5 4 n 100 min 1435 p10 1435 med 1435 p90 1551 max 1571 mean 1450 cold 1435
+LAT rem-tcm 5 4 n 100 min 1393 p10 1393 med 1393 p90 1393 max 1394 mean 1393 cold 1393
+RB 5 PASS
+FMR: 45.31 FMR: 42.98 FMR: 40.51 FMR: 37.96 FMR: 35.76 FMR: 33.17 FMR: 30.69 FMR: 28.12 
+=== L=332 01:09:33
+watcher on <run-host-ip>
+RUN_RESULT iris-ucielat-L332 rc=0 dir=results-workload/2026-11-12--01-11-22-iris-ucielat-L332
+watch saved
+CYC main 3202
+CYC hello 1067899
+LAT rem-dram 2 1 n 100 min 741 p10 741 med 741 p90 749 max 894 mean 747 cold 741
+LAT rem-tcm 2 1 n 100 min 699 p10 699 med 699 p90 699 max 700 mean 699 cold 699
+RB 2 PASS
+LAT rem-dram 8 1 n 100 min 741 p10 741 med 741 p90 749 max 839 mean 746 cold 741
+LAT rem-tcm 8 1 n 100 min 699 p10 699 med 699 p90 699 max 700 mean 699 cold 699
+RB 8 PASS
+LAT rem-dram 3 2 n 100 min 1415 p10 1415 med 1415 p90 1417 max 1624 mean 1423 cold 1415
+LAT rem-tcm 3 2 n 100 min 1373 p10 1373 med 1373 p90 1373 max 1374 mean 1373 cold 1373
+RB 3 PASS
+LAT rem-dram 5 4 n 100 min 2763 p10 2763 med 2763 p90 2766 max 2853 mean 2766 cold 2763
+LAT rem-tcm 5 4 n 100 min 2721 p10 2721 med 2721 p90 2721 max 2722 mean 2721 cold 2721
+RB 5 PASS
+FMR: 35.78 FMR: 33.10 FMR: 30.13 FMR: 27.66 FMR: 25.19 FMR: 22.97 FMR: 20.27 FMR: 17.98 
+=== L=664 01:12:02
+watcher on <run-host-ip>
+RUN_RESULT iris-ucielat-L664 rc=0 dir=results-workload/2026-11-12--01-13-51-iris-ucielat-L664
+watch saved
+CYC main 3202
+CYC hello 1089133
+LAT rem-dram 2 1 n 100 min 1405 p10 1405 med 1405 p90 1406 max 1615 mean 1408 cold 1561
+LAT rem-tcm 2 1 n 100 min 1363 p10 1363 med 1363 p90 1363 max 1364 mean 1363 cold 1363
+RB 2 PASS
+LAT rem-dram 8 1 n 100 min 1405 p10 1405 med 1405 p90 1406 max 1615 mean 1412 cold 1405
+LAT rem-tcm 8 1 n 100 min 1363 p10 1363 med 1363 p90 1363 max 1364 mean 1363 cold 1363
+RB 8 PASS
+LAT rem-dram 3 2 n 100 min 2743 p10 2743 med 2743 p90 2744 max 2952 mean 2747 cold 2743
+LAT rem-tcm 3 2 n 100 min 2701 p10 2701 med 2701 p90 2701 max 2702 mean 2701 cold 2701
+RB 3 PASS
+LAT rem-dram 5 4 n 100 min 5419 p10 5419 med 5419 p90 5436 max 5466 mean 5423 cold 5419
+LAT rem-tcm 5 4 n 100 min 5377 p10 5377 med 5377 p90 5377 max 5378 mean 5377 cold 5377
+RB 5 PASS
+FMR: 29.45 FMR: 27.16 FMR: 24.79 FMR: 21.95 FMR: 19.78 FMR: 17.57 FMR: 15.13 FMR: 13.06 
+=== L=1328 01:14:29
+watcher on <run-host-ip>
+RUN_RESULT iris-ucielat-L1328 rc=0 dir=results-workload/2026-11-12--01-16-19-iris-ucielat-L1328
+watch saved
+CYC main 3202
+CYC hello 1131643
+LAT rem-dram 2 1 n 100 min 2733 p10 2733 med 2733 p90 2734 max 2793 mean 2736 cold 2733
+LAT rem-tcm 2 1 n 100 min 2691 p10 2691 med 2691 p90 2691 max 2692 mean 2691 cold 2691
+RB 2 PASS
+LAT rem-dram 8 1 n 100 min 2733 p10 2733 med 2733 p90 2734 max 2791 mean 2736 cold 2733
+LAT rem-tcm 8 1 n 100 min 2691 p10 2691 med 2691 p90 2691 max 2691 mean 2691 cold 2691
+RB 8 PASS
+LAT rem-dram 3 2 n 100 min 5399 p10 5399 med 5399 p90 5400 max 5526 mean 5401 cold 5399
+LAT rem-tcm 3 2 n 100 min 5357 p10 5357 med 5357 p90 5357 max 5358 mean 5357 cold 5357
+RB 3 PASS
+LAT rem-dram 5 4 n 100 min 10731 p10 10731 med 10731 p90 10732 max 10750 mean 10731 cold 10731
+LAT rem-tcm 5 4 n 100 min 10689 p10 10689 med 10689 p90 10689 max 10690 mean 10689 cold 10689
+RB 5 PASS
+FMR: 23.53 FMR: 21.68 FMR: 19.97 FMR: 18.04 FMR: 16.23 FMR: 14.22 FMR: 12.53 FMR: 10.64 
+=== L=83 01:16:57
+watcher on <run-host-ip>
+RUN_RESULT iris-ucielat-L83 rc=0 dir=results-workload/2026-11-12--01-18-49-iris-ucielat-L83
+watch saved
+CYC main 3202
+CYC hello 1052008
+LAT rem-dram 2 1 n 100 min 243 p10 243 med 257 p90 258 max 397 mean 254 cold 243
+LAT rem-tcm 2 1 n 100 min 201 p10 201 med 201 p90 202 max 202 mean 201 cold 201
+RB 2 PASS
+LAT rem-dram 8 1 n 100 min 243 p10 243 med 257 p90 258 max 289 mean 252 cold 243
+LAT rem-tcm 8 1 n 100 min 201 p10 201 med 201 p90 201 max 202 mean 201 cold 201
+RB 8 PASS
+LAT rem-dram 3 2 n 100 min 419 p10 419 med 419 p90 433 max 642 mean 425 cold 419
+LAT rem-tcm 3 2 n 100 min 377 p10 377 med 377 p90 377 max 377 mean 377 cold 377
+RB 3 PASS
+LAT rem-dram 5 4 n 100 min 771 p10 771 med 771 p90 773 max 980 mean 780 cold 771
+LAT rem-tcm 5 4 n 100 min 729 p10 729 med 729 p90 729 max 730 mean 729 cold 729
+RB 5 PASS
+FMR: 69.51 FMR: 67.09 FMR: 64.65 FMR: 62.11 FMR: 58.88 FMR: 57.09 FMR: 54.71 FMR: 52.04 
+<chipyard-manager>/.conda-env/lib/python3.10/site-packages/paramiko/transport.py:236: CryptographyDeprecationWarning: Blowfish has been deprecated
+  "class": algorithms.Blowfish,
+FireSim Manager. Docs: https://docs.fires.im
+Running: terminaterunfarm
+
+f2_iris_study_4mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_cg is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_8mb_m6 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6b is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6c is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m6d1_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+f2_iris_study_16mb_m7n8p3_fix_q8 is overriding a deploy makefrag in your config_hwdb.yaml file. Make sure you understand why!
+run_farm_hosts_dict defaultdict(<class 'list'>, {'f2.48xlarge': [(<runtools.run_farm.Inst object at 0x71a9ac7743d0>, None)], 'f2.6xlarge': [], 'f2.12xlarge': []})
+set_server_hardware_config 0 None
+set_server_hardware_config 1 None
+set_server_hardware_config 2 None
+set_server_hardware_config 3 None
+set_server_hardware_config 4 None
+set_server_hardware_config 5 None
+set_server_hardware_config 6 None
+set_server_hardware_config 7 None
+IMPORTANT!: This will terminate the following instances:
+f2.12xlarge
+[]
+f2.48xlarge
+['<instance-id>']
+f2.6xlarge
+[]
+m4.16xlarge
+[]
+z1d.12xlarge
+[]
+z1d.3xlarge
+[]
+z1d.6xlarge
+[]
+Instances terminated. Please confirm in your AWS Management Console.
+The full log of this run is:
+<chipyard>/sims/firesim/deploy/logs/2026-11-12--01-19-52-terminaterunfarm-ED1JPJMFS2RZP0VI.log
+FARM_STOPPED
+UCIELAT_CHAIN_DONE

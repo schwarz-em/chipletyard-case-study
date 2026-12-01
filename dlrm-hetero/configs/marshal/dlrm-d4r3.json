@@ -1,0 +1,7 @@
+{
+  "name": "dlrm-d4r3",
+  "base": "br-base.json",
+  "overlay": "overlay",
+  "linux": { "config": "linux.kfrag" },
+  "command": "/run-d4.sh"
+}

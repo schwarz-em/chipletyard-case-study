@@ -1,0 +1,5 @@
+# eval/ucie-link-model/scripts/parse_link_model.py
+eval.link_latency	83
+eval.linkmodel.noncon_max_err	2
+eval.linkmodel.con_max_err	6
+eval.linkmodel.table	eval/ucie-link-model/results/eval.linkmodel.table.txt

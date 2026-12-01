@@ -1,0 +1,5 @@
+llm-bm M7 whole-model binaries (MAP=n8, N=8 ring), 2026-11-10T18:57:13-08:00, study commit cbbe906+dirty
+model-c<k>.riscv  gptoss-model-bare MAP=n8 KERNELS=vme DATA_BASE=0x84000000 TP=8 CHIP=k RING=1 EXTRA=-DQUANT_SCALAR_ABSMAX ARGS="-b","1","-n","40","-f","0"
+image: models/gos/20b-chat1-tp8-r<k-1>.img at host 0x04000000 (target 0x84000000); 8-ring, link 2 loopback; +d2d_latency=83 +fesvr-step-size=3072, q8
+expect per step: XH (identical on all chips), TOK 0 <pos> <in> <ours> <HF> <match>, LCYC (24 layer cycles), COLL, STEP; end: PHASE, TOTAL, MATCH, DONE
+hosted reference (llm-bm/test/run_m7_model_host.sh 8 20b-chat1-tp8 ... -b 1 -n 40 -f 0): MATCH 40/40, the full HF greedy answer

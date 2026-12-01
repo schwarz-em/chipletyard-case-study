@@ -1,0 +1,10 @@
+# dlrm-hetero: scripts/claims.py
+dlrm.configs	dlrm-hetero/results/dlrm.configs.txt
+dlrm.boot_latency	3071
+dlrm.speedup_max	34
+dlrm.speedup_rm1	2.3
+dlrm.speedup_rm2	1.6
+dlrm.rm3_layer1_m	11.8
+dlrm.rm3_accel_m	14.9
+dlrm.fig_speedup	figures/out/dlrm-speedup.pdf
+dlrm.fig_breakdown	figures/out/dlrm-breakdown.pdf

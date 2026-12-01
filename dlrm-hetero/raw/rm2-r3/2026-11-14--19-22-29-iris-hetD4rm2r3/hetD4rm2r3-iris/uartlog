@@ -1,0 +1,340 @@
+Script started on 2026-11-14 19:22:43+00:00 [COMMAND="stty intr ^] && sudo ./FireSim-f2 +permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0   +macaddr0=00:12:6D:00:00:03 +niclog0=niclog0  +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=hetD4rm2r3-iris-dlrm_fw-vme.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE  +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_fifodir=/tmp +fesvr-step-size=3072 +heartbeat-polling-interval=30000000 +d2d_heartbeat=60 +d2d_closed_grace=20000000000 +d2d_latency=3071 +d2d_latency_switch=3378100000:83 +max-cycles=11378100000 +d2d_peer_0_0=1:0 +d2d_peer_1_0=0:0 +d2d_peer_1_1=loopback +d2d_peer_1_2=loopback +loadmem-bin=*-rm2-iris.img@0x4000000 +slotid=1 +permissive-off +prog0=hetD4rm2r3-iris-dlrm_fw-vme.riscv   && stty intr ^c" TERM="screen" TTY="/dev/pts/9" COLUMNS="80" LINES="24"]
+AFI ID for Slot  1: agfi-0f2093c132824f011
+AFI PCI  Vendor ID: 0x1d0f, Device ID 0xf002
+Enabled PCIe bus mastering on 0000:37:00.0 (COMMAND 0x0002 -> 0x0006).
+Attached to BAR0 (OCL)
+Attached to BAR4 (PCIS)
+Stream buffer: 262144 bytes at va 0x7dc948000000 -> pa 0x28ee00000
+Stream buffer: 262144 bytes at va 0x7dc947e00000 -> pa 0x290200000
+Stream buffer: 262144 bytes at va 0x7dc947c00000 -> pa 0x290c00000
+Stream buffer: 393216 bytes at va 0x7dc947a00000 -> pa 0x292400000
+Stream buffer: 393216 bytes at va 0x7dc947800000 -> pa 0x294c00000
+Stream buffer: 393216 bytes at va 0x7dc947600000 -> pa 0x296400000
+widget_registry_t::add_widget(HostStreamEngine)
+cpu2fpga: 3, fpga2cpu: 3
+UART0 is here (stdin/stdout).
+[D2D node 1 link 0] 387-bit tokens, 1 per beat, latency 3071 cycles (3071 beats), peer node 0 link 0
+[D2D node 1 link 0] latency switch scheduled at link cycle 3378100000: -> 83 cycles
+[D2D node 1 link 1] 387-bit tokens, 1 per beat, latency 3071 cycles (3071 beats), loopback
+[D2D node 1 link 1] latency switch scheduled at link cycle 3378100000: -> 83 cycles
+[D2D node 1 link 2] 387-bit tokens, 1 per beat, latency 3071 cycles (3071 beats), loopback
+[D2D node 1 link 2] latency switch scheduled at link cycle 3378100000: -> 83 cycles
+command line for program 0. argc=72:
++permissive +mm_relaxFunctionalModel_0=0 +mm_openPagePolicy_0=1 +mm_perBankRefresh_0=1 +mm_backendLatency_0=2 +mm_schedulerWindowSize_0=8 +mm_transactionQueueDepth_0=8 +mm_hbmTimings_tCAS_0=14 +mm_hbmTimings_tCWD_0=5 +mm_hbmTimings_tBL_0=2 +mm_hbmTimings_tCMD_0=1 +mm_hbmTimings_tCCDS_0=2 +mm_hbmTimings_tCCDL_0=4 +mm_hbmTimings_tRRDS_0=4 +mm_hbmTimings_tRRDL_0=4 +mm_hbmTimings_tFAW_0=15 +mm_hbmTimings_tWTRS_0=6 +mm_hbmTimings_tWTRL_0=8 +mm_hbmTimings_tRCDRD_0=14 +mm_hbmTimings_tRCDWR_0=12 +mm_hbmTimings_tRP_0=14 +mm_hbmTimings_tRAS_0=34 +mm_hbmTimings_tRC_0=48 +mm_hbmTimings_tRTP_0=5 +mm_hbmTimings_tWR_0=16 +mm_hbmTimings_tREFI_0=3900 +mm_hbmTimings_tRFC_0=350 +mm_hbmTimings_tRFCSB_0=160 +mm_hbmTimings_tRREFD_0=8 +mm_rowAddr_offset_0=15 +mm_rowAddr_mask_0=524287 +mm_pcAddr_offset_0=14 +mm_pcAddr_mask_0=1 +mm_bankAddr_offset_0=10 +mm_bankAddr_mask_0=15 +mm_refsbIdleFirst_0=0 +mm_refsbMaxPostponed_0=0 +mm_refsbIdleAge_0=0 +mm_refsbYield_0=0 +mm_refsbLRU_0=0 +mm_refsbAgeScale_0=0 +mm_bankXorHash_0=0 +macaddr0=00:12:6D:00:00:03 +niclog0=niclog0 +trace-select=1 +trace-start=0 +trace-end=-1 +trace-output-format=0 +dwarf-file-name=hetD4rm2r3-iris-dlrm_fw-vme.riscv-dwarf +autocounter-readrate=0 +autocounter-filename-base=AUTOCOUNTERFILE +print-start=0 +print-end=-1 +linklatency0=6405 +netbw0=200 +shmemportname0=default +d2d_fifodir=/tmp +fesvr-step-size=3072 +heartbeat-polling-interval=30000000 +d2d_heartbeat=60 +d2d_closed_grace=20000000000 +d2d_latency=3071 +d2d_latency_switch=3378100000:83 +max-cycles=11378100000 +d2d_peer_0_0=1:0 +d2d_peer_1_0=0:0 +d2d_peer_1_1=loopback +d2d_peer_1_2=loopback +loadmem-bin=*-rm2-iris.img@0x4000000 +slotid=1 +permissive-off hetD4rm2r3-iris-dlrm_fw-vme.riscv 
+entered simulation flow execution
+finished waiting
+FireSim fingerprint: 0x46697265
+PCIM Peer Base Addr: 0x28ee00000
+PCIM Peer Base Addr: 0x290200000
+PCIM Peer Base Addr: 0x290c00000
+[loadmem] start loading binary hetD4rm2r3-iris-rm2-iris.img at host offset 0x4000000
+[loadmem] binary done: 5857280 B in 0.629 s (9.31 MB/s)
+[FASED] Model 0 accepted 41 explicit runtime settings; hardware defaults disabled
+Commencing simulation.
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] waiting for peer to open /tmp/d2d_1_0_to_0_0
+[D2D node 1 link 0] connected: tx /tmp/d2d_1_0_to_0_0, rx /tmp/d2d_0_0_to_1_0
+[D2D node 1 link 0] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 1 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+tsibridge_t::tick skipping tick
+dlrm_fw: cfg rm2 layers 2+3 batch 64 m_den 256 n_top 2112 block 170496 weights 372736 B
+dlrm_fw: router up, waiting for BOOM at mcycle 820649
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 2637261 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 2637261 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 90217 rx_batches 90217 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 2439674 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 5196366 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 5196366 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 185028 rx_batches 185028 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 4997623 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 7759171 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 7759171 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 279781 rx_batches 279781 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 7559289 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 10436647 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 10436647 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 371664 rx_batches 371664 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 10031722 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 13001386 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 13001386 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 466318 rx_batches 466318 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 12595720 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 15597690 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 15597690 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 560155 rx_batches 560155 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 15131827 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 18157145 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 18157146 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 654907 rx_batches 654907 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 17691248 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 20715873 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 20715873 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 749660 rx_batches 749660 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 20249932 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 23272338 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 23272338 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 844370 rx_batches 844370 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 22805615 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 25832264 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 25832264 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 939099 rx_batches 939099 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 25364163 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 28392315 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 28392315 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 1033872 rx_batches 1033872 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 27922902 pending_push 0 awaiting_rx 0 rx_done 196544 peer_closed 0
+[D2D node 1 link 2] latency switch at link cycle 3378100000: 3071 -> 83 (dropping loopback tx for link cycles [3378100000, 3378102988); each must be idle)
+[D2D node 1 link 0] latency switch at link cycle 3378100000: 3071 -> 83 (dropping peer tx for link cycles [3378100000, 3378102988); each must be idle)
+[D2D node 1 link 1] latency switch at link cycle 3378100000: 3071 -> 83 (dropping loopback tx for link cycles [3378100000, 3378102988); each must be idle)
+[D2D node 1 link 1] latency switch drop window [3378100000, 3378102988) done, all idle
+[D2D node 1 link 2] latency switch drop window [3378100000, 3378102988) done, all idle
+[D2D node 1 link 0] latency switch drop window [3378100000, 3378102988) done, all idle
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 31469439 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 31469440 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 1269631 rx_batches 1269631 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 30998974 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 0] first valid tx token at link cycle 3398128784
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 35863504 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 35863506 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 1845941 rx_batches 1845941 tx_busy_beats 41882566 rx_busy_beats 41884433 tx_valid 341 rx_valid 327 push_stalls 0 pull_empty 35393023 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 40271137 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 40271138 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 2424030 rx_batches 2424030 tx_busy_beats 89863953 rx_busy_beats 89865820 tx_valid 341 rx_valid 327 push_stalls 0 pull_empty 39800639 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 44716768 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 44716771 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 3007055 rx_batches 3007055 tx_busy_beats 138255028 rx_busy_beats 138256895 tx_valid 5862 rx_valid 5829 push_stalls 0 pull_empty 44245917 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 49163873 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 49163874 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 3590289 rx_batches 3590289 tx_busy_beats 186663450 rx_busy_beats 186665317 tx_valid 11286 rx_valid 11246 push_stalls 0 pull_empty 48692847 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 53613084 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 53613086 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 4173798 rx_batches 4173798 tx_busy_beats 235094697 rx_busy_beats 235096564 tx_valid 11406 rx_valid 11350 push_stalls 0 pull_empty 53141862 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 58061490 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 58061492 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 4757199 rx_batches 4757199 tx_busy_beats 283516980 rx_busy_beats 283518847 tx_valid 16931 rx_valid 16865 push_stalls 0 pull_empty 57590057 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 62510846 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 62510847 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 5340736 rx_batches 5340736 tx_busy_beats 331950551 rx_busy_beats 331952418 tx_valid 16931 rx_valid 16865 push_stalls 0 pull_empty 62039272 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 66957247 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 66957248 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 5923875 rx_batches 5923875 tx_busy_beats 380351088 rx_busy_beats 380352955 tx_valid 22449 rx_valid 22372 push_stalls 0 pull_empty 66485466 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 71405907 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 71405907 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 6507317 rx_batches 6507317 tx_busy_beats 428776774 rx_busy_beats 428778641 tx_valid 22449 rx_valid 22372 push_stalls 0 pull_empty 70933934 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 75851658 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 75851659 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 7090399 rx_batches 7090399 tx_busy_beats 477172580 rx_busy_beats 477174447 tx_valid 27971 rx_valid 27877 push_stalls 0 pull_empty 75379664 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 80298762 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 80298762 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 7673633 rx_batches 7673633 tx_busy_beats 525581002 rx_busy_beats 525582869 tx_valid 27971 rx_valid 27877 push_stalls 0 pull_empty 79826568 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 84746768 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 84746768 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 8257007 rx_batches 8257007 tx_busy_beats 574001044 rx_busy_beats 574002911 tx_valid 33490 rx_valid 33392 push_stalls 0 pull_empty 84274554 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 89193806 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 89193807 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 8840237 rx_batches 8840237 tx_busy_beats 622409134 rx_busy_beats 622411001 tx_valid 33490 rx_valid 33392 push_stalls 0 pull_empty 88721415 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 93639111 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 93639111 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 9423259 rx_batches 9423259 tx_busy_beats 670799960 rx_busy_beats 670801827 tx_valid 38995 rx_valid 38905 push_stalls 0 pull_empty 93166703 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 98084603 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 98084605 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 10006310 rx_batches 10006310 tx_busy_beats 719193193 rx_busy_beats 719195060 tx_valid 38995 rx_valid 38905 push_stalls 0 pull_empty 97612183 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 102527111 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 102527112 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 10588943 rx_batches 10588943 tx_busy_beats 767551732 rx_busy_beats 767553599 tx_valid 44520 rx_valid 44409 push_stalls 0 pull_empty 102054482 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 106971717 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 106971720 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 11171831 rx_batches 11171831 tx_busy_beats 815931436 rx_busy_beats 815933303 tx_valid 44520 rx_valid 44409 push_stalls 0 pull_empty 106498730 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 111420223 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 111420228 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 11755273 rx_batches 11755273 tx_busy_beats 864357122 rx_busy_beats 864358989 tx_valid 50054 rx_valid 49929 push_stalls 0 pull_empty 110947222 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 115870368 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 115870370 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 12338908 rx_batches 12338908 tx_busy_beats 912798827 rx_busy_beats 912800694 tx_valid 50054 rx_valid 49929 push_stalls 0 pull_empty 115397182 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 120316342 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 120316343 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 12921991 rx_batches 12921991 tx_busy_beats 961194716 rx_busy_beats 961196583 tx_valid 55574 rx_valid 55433 push_stalls 0 pull_empty 119842949 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 124762550 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 124762553 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 13505102 rx_batches 13505102 tx_busy_beats 1009592929 rx_busy_beats 1009594796 tx_valid 55574 rx_valid 55433 push_stalls 0 pull_empty 124288962 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 129208217 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 129208220 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 14088124 rx_batches 14088124 tx_busy_beats 1057983755 rx_busy_beats 1057985622 tx_valid 61103 rx_valid 60946 push_stalls 0 pull_empty 128734261 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 133654294 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 133654298 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 14671229 rx_batches 14671229 tx_busy_beats 1106381470 rx_busy_beats 1106383337 tx_valid 66514 rx_valid 66359 push_stalls 0 pull_empty 133180144 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 138097105 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 138097107 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 15253901 rx_batches 15253901 tx_busy_beats 1154743246 rx_busy_beats 1154745113 tx_valid 66622 rx_valid 66467 push_stalls 0 pull_empty 137622755 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 142538426 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 142538430 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 15836360 rx_batches 15836360 tx_busy_beats 1203087343 rx_busy_beats 1203089210 tx_valid 72137 rx_valid 71975 push_stalls 0 pull_empty 142063723 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 146983114 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 146983116 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 16419282 rx_batches 16419282 tx_busy_beats 1251469869 rx_busy_beats 1251471736 tx_valid 72137 rx_valid 71975 push_stalls 0 pull_empty 146508240 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 151426448 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 151426449 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 17002046 rx_batches 17002046 tx_busy_beats 1299839281 rx_busy_beats 1299841148 tx_valid 77664 rx_valid 77490 push_stalls 0 pull_empty 150951561 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 155868923 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 155868923 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 17584680 rx_batches 17584680 tx_busy_beats 1348197903 rx_busy_beats 1348199770 tx_valid 77664 rx_valid 77490 push_stalls 0 pull_empty 155393843 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 160313648 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 160313648 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 18167629 rx_batches 18167629 tx_busy_beats 1396582670 rx_busy_beats 1396584537 tx_valid 83186 rx_valid 82997 push_stalls 0 pull_empty 159838546 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 164763072 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 164763072 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 18751190 rx_batches 18751190 tx_busy_beats 1445018233 rx_busy_beats 1445020100 tx_valid 83186 rx_valid 82997 push_stalls 0 pull_empty 164287954 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 169213573 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 169213574 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 19334894 rx_batches 19334894 tx_busy_beats 1493465665 rx_busy_beats 1493467532 tx_valid 88702 rx_valid 88503 push_stalls 0 pull_empty 168738434 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 173665232 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 173665234 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 19918750 rx_batches 19918750 tx_busy_beats 1541925713 rx_busy_beats 1541927580 tx_valid 88702 rx_valid 88503 push_stalls 0 pull_empty 173190077 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 178113813 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 178113815 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 20502202 rx_batches 20502202 tx_busy_beats 1590352229 rx_busy_beats 1590354096 tx_valid 94217 rx_valid 94021 push_stalls 0 pull_empty 177638634 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 182566769 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 182566771 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 21086182 rx_batches 21086182 tx_busy_beats 1638822569 rx_busy_beats 1638824436 tx_valid 94217 rx_valid 94021 push_stalls 0 pull_empty 182091217 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 187016001 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 187016004 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 21669720 rx_batches 21669720 tx_busy_beats 1687256223 rx_busy_beats 1687258090 tx_valid 99742 rx_valid 99533 push_stalls 0 pull_empty 186540437 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 191467279 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 191467282 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 22253523 rx_batches 22253523 tx_busy_beats 1735711872 rx_busy_beats 1735713739 tx_valid 99742 rx_valid 99533 push_stalls 0 pull_empty 190991691 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 195919199 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 195919201 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 22837364 rx_batches 22837364 tx_busy_beats 1784170675 rx_busy_beats 1784172542 tx_valid 105252 rx_valid 105049 push_stalls 0 pull_empty 195443227 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 200374135 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 200374138 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 23421645 rx_batches 23421645 tx_busy_beats 1832665998 rx_busy_beats 1832667865 tx_valid 105252 rx_valid 105049 push_stalls 0 pull_empty 199898139 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 204821975 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 204821980 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 24005000 rx_batches 24005000 tx_busy_beats 1881084463 rx_busy_beats 1881086330 tx_valid 110781 rx_valid 110554 push_stalls 0 pull_empty 204345955 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 209269563 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 209269569 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 24588298 rx_batches 24588298 tx_busy_beats 1929498197 rx_busy_beats 1929500064 tx_valid 110781 rx_valid 110554 push_stalls 0 pull_empty 208793330 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 213713659 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 213713664 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 25171139 rx_batches 25171139 tx_busy_beats 1977874000 rx_busy_beats 1977875867 tx_valid 116296 rx_valid 116068 push_stalls 0 pull_empty 213237220 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 218159917 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 218159920 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 25754288 rx_batches 25754288 tx_busy_beats 2026275367 rx_busy_beats 2026277234 tx_valid 121718 rx_valid 121477 push_stalls 0 pull_empty 217683460 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 222606071 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 222606076 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 26337389 rx_batches 26337389 tx_busy_beats 2074672750 rx_busy_beats 2074674617 tx_valid 121828 rx_valid 121579 push_stalls 0 pull_empty 222129404 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 227054671 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 227054675 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 26920846 rx_batches 26920846 tx_busy_beats 2123099681 rx_busy_beats 2123101548 tx_valid 127355 rx_valid 127087 push_stalls 0 pull_empty 226577982 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 231505988 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 231505991 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 27504660 rx_batches 27504660 tx_busy_beats 2171556243 rx_busy_beats 2171558110 tx_valid 127355 rx_valid 127087 push_stalls 0 pull_empty 231029271 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 235955539 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 235955545 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 28088215 rx_batches 28088215 tx_busy_beats 2219991308 rx_busy_beats 2219993175 tx_valid 132900 rx_valid 132591 push_stalls 0 pull_empty 235478610 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 240408816 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 240408823 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 28672282 rx_batches 28672282 tx_busy_beats 2268468869 rx_busy_beats 2268470736 tx_valid 132900 rx_valid 132591 push_stalls 0 pull_empty 239931857 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 244859218 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 244859225 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 29255950 rx_batches 29255950 tx_busy_beats 2316913313 rx_busy_beats 2316915180 tx_valid 138430 rx_valid 138105 push_stalls 0 pull_empty 244382062 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 249311838 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 249311844 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 29839914 rx_batches 29839914 tx_busy_beats 2365382325 rx_busy_beats 2365384192 tx_valid 138430 rx_valid 138105 push_stalls 0 pull_empty 248834496 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 253762435 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 253762440 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 30423637 rx_batches 30423637 tx_busy_beats 2413831334 rx_busy_beats 2413833201 tx_valid 143949 rx_valid 143624 push_stalls 0 pull_empty 253285074 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 258212111 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 258212116 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 31007232 rx_batches 31007232 tx_busy_beats 2462269719 rx_busy_beats 2462271586 tx_valid 143949 rx_valid 143624 push_stalls 0 pull_empty 257734730 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 262661797 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 262661803 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 31590829 rx_batches 31590829 tx_busy_beats 2510708270 rx_busy_beats 2510710137 tx_valid 149490 rx_valid 149129 push_stalls 0 pull_empty 262184400 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 267113480 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 267113483 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 32174667 rx_batches 32174667 tx_busy_beats 2559166824 rx_busy_beats 2559168691 tx_valid 149490 rx_valid 149129 push_stalls 0 pull_empty 266635884 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 271562834 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 271562837 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 32758221 rx_batches 32758221 tx_busy_beats 2607601806 rx_busy_beats 2607603673 tx_valid 155020 rx_valid 154636 push_stalls 0 pull_empty 271085227 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 276014386 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 276014391 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 33342062 rx_batches 33342062 tx_busy_beats 2656060609 rx_busy_beats 2656062476 tx_valid 155020 rx_valid 154636 push_stalls 0 pull_empty 275536769 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 280464009 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 280464016 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 33925632 rx_batches 33925632 tx_busy_beats 2704496919 rx_busy_beats 2704498786 tx_valid 160550 rx_valid 160144 push_stalls 0 pull_empty 279986205 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 284915172 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 284915179 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 34509427 rx_batches 34509427 tx_busy_beats 2752951904 rx_busy_beats 2752953771 tx_valid 160550 rx_valid 160144 push_stalls 0 pull_empty 284437353 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 289367011 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 289367018 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 35093287 rx_batches 35093287 tx_busy_beats 2801412284 rx_busy_beats 2801414151 tx_valid 166065 rx_valid 165661 push_stalls 0 pull_empty 288888988 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 293818240 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 293818245 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 35677086 rx_batches 35677086 tx_busy_beats 2849867601 rx_busy_beats 2849869468 tx_valid 166065 rx_valid 165661 push_stalls 0 pull_empty 293340201 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 298268819 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 298268826 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 36260802 rx_batches 36260802 tx_busy_beats 2898316029 rx_busy_beats 2898317896 tx_valid 171600 rx_valid 171172 push_stalls 0 pull_empty 297790769 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+[D2D node 1 link 1] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 302719093 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 2] HB tx_batches 0 rx_batches 0 tx_busy_beats 0 rx_busy_beats 0 tx_valid 0 rx_valid 0 push_stalls 0 pull_empty 302719099 pending_push 0 awaiting_rx 0 rx_done 0 peer_closed 0
+[D2D node 1 link 0] HB tx_batches 36844454 rx_batches 36844454 tx_busy_beats 2946759145 rx_busy_beats 2946761012 tx_valid 177017 rx_valid 176575 push_stalls 0 pull_empty 302240848 pending_push 0 awaiting_rx 0 rx_done 5312 peer_closed 0
+FW op 1 batch 0 slot 0 status 0 idle 3396746770 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 588 seen 3397791794 resp 3397792389 lhash 811c9dc5 layers 0 0 0 0 0
+FW op 1 batch 0 slot 1 status 0 idle 1350 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 121 seen 3397800408 resp 3397800536 lhash 811c9dc5 layers 0 0 0 0 0
+FW op 1 batch 0 slot 0 status 0 idle 1284 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 121 seen 3397808303 resp 3397808431 lhash 811c9dc5 layers 0 0 0 0 0
+FW op 1 batch 0 slot 1 status 0 idle 1256 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397816069 resp 3397816186 lhash 811c9dc5 layers 0 0 0 0 0
+FW op 1 batch 0 slot 0 status 0 idle 1248 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397823810 resp 3397823927 lhash 811c9dc5 layers 0 0 0 0 0
+FW op 1 batch 0 slot 1 status 0 idle 1258 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397831561 resp 3397831678 lhash 811c9dc5 layers 0 0 0 0 0
+FW op 1 batch 0 slot 0 status 0 idle 1239 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397839293 resp 3397839410 lhash 811c9dc5 layers 0 0 0 0 0
+FW op 1 batch 0 slot 1 status 0 idle 5099 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 110 seen 3397850885 resp 3397851002 lhash 811c9dc5 layers 0 0 0 0 0
+FW op 2 batch 0 slot 0 status 0 idle 92994317 pull 19835 pull_hw 19577 bot 286684 top 1327723 scrub 180080 work 1635012 seen 3490851695 resp 3492486714 lhash 1fd8e72f layers 209482 77202 1238894 69913 18916
+FW op 2 batch 1 slot 1 status 0 idle 90432703 pull 19762 pull_hw 19573 bot 285136 top 1321573 scrub 151239 work 1626940 seen 3582938814 resp 3584565761 lhash 8167b354 layers 208058 77078 1233191 69583 18799
+FW op 2 batch 2 slot 0 status 0 idle 90331378 pull 19838 pull_hw 19643 bot 285283 top 1320952 scrub 148607 work 1626510 seen 3674916466 resp 3676542983 lhash ef0743bb layers 208613 76670 1233543 68780 18629
+FW op 2 batch 3 slot 1 status 0 idle 90378788 pull 19793 pull_hw 19604 bot 284136 top 1329354 scrub 148312 work 1633723 seen 3766941390 resp 3768575120 lhash e1a7bc11 layers 207810 76326 1241970 68916 18468
+FW op 2 batch 4 slot 0 status 0 idle 90417952 pull 19327 pull_hw 19138 bot 285853 top 1332700 scrub 148360 work 1638318 seen 3859012414 resp 3860650739 lhash 24bc82e7 layers 208759 77094 1244501 69582 18617
+FW op 2 batch 5 slot 1 status 0 idle 90316970 pull 19426 pull_hw 19237 bot 284692 top 1326664 scrub 148282 work 1631220 seen 3950987156 resp 3952618383 lhash b7566f81 layers 208484 76208 1238445 69590 18629
+FW op 2 batch 6 slot 0 status 0 idle 90408005 pull 19223 pull_hw 19033 bot 284847 top 1324751 scrub 148311 work 1629256 seen 4043045835 resp 4044675098 lhash cffb0678 layers 208067 76780 1236593 69598 18560
+FW op 2 batch 7 slot 1 status 0 idle 90387170 pull 19322 pull_hw 19129 bot 284064 top 1322677 scrub 148360 work 1626497 seen 4135081803 resp 4136708307 lhash f4d6ac27 layers 208017 76047 1234277 69760 18640
+FW op 2 batch 8 slot 0 status 0 idle 90332302 pull 20153 pull_hw 19965 bot 284456 top 1325442 scrub 148427 work 1630489 seen 4227060139 resp 4228690635 lhash c3935ed1 layers 208656 75800 1238116 68889 18437
+FW op 2 batch 9 slot 1 status 0 idle 90430892 pull 19091 pull_hw 18903 bot 283857 top 1328208 scrub 148387 work 1631589 seen 4319140959 resp 4320772555 lhash a36de0a5 layers 207516 76341 1239850 69687 18671
+FW op 2 batch 10 slot 0 status 0 idle 90391947 pull 19434 pull_hw 19243 bot 284852 top 1328920 scrub 148312 work 1633654 seen 4411183811 resp 4412817472 lhash 7970ebc9 layers 208098 76754 1240250 70040 18630
+FW op 2 batch 11 slot 1 status 0 idle 90309621 pull 19146 pull_hw 18953 bot 286036 top 1331604 scrub 148214 work 1637218 seen 4503146461 resp 4504783686 lhash 09cd808a layers 208951 77085 1243218 69840 18546
+FW op 2 batch 12 slot 0 status 0 idle 90321732 pull 19613 pull_hw 19421 bot 284248 top 1330130 scrub 148415 work 1634489 seen 4595124858 resp 4596759354 lhash 0c6f460a layers 208216 76032 1241643 70010 18477
+FW op 2 batch 13 slot 1 status 0 idle 90368134 pull 19992 pull_hw 19798 bot 284428 top 1325589 scrub 148360 work 1630440 seen 4687146845 resp 4688777292 lhash 70a015fe layers 208547 75881 1237283 69695 18611
+FW op 2 batch 14 slot 0 status 0 idle 90349597 pull 19521 pull_hw 19330 bot 283912 top 1326102 scrub 148256 work 1629981 seen 4779146393 resp 4780776381 lhash 4f57e0fe layers 207866 76046 1237954 69508 18640
+FW op 2 batch 15 slot 1 status 0 idle 90363148 pull 19565 pull_hw 19371 bot 285159 top 1323269 scrub 148543 work 1628421 seen 4871158894 resp 4872787322 lhash 0d0c66b5 layers 208796 76363 1236242 68550 18477
+FW op 2 batch 16 slot 0 status 0 idle 90336643 pull 19013 pull_hw 18819 bot 285053 top 1325763 scrub 148349 work 1630260 seen 4963143579 resp 4964773846 lhash 7ac4f66f layers 208751 76302 1237426 69632 18705
+FW op 2 batch 17 slot 1 status 0 idle 90573567 pull 19366 pull_hw 19178 bot 285046 top 1321291 scrub 148371 work 1626143 seen 5055366822 resp 5056992972 lhash 38e30b50 layers 208458 76588 1233354 69408 18529
+FW op 2 batch 18 slot 0 status 0 idle 90407967 pull 19688 pull_hw 19500 bot 284449 top 1324675 scrub 148279 work 1629243 seen 5147420325 resp 5149049575 lhash 61a19cac layers 208007 76442 1237050 69042 18583
+FW op 2 batch 19 slot 1 status 0 idle 90334211 pull 19916 pull_hw 19722 bot 282621 top 1324491 scrub 148238 work 1627459 seen 5239403138 resp 5241030604 lhash babdeb0f layers 208235 74386 1236926 69099 18466
+FW op 2 batch 20 slot 0 status 0 idle 90378260 pull 19475 pull_hw 19287 bot 285177 top 1325743 scrub 148297 work 1630834 seen 5331428204 resp 5333059045 lhash 614174d4 layers 208135 77042 1237721 69579 18443
+FW op 2 batch 21 slot 1 status 0 idle 90365807 pull 19452 pull_hw 19257 bot 285288 top 1327510 scrub 148214 work 1632692 seen 5423444235 resp 5425076934 lhash 6a22332a layers 208780 76508 1239103 69903 18504
+FW op 2 batch 22 slot 0 status 0 idle 90339180 pull 19327 pull_hw 19133 bot 283817 top 1324720 scrub 148214 work 1628310 seen 5515435463 resp 5517063780 lhash 1418e57e layers 207742 76075 1236766 69321 18633
+FW op 2 batch 23 slot 1 status 0 idle 90374213 pull 19706 pull_hw 19513 bot 284955 top 1323171 scrub 148337 work 1628277 seen 5607457668 resp 5609085952 lhash e41861bf layers 208410 76545 1235213 69328 18630
+FW op 2 batch 24 slot 0 status 0 idle 90340279 pull 19747 pull_hw 19557 bot 284595 top 1327065 scrub 148388 work 1631834 seen 5699445597 resp 5701077438 lhash bf9ecfd5 layers 208366 76229 1237717 70677 18671
+FW op 2 batch 25 slot 1 status 0 idle 90330811 pull 19940 pull_hw 19752 bot 284465 top 1332857 scrub 148257 work 1637719 seen 5791427617 resp 5793065343 lhash 1f62d502 layers 208101 76364 1244481 69802 18574
+FW op 2 batch 26 slot 0 status 0 idle 90360754 pull 19891 pull_hw 19703 bot 284871 top 1331109 scrub 148357 work 1636305 seen 5883445465 resp 5885081777 lhash e8e9e204 layers 208784 76087 1243276 69442 18391
+FW op 2 batch 27 slot 1 status 0 idle 90330293 pull 19819 pull_hw 19625 bot 283424 top 1325054 scrub 148274 work 1628749 seen 5975431406 resp 5977060162 lhash eb26160e layers 207801 75623 1237328 69207 18519
+FW op 2 batch 28 slot 0 status 0 idle 90461365 pull 19621 pull_hw 19433 bot 285110 top 1329980 scrub 148298 work 1635142 seen 6067540907 resp 6069176056 lhash 9983fd10 layers 208550 76560 1242103 69412 18465
+FW op 2 batch 29 slot 1 status 0 idle 90338478 pull 19647 pull_hw 19456 bot 284251 top 1321077 scrub 148493 work 1625413 seen 6159533889 resp 6161159309 lhash 1d1ebefc layers 208450 75801 1233490 69063 18524
+FW op 2 batch 30 slot 0 status 0 idle 90358242 pull 19971 pull_hw 19777 bot 285182 top 1324464 scrub 148366 work 1630055 seen 6251536988 resp 6253167050 lhash c03c42b5 layers 208761 76421 1236087 69759 18618
+FW op 2 batch 31 slot 1 status 0 idle 90475626 pull 18634 pull_hw 18446 bot 284545 top 1318520 scrub 148371 work 1622138 seen 6343662042 resp 6345284187 lhash fb3aeee9 layers 207892 76653 1230552 69402 18566
+FW op 3 batch 0 slot 0 status 0 idle 149193 pull 0 pull_hw 0 bot 0 top 0 scrub 0 work 131 seen 6345452618 resp 6345452756 lhash 811c9dc5 layers 0 0 0 0 0
+DONE
+
+Simulation complete.
+*** PASSED *** after 6370375664 cycles
+
+Emulation Performance Summary
+------------------------------
+Wallclock Time Elapsed: 4533.3 s
+Host Frequency: 35.000 MHz
+Target Cycles Emulated: 6370375664
+Effective Target Frequency: 1.405 MHz
+FMR: 24.91
+Note: The latter three figures are based on the fastest target clock.
+
+Script done on 2026-11-14 20:38:19+00:00 [COMMAND_EXIT_CODE="0"]

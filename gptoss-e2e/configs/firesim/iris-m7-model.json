@@ -1,0 +1,72 @@
+{
+  "benchmark_name": "iris-m7-model",
+  "common_simulation_outputs": [
+    "uartlog"
+  ],
+  "workloads": [
+    {
+      "name": "model-c1",
+      "bootbinary": "../iris-bins-m7model/model-c1.riscv",
+      "rootfs": null,
+      "simulation_inputs": [
+        "20b-chat1-tp8-r0.img"
+      ]
+    },
+    {
+      "name": "model-c2",
+      "bootbinary": "../iris-bins-m7model/model-c2.riscv",
+      "rootfs": null,
+      "simulation_inputs": [
+        "20b-chat1-tp8-r1.img"
+      ]
+    },
+    {
+      "name": "model-c3",
+      "bootbinary": "../iris-bins-m7model/model-c3.riscv",
+      "rootfs": null,
+      "simulation_inputs": [
+        "20b-chat1-tp8-r2.img"
+      ]
+    },
+    {
+      "name": "model-c4",
+      "bootbinary": "../iris-bins-m7model/model-c4.riscv",
+      "rootfs": null,
+      "simulation_inputs": [
+        "20b-chat1-tp8-r3.img"
+      ]
+    },
+    {
+      "name": "model-c5",
+      "bootbinary": "../iris-bins-m7model/model-c5.riscv",
+      "rootfs": null,
+      "simulation_inputs": [
+        "20b-chat1-tp8-r4.img"
+      ]
+    },
+    {
+      "name": "model-c6",
+      "bootbinary": "../iris-bins-m7model/model-c6.riscv",
+      "rootfs": null,
+      "simulation_inputs": [
+        "20b-chat1-tp8-r5.img"
+      ]
+    },
+    {
+      "name": "model-c7",
+      "bootbinary": "../iris-bins-m7model/model-c7.riscv",
+      "rootfs": null,
+      "simulation_inputs": [
+        "20b-chat1-tp8-r6.img"
+      ]
+    },
+    {
+      "name": "model-c8",
+      "bootbinary": "../iris-bins-m7model/model-c8.riscv",
+      "rootfs": null,
+      "simulation_inputs": [
+        "20b-chat1-tp8-r7.img"
+      ]
+    }
+  ]
+}

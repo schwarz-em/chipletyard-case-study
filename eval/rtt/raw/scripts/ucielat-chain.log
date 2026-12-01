@@ -1,0 +1,18 @@
+=== L=83 00:50:39
+RUN_RESULT iris-ucielat-L83 rc=0 dir=results-workload/2026-11-12--00-55-32-iris-ucielat-L83
+LAT rem-dram 2 1 n 100 min 243 p10 243 med 248 p90 258 max 288 mean 252 cold 243
+LAT rem-tcm 2 1 n 100 min 201 p10 201 med 201 p90 202 max 202 mean 201 cold 202
+RB 2 PASS
+LAT rem-dram 8 1 n 100 min 243 p10 243 med 250 p90 258 max 289 mean 252 cold 243
+LAT rem-tcm 8 1 n 100 min 201 p10 201 med 201 p90 202 max 202 mean 201 cold 201
+RB 8 PASS
+LAT rem-dram 3 2 n 100 min 419 p10 419 med 419 p90 433 max 593 mean 425 cold 419
+LAT rem-tcm 3 2 n 100 min 377 p10 377 med 377 p90 377 max 378 mean 377 cold 377
+RB 3 PASS
+LAT rem-dram 5 4 n 100 min 771 p10 771 med 771 p90 772 max 916 mean 777 cold 771
+LAT rem-tcm 5 4 n 100 min 729 p10 729 med 729 p90 729 max 730 mean 729 cold 729
+RB 5 PASS
+LAT done fails 0
+LAT rem-dram 1 1 n 100 min 243 p10 243 med 258 p90 276 max 485 mean 260 cold 243
+ABORTED
+UCIELAT_CHAIN_DONE

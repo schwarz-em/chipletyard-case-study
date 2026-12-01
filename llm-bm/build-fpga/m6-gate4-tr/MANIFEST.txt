@@ -1,8 +1,0 @@
-M6 gate 4 rerun, traced (2026-11-10): gate 4 hung at pos 2059 on one D1 node (results/m6/gate4-f2/g4-L13-try1-hung.uartlog).
-g4-L13-tr.riscv: as g4-L13.riscv (KERNELS=vme STAGE=mempress SPAD_MIB=16 DATA_BASE=0x84000000; -w 1 -b 1 -r 1 -P 0 -C 0,16777216 -n 17)
-  + EXTRA="-DGOS_BC -DGOS_TRACE_POS=2055": TR phase lines from pos 2055; attention breadcrumbs; hart-1 watchdog
-  H1WD (hart 0 without progress for 300M cycles; prints pos/phase/head/stage/staging counters, up to 8 times);
-  STGHANG (hart 0 waiting for a chunk > 100M cycles) and MARKHANG (end-of-step wait) with hart-1 state.
-Same data image 20b-L13.img. Spike check: spike-wdtest (WD 20000, -n 2) prints H1WD and RECX 2048/2049 identical to m6-gate4/spike-golden.txt.
-175283d15e24027253755f9b51ad6c683efe5c62a5960ce19702dee2966f8faa  g4-L13-tr.riscv
-Spike staged (STAGE=memcpy) full 17 steps, C=0, GOS_BC: ROUTE/RECX identical to m6-gate4/spike-golden.txt point 0; no H1WD/STGHANG/MARKHANG (spike-stg17-summary.txt).

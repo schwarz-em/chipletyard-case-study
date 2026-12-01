@@ -1,0 +1,6 @@
+RuntimeHWConfig: f2_iris_study_16mb_m7n8p3_fix_q8
+DeployQuintuplet: None
+DeployMakefrag: ../../../../generators/firechip/chip/src/main/makefrag/firesim
+AGFI: agfi-0f2093c132824f011
+Bitstream tar: None
+CustomRuntimeConf: /hbm2-FRFCFS-2000-OP-REFSB-1ch.conf

@@ -1,0 +1,5 @@
+f2_iris_study_16mb_m7n8p3_q8:
+    agfi: agfi-05fc7570d267529a7
+    deploy_quintuplet_override: null
+    deploy_makefrag_override: ../../../../generators/firechip/chip/src/main/makefrag/firesim
+    custom_runtime_config: /hbm2-FRFCFS-2000-OP-REFSB-1ch.conf
