@@ -1,6 +1,6 @@
 # Balancing hot MoE experts across chiplets: why the schedule needs RTL fidelity
 
-*LBA case study for Chiplet Factory (ISCA 2027). Data from 2026-11-13 (L83, L160, L300). Detailed logs: [`dev-log.md`](dev-log.md), [`LBA-plan.md`](LBA-plan.md). Paths below are relative to `moe-balance/`.*
+*LBA case study for Chipletyard (ISCA 2027). Data from 2026-11-13 (L83, L160, L300). Detailed logs: [`dev-log.md`](dev-log.md), [`LBA-plan.md`](LBA-plan.md). Paths below are relative to `moe-balance/`.*
 
 ## 1. The argument
 
@@ -8,7 +8,7 @@ In a mixture-of-experts layer with experts spread across chiplets, each decode s
 
 The pull rate is not the link's nominal bandwidth. It comes from the copy engine, router, UCIe controller and memory controller working together, and so does the kernel's real consumption rate. A planner built on a typical analytic model (nominal bandwidth plus a fixed per-hop latency) gets this ratio wrong. A planner calibrated on cycle-accurate RTL gets it right. When the link gets slower, the best schedule changes, and an analytic model does not notice.
 
-Chiplet Factory runs the generated RTL of every chiplet at FPGA speed, with the link latency configurable. That is what lets these decisions be measured before tape-out.
+Chipletyard runs the generated RTL of every chiplet at FPGA speed, with the link latency configurable. That is what lets these decisions be measured before tape-out.
 
 ## 2. Schedules and what the models predicted
 

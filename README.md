@@ -1,7 +1,7 @@
-# Chiplet Factory: case studies and evaluation
+# Chipletyard: case studies and evaluation
 
 This repository reproduces every number, table and figure in the evaluation and case-study sections of the
-Chiplet Factory paper (ISCA 2027 submission). [`CLAIMS.md`](CLAIMS.md) lists each claim and the script that
+Chipletyard paper (ISCA 2027 submission). [`CLAIMS.md`](CLAIMS.md) lists each claim and the script that
 regenerates it.
 
 ```

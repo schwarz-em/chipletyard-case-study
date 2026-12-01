@@ -9,7 +9,7 @@ Rev 4 refocuses rev 3 on the case for RTL-level fidelity:
 
 The attention version (rev 2) is in `plans/LBA-attention-rev2.md`; its link data carry over.
 
-This is the ISCA case study for Chiplet Factory. It builds on:
+This is the ISCA case study for Chipletyard. It builds on:
 - `results/d2dpull/README.md`: remote pull rate vs hops, link latency and chunk size; the owner-side cost;
 - `results/lba/README.md`: routing skew in GPT-OSS-20B decode batches.
 
@@ -21,7 +21,7 @@ This is the ISCA case study for Chiplet Factory. It builds on:
    - how far away the helper can be;
    - how large its chunks should be.
 2. **A planner calibrated from cycle-accurate microbenchmarks picks the right option and predicts step time closely.** A planner built from a typical analytic model (nominal link bandwidth plus a fixed per-hop latency) picks wrongly in the latency-bound region, and by a measurable cost.
-3. **So a platform that runs the generated RTL at FPGA speed with configurable link latency is what exposes and settles these decisions before tape-out.** That platform is Chiplet Factory.
+3. **So a platform that runs the generated RTL at FPGA speed with configurable link latency is what exposes and settles these decisions before tape-out.** That platform is Chipletyard.
 
 **Why RTL fidelity is needed.** The decisions turn on effects that come from how the copy engine, router, UCIe controller and memory controller behave together. A bandwidth-and-latency model misses each one:
 
